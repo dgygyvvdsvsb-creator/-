@@ -52,27 +52,27 @@ def chunks_of(text):
 
 
 def caption_at(img, t):
-    for li, (s, e, text, keys, kc) in enumerate(LINES):
-        if s <= t < e:
+    for li, (s0, e0, text, keys, kc) in enumerate(LINES):
+        if s0 <= t < e0:
             break
     else:
         return
     ch = chunks_of(text)
-    wts = [sum(len(w) + 2 for w in c) + (4 if c[-1][-1] in ".?!:" else 0) for c in ch]
-    span = (e - s) * 0.92
-    acc = s
-    for c, w in zip(ch, wts):
-        d = span * w / sum(wts)
-        if t < acc + d or c is ch[-1]:
-            per = d / len(c)
-            ws = []
-            for k, word in enumerate(c):
-                st = acc + per * k if li else (0 if c is ch[0] else acc + per * k)
-                col = kc if word.strip(".,!?…:").upper() in keys else C_W
-                ws.append((word, st, col))
-            caption(img, ws, t)
-            return
-        acc += d
+    if WORD_T is None:
+        return
+    wt = WORD_T[li]
+    k, starts = 0, []
+    for c in ch:
+        starts.append([wt[k + j] for j in range(len(c))]); k += len(c)
+    ci = 0
+    for i, st in enumerate(starts):
+        if t >= st[0] - 0.08 or i == 0:
+            ci = i
+    ws = []
+    for word, st in zip(ch[ci], starts[ci]):
+        col = kc if word.strip(".,!?…:").upper() in keys else C_W
+        ws.append((word, 0 if (li == 0 and ci == 0) and word in ("TWO", "KEEPERS.") else st, col))
+    caption(img, ws, t)
 
 
 # ------------------------------------------------------------------ cached backgrounds
@@ -901,6 +901,55 @@ SCENES = [
     (44.0, 1.0, s_nod), (45.0, 1.5, s_clock), (46.5, 1.5, s_1v1), (48.0, 2.0, s_twist), (50.0, 2.0, s_hands),
     (52.0, 2.5, s_penalty), (54.5, 3.0, s_rule2), (57.5, 2.0, s_bench), (59.5, 5.0, s_cards), (64.5, 4.0, s_outro),
 ]
+# ------------------------------------------------------------------ re-time everything to the real voice (vo/lines.json)
+import json as _json, os as _os
+_VO = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "vo", "lines.json")
+PLAN_END = 64.5
+VOICE = None
+if _os.path.exists(_VO):
+    VOICE = _json.load(open(_VO))
+    _P = [l[0] for l in LINES] + [PLAN_END]
+    _A = [0.0] + [v["start"] - 0.15 for v in VOICE[1:]] + [VOICE[-1]["end"] + 0.6]
+
+    def warp(t):
+        if t >= _P[-1]:
+            return _A[-1] + (t - _P[-1])
+        for k in range(len(_P) - 1):
+            if _P[k] <= t < _P[k + 1]:
+                return _A[k] + (t - _P[k]) * (_A[k + 1] - _A[k]) / (_P[k + 1] - _P[k])
+        return t
+    SCENES = [(warp(s0), warp(s0 + T) - warp(s0), fn) for s0, T, fn in SCENES]
+    _hook = [0.55, 0.5, 0.55, 0.5, 0.55, 0.5, 0.5]           # every hook shot <= 0.55 s, the glove takes the rest
+    _hs = [0.0]
+    for d in _hook:
+        _hs.append(_hs[-1] + d)
+    _hook.append(SCENES[8][0] - _hs[-1])
+    SCENES = [(_hs[k], _hook[k], SCENES[k][2]) for k in range(8)] + SCENES[8:]
+    LINES = [(_A[k], _A[k + 1], *LINES[k][2:]) for k in range(len(LINES))]
+    TOTAL = warp(TOTAL)
+    OUTRO = warp(PLAN_END)
+
+    def _word_times(k):
+        """start time of every word of line k, spread over the line's speech-only time"""
+        segs = VOICE[k]["segs"]
+        words = LINES[k][2].replace("/", " ").split()
+        wts = [len(w) + 1 for w in words]
+        tot = sum(e - b for b, e in segs)
+        out, acc = [], 0.0
+        for wt in wts:
+            pos = acc / sum(wts) * tot
+            for b, e in segs:
+                if pos <= e - b + 1e-6:
+                    out.append(b + pos); break
+                pos -= e - b
+            acc += wt
+        return out
+    WORD_T = [_word_times(k) for k in range(len(LINES))]
+else:
+    def warp(t):
+        return t
+    OUTRO = PLAN_END
+    WORD_T = None
 STARTS = [s for s, _, _ in SCENES]
 
 
@@ -919,7 +968,7 @@ def frame(t):
     if i > 0 and t - s0 < 0.05:                 # cut accent
         img = flash(img, 0.18)
     banner(img, 10)
-    if t < 64.5:
+    if t < OUTRO:
         caption_at(img, t)
     return img.convert("RGB")
 

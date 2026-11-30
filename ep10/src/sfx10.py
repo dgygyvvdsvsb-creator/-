@@ -49,15 +49,16 @@ def slide(t, d=.5):
     n = int(d * sr); add(t, lp(noise(d), 4) * np.linspace(1, 0, n), .22)
 
 # stadium bed under the match parts
-bed(0, 3.5, 0.05); bed(12, 27.5, 0.05); bed(35, 52, 0.05)
+W = E.warp
+bed(0, W(3.5), 0.05); bed(W(12), W(27.5), 0.05); bed(W(35), W(52), 0.05)
 # ---- hook (a hit on every cut)
 thud(0, 1.8); whoosh(0.02, 1.2); add(0, lp(noise(.3), 2) * env(int(.3 * sr), .001, .08), .4)
-for t in (0.5, 0.65, 0.8, 0.95):
-    tick(t)
-kick(1.15, 1.2); whoosh(1.2, 1.4)
-glitch(1.5, .3, 1.4)
-siren(2.0, .5, 1.5)
-whoosh(2.5); whoosh(2.75); beat(3.05, 1.2)
+for t in (0.6, 0.72, 0.84, 0.96):
+    tick(W(t))
+kick(ST['s_h3'] + .15, 1.2); whoosh(ST['s_h3'] + .2, 1.4)
+glitch(ST['s_h4'], .3, 1.4)
+siren(ST['s_h5'], .5, 1.5)
+whoosh(ST['s_h6']); whoosh(ST['s_h6b']); beat(ST['s_h7'], 1.2)
 # ---- vote / rule / ranking
 add(ST["s_vote"] + .75, lp(noise(.08), 3) * env(int(.08 * sr), .001, .03), .4); ping(ST["s_vote"] + .8)
 glitch(ST["s_rule"], .35); glitch(ST["s_rule"] + 1.6, .2)
