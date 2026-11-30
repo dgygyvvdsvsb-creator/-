@@ -1,6 +1,7 @@
 """EP10 'Only One Glove' — animated episode in the EP9 Proyecto Guardian look.
 python3 ep10.py 0.0,3.2,... sheet.png   -> contact sheet of frames at those times"""
 import sys, math, random
+import numpy as np
 from sb10 import *
 
 R_ = (240, 80, 80)
@@ -145,7 +146,7 @@ def s_h2(u, T):
     img = bg("chk", _mk_chk)
     k = spring(clamp(u / 0.25))
     blink = int(u / 0.12) % 2 == 0
-    scoreboard(img, 470 - 200 * (1 - k), "0 – 0", "00:10", clock_col=R_ if blink else C_W)
+    scoreboard(img, 470 - 200 * (1 - k), "1 – 1", "00:10", clock_col=R_ if blink else C_W)
     tint(img, (200, 0, 0), int(30 + 30 * blink))
     return img
 
@@ -194,7 +195,7 @@ def rank_rows(top):
 
 def s_rankdown(u, T, fast=False):
     img = bg("chk", _mk_chk)
-    k = clamp(u / (0.35 if fast else 1.4))
+    k = clamp(u / (0.25 if fast else 1.4))
     top = int(lerp(1 if not fast else 280, 297, ease_out(k)))
     rows = rank_rows(top)
     hi = 3 if top == 297 else None
@@ -215,12 +216,15 @@ def face_close(sp_fn, u, T, look=0, mouth="flat", bgkey="wall", y=1900):
 
 
 def s_h6(u, T):
-    if u < T / 2:
-        img = face_close(hero, u, T)
-    else:
-        img = face_close(rafa, u, T, mouth="open")
+    img = face_close(hero, u, T)
     speed(img, FW / 2, 700, n=18, a=60, seed=int(u * 20))
-    return cam(img, 1 + 0.1 * (u % (T / 2)) / (T / 2), FW / 2, 800)
+    return cam(img, 1 + 0.12 * u / T, FW / 2, 800)
+
+
+def s_h6b(u, T):
+    img = face_close(rafa, u, T, mouth="open")
+    speed(img, FW / 2, 700, n=18, a=60, seed=int(u * 20 + 7))
+    return cam(img, 1 + 0.12 * u / T, FW / 2, 800)
 
 
 def s_h7(u, T):
@@ -261,11 +265,13 @@ def s_rule(u, T):
     img = bg("rule", mk)
     flick = 4 if int(u * 30) % 9 == 0 else 0
     mask_face(img, FW / 2 + flick, 400, 7)
+    ov = Image.new("RGBA", img.size, (0, 0, 0, 0)); od = ImageDraw.Draw(ov)
+    yy = int(260 + (u * 300) % 290); od.rectangle([200, yy, 520, yy + 8], fill=(255, 255, 255, 40)); img.alpha_composite(ov)
     if u > 1.6:
         k = spring(clamp((u - 1.6) / 0.3))
         secs = 600 - max(0, int((u - 2.2) * 1))
         board(img, 160, 960 + 200 * (1 - k), 400, 110, [(f"{secs // 60:02d}:{secs % 60:02d}", 60, C_Y, 55)])
-    return cam(img, 1 + 0.05 * u / T, FW / 2, 500)
+    return cam(img, 1 + 0.14 * ease(u / T), FW / 2, 520)
 
 
 def s_rank300(u, T):
@@ -300,8 +306,8 @@ def s_line(u, T):
 def s_stare(u, T):
     img = bg("wall", _mk_wall)
     beat = 1 + 0.025 * max(0, math.sin(u * 2 * math.pi * 1.3)) ** 8
-    paste(img, hero(look=1, mouth="flat"), 22, 190, 1500)
-    paste(img, rafa(look=-1, mouth="flat"), 22, 530, 1500)
+    paste(img, rafa(look=1, mouth="flat"), 22, 190, 1500)
+    paste(img, hero(look=-1, mouth="flat"), 22, 530, 1500)
     vignette(img, a=140)
     return cam(img, beat * (1 + 0.04 * u / T), FW / 2, 700)
 
@@ -336,7 +342,7 @@ def s_volley(u, T):
     img = stadium("h3", 520, 450, 520, 760, 4)
     hit = 0.75
     if u < hit:
-        bx, by = arc((-40, 500), (470, 900), 260, u / hit)
+        bx, by = arc((-40, 860), (470, 900), 110, u / hit)
         ph = lerp(0.1, 0.3, u / hit)
         size = lerp(3, 4, u / hit)
     else:
@@ -402,18 +408,24 @@ def net_overlay(img, hx, hy, amp):
 def s_net(u, T):
     def mk():
         im = new(); wall(im, 420); crowd_rows(im, 380, 1, seed=1, scale=3); turf(im, 420, ly=700)
-        paste(im, hero(pose="lying"), 8, 230, 1080); paste(im, rafa(pose="lying"), 8, 480, 1100)
+        for x, y, fn, fl in ((200, 1060, hero, False), (520, 1090, rafa, True)):
+            shadow(im, x, y + 4, 260, 40)
+            paste(im, lying(fn, flip=fl, mouth="sad"), 8, x, y)
         return im
     img = bg("net", mk)
     hit = 0.3
     if u < hit:
         f = u / hit
-        ball(img, lerp(470, 520, f), lerp(800, 520, f), lerp(5, 13, f))
+        bx, by, sz = lerp(470, 520, f), lerp(800, 540, f), lerp(5, 13, f)
         amp = 0
     else:
         g = u - hit
         amp = 60 * math.exp(-g * 5) * math.cos(g * 18)
-        ball(img, 520, 520 + amp * 0.6, 13)
+        # the ball drops down the net right in front of the lens and out of frame
+        fall = clamp((g - 0.15) / 0.6)
+        by = 540 + amp * 0.6 + 900 * fall ** 2
+        bx, sz = 520 + 30 * fall, 13
+    ball(img, bx, by, sz)
     net_overlay(img, 520, 600, amp)
     d = ImageDraw.Draw(img)
     d.rectangle([0, 1180, FW, 1200], fill=OL); d.rectangle([0, 1184, FW, 1196], fill=(250, 250, 252))
@@ -442,8 +454,7 @@ def s_leo_alone(u, T):
     hit = 0.3
     paste(img, leo(pose="kick", phase=lerp(0.2, 0.9, clamp(u / 0.45)), mouth="open"), 12, 300, 1100)
     shadow(img, 300, 1105, 200)
-    for x, sp in ((520, einar()), (640, hero(look=-1))):
-        paste(img, sp, 5, x, 760)
+    paste(img, einar(look=1), 5, 140, 760)
     if u < hit:
         ball(img, 380, 1060, 4)
     else:
@@ -493,14 +504,15 @@ def s_ots(u, T, throw=False):
         g = glove_sprite()
         if u >= rel:
             f = clamp((u - rel) / 0.55)
-            for k, (tx, rot) in enumerate(((330, 20), (390, -15))):
+            for k, (tx, rot) in enumerate(((450, 20), (520, -15))):
                 if f < 1:
-                    gx, gy = arc((470 + k * 40, 820), (tx, 1080), 90, f)
+                    gx, gy = arc((470 + k * 40, 820), (tx, 1110), 90, f)
                     paste(img, g, 5, gx, gy, rot=rot + 400 * f)
                 else:
-                    paste(img, g, 5, tx, 1080 - 12 * abs(math.sin((u - rel - 0.55) * 9)) * math.exp(-(u - rel - 0.55) * 5), rot=rot + 90)
+                    shadow(img, tx, 1112, 70, 14)
+                    paste(img, g, 5, tx, 1110 - 12 * abs(math.sin((u - rel - 0.55) * 9)) * math.exp(-(u - rel - 0.55) * 5), rot=rot + 90)
     paste(img, hero(view="back"), 26, 170, 1500)
-    return cam(img, 1 + 0.06 * u / T, 420, 950)
+    return cam(img, 1 + 0.16 * ease(u / T), 420, 950)
 
 
 def s_gloves(u, T):
@@ -570,57 +582,74 @@ def s_tip(u, T):
     return img
 
 
+def glove_tip(sp):
+    """rightmost orange glove pixel of a (rotated, scaled) sprite"""
+    a = np.array(sp)
+    m = (abs(a[..., 0].astype(int) - 252) < 8) & (abs(a[..., 1].astype(int) - 140) < 10) & (a[..., 3] > 0)
+    ys, xs = np.where(m)
+    i = xs.argmax()
+    return xs[i], ys[i]
+
+
 def s_front(u, T):
     def mk():
         im = new(); wall(im, 470); crowd_rows(im, 430, 1, seed=5, scale=3); turf(im, 470, ly=1060)
         goal_front(im, FW / 2, 1060, 680, 400, depth=60)
         return im
     img = bg("front", mk)
-    touch, post = 0.4, 0.55
+    touch, post = 0.4, 0.58
     k = clamp(u / touch)
-    kx, ky = arc((FW / 2, 1060), (420, 1000), 90, k) if u < touch else (lerp(420, 470, clamp((u - touch) / 0.4)), 1000 + 80 * clamp((u - touch) / 0.45) ** 2)
-    rot = lerp(0, -62, ease_out(k))
-    shadow(img, kx, 1075, 260)
-    paste(img, hero(pose="reach", mouth="open"), 11, kx, ky, rot=rot)
     if u < touch:
-        bx, by = lerp(FW / 2, 640, u / touch), lerp(820, 650, u / touch)
-        sz = lerp(2, 5, u / touch)
-    elif u < post:
-        f = (u - touch) / (post - touch)
-        bx, by, sz = lerp(640, 676, f), lerp(650, 640, f), 5
+        kx, ky = lerp(330, 430, k), lerp(980, 940, k)
     else:
+        g = clamp((u - touch) / 0.6)
+        kx, ky = lerp(430, 480, g), 940 + 140 * g * g
+    rot = lerp(-40, -66, ease_out(k))
+    sp = hero(pose="reach", mouth="open")
+    shadow(img, kx, 1075, 260)
+    s_ = paste(img, sp, 11, kx, ky, rot=rot)
+    tx, ty = glove_tip(s_)
+    tx += int(kx - s_.width / 2); ty += int(ky - s_.height)
+    if u < touch:                                   # from near the camera (behind the striker) toward the corner
+        f = u / touch
+        bx, by, sz = lerp(300, tx + 22, f), lerp(1350, ty, f), lerp(9, 4.5, f)
+    elif u < post:                                  # tipped onto the inside of the right post
+        f = (u - touch) / (post - touch)
+        bx, by, sz = lerp(tx + 22, 690, f), lerp(ty, 820, f), 4.5
+    else:                                           # off the post, out wide
         f = clamp((u - post) / 0.4)
-        bx, by, sz = lerp(676, 800, f), lerp(640, 520, f), 5
+        bx, by, sz = lerp(690, 790, f), lerp(820, 980, f) - 60 * math.sin(math.pi * f), 4.5
     ball(img, bx, by, sz)
     if touch <= u < touch + 0.06 or post <= u < post + 0.06:
         img = flash(img, 0.3)
-    if u >= post:
-        impact_lines(img, 676, 660, post, u, n=10) if u < post + 0.25 else None
+    if post <= u < post + 0.25:
+        impact_lines(img, 700, 840, post, u, n=10)
     dx, dy = shake(u, post, 0.25, 12)
     return cam(img, 1, dx=dx, dy=dy)
 
 
 def s_land(u, T):
+    """top-down, goal at the bottom, he faces up the pitch: his LEFT = screen-left"""
     def mk():
         im = new(); turf(im, 0, line=False)
         d = ImageDraw.Draw(im)
         d.rectangle([0, 980, FW, 990], fill=(236, 240, 236))
         nt = Image.new("RGBA", im.size, (0, 0, 0, 0)); nd = ImageDraw.Draw(nt)
-        for x in range(60, 601, 30):
+        for x in range(120, 661, 30):
             nd.line([(x, 990), (x, 1150)], fill=(255, 255, 255, 90), width=2)
         for y in range(990, 1151, 30):
-            nd.line([(60, y), (600, y)], fill=(255, 255, 255, 90), width=2)
+            nd.line([(120, y), (660, y)], fill=(255, 255, 255, 90), width=2)
         im.alpha_composite(nt)
-        d.ellipse([46, 972, 74, 1000], fill=(250, 250, 252), outline=OL, width=4)
-        d.ellipse([586, 972, 616, 1000], fill=(250, 250, 252), outline=OL, width=4)
+        d.ellipse([106, 972, 134, 1000], fill=(250, 250, 252), outline=OL, width=4)
+        d.ellipse([646, 972, 674, 1000], fill=(250, 250, 252), outline=OL, width=4)
         return im
-    img = bg("land", mk)
+    img = bg("land2", mk)
     f = clamp(u / 0.18)
-    sc = lerp(13, 11, f)
-    shadow(img, 330, 905, lerp(200, 300, f))
-    paste(img, hero(pose="lying", mouth="open"), int(sc), 330, 900 - 60 * (1 - f))
+    sc = 11 if f >= 1 else 12
+    shadow(img, 360, 905, lerp(200, 330, f), 50)
+    paste(img, lying(hero, flip=True, mouth="open"), sc, 360, 905 - 60 * (1 - f))
     g = clamp(u / T)
-    ball(img, lerp(630, 690, g), lerp(990, 1120, g), 5)
+    ball(img, lerp(110, 30, g), lerp(1000, 1130, g), 5)
     dx, dy = shake(u, 0.18, 0.2, 10)
     return cam(img, 1, dx=dx, dy=dy)
 
@@ -668,18 +697,25 @@ def s_throw(u, T):
 
 def s_goal11(u, T):
     img = bg("salas", _mk_salas)
-    hit = 0.25
-    paste(img, salas(), 10, FW / 2, 990)
+    hit, fl = 0.35, 0.45
+    paste(img, salas(look=1 if u > hit + 0.2 else 0), 10, FW / 2, 990)
     shadow(img, FW / 2, 1000, 150)
     if u < hit:
-        ball(img, 250, 1380, 6)
-    else:
-        f = clamp((u - hit) / 0.35)
-        bx, by = arc((250, 1380), (615, 705), 80, f)
+        ball(img, 250, 1330, 6)
+    elif u < hit + fl:
+        f = (u - hit) / fl
+        bx, by = arc((250, 1330), (615, 705), 80, f)
         ball(img, bx, by, lerp(6, 3, f))
-        if f >= 1 and u < hit + 0.45:
-            img = flash(img, 0.25)
-    paste(img, leo(view="back", pose="kick", phase=lerp(0.3, 0.9, clamp(u / 0.4))), 14, 190, 1420)
+    else:
+        g = u - hit - fl
+        ov = Image.new("RGBA", img.size, (0, 0, 0, 0)); nd = ImageDraw.Draw(ov)
+        r = 30 + 160 * min(g / 0.3, 1)
+        nd.ellipse([615 - r, 720 - r * 0.6, 615 + r, 720 + r * 0.6], outline=(255, 255, 255, int(200 * max(0, 1 - g / 0.4))), width=6)
+        img.alpha_composite(ov)
+        ball(img, 610, 705 + min(1, g / 0.35) ** 2 * 270, 3)
+        if g < 0.07:
+            img = flash(img, 0.3)
+    paste(img, leo(view="back", pose="kick", phase=lerp(0.2, 0.95, clamp(u / (hit + 0.1)))), 14, 190, 1420)
     return cam(img, 1 + 0.04 * u / T, FW / 2, 850)
 
 
@@ -718,22 +754,29 @@ def s_twist(u, T):
     def mk():
         im = new(); wall(im, 460); crowd_rows(im, 420, 1, seed=3, scale=3); turf(im, 460, ly=1040)
         goal_front(im, FW / 2, 1040, 640, 330, depth=50)
+        shadow(im, 170, 1124, 250, 36)
+        paste(im, lying(hero, flip=True, mouth="open"), 9, 170, 1120)      # beaten, on the grass to one side
         return im
-    img = bg("twist", mk)
-    hit = 0.8
-    k = clamp(u / hit)
-    # slow motion slide from the left post across the line
-    paste(img, rafa(pose="reach", mouth="open", gloves=False), 11, lerp(60, 330, ease_out(k)), 1080, rot=-75)
-    if u < hit:
-        bx, by = lerp(620, 520, k), lerp(1150, 830, k)
-        ball(img, bx, by, lerp(7, 5, k))
+    img = bg("twist2", mk)
+    shot, save = 0.35, 0.95
+    # Rafa slides in from the right side of the box toward the line
+    k = clamp((u - 0.15) / (save - 0.15))
+    rx = lerp(760, 470, ease_out(k))
+    shadow(img, rx, 1060, 240, 40)
+    paste(img, rafa(pose="reach", mouth="open", gloves=False), 11, rx, 1050, rot=75)
+    if u < shot:
+        ball(img, 470, 1230, 5)
+    elif u < save:
+        f = (u - shot) / (save - shot)
+        ball(img, lerp(470, 445, f), lerp(1230, 900, f), lerp(5, 4, f))
     else:
-        ball(img, 520, 830, 5)
-        ring(img, 520, 860, 60, R_, 230, 10)
-    paste(img, cruz(pose="kick", phase=0.9), 12, 620, 1360)
-    if hit <= u < hit + 0.08:
+        ball(img, 445, 900, 4)
+        ring(img, 445, 925, 55, R_, 230, 10)
+    # Cruz from behind, striking toward the goal
+    paste(img, cruz(view="back", pose="kick", phase=lerp(0.2, 0.95, clamp(u / (shot + 0.1)))), 15, 560, 1500)
+    if save <= u < save + 0.08:
         img = flash(img, 0.45)
-    return cam(img, 1 + 0.05 * u / T, 400, 900)
+    return cam(img, 1 + 0.05 * u / T, 420, 950)
 
 
 def s_hands(u, T):
@@ -764,28 +807,34 @@ def s_penalty(u, T):
 
 def s_rule2(u, T):
     img = bg("wall", _mk_wall)
-    mask_face(img, FW / 2, 470, 7, tint=True)
+    mask_face(img, FW / 2 + (3 if int(u * 30) % 11 == 0 else 0), 470, 7, tint=True)
     lines = [("SAVE IT", 44, G_, 60), ("#13 RAFA GOES HOME", 34, C_W, 120),
              ("LET IT IN", 44, R_, 210), ("#0 YOU GO HOME", 34, C_W, 270)]
     n = 2 if u < 1.6 else 4
     board(img, 90, 760, 540, 330, lines[:n])
-    return cam(img, 1 + 0.05 * u / T, FW / 2, 700)
+    return cam(img, 1 + 0.15 * ease(u / T), FW / 2, 700)
 
 
 def s_bench(u, T):
     def mk():
         im = new(); wall(im, 560); turf(im, 560, ly=760)
+        d = ImageDraw.Draw(im)
+        for x in (90, 560):                                            # bench legs
+            d.rectangle([x, 1100, x + 26, 1250], fill=OL); d.rectangle([x + 5, 1100, x + 21, 1250], fill=(120, 80, 50))
+        shadow(im, 340, 1250, 560, 40)
         return im
-    img = bg("bench", mk)
-    sp = rafa(pose="sit", mouth="sad", gloves=False, look=1, blink=int(u * 2) % 4 == 0)
-    paste(img, sp, 18, 330, 1200)
-    shadow(img, 330, 1205, 300)
-    top = 1200 - sp.height * 18
+    img = bg("bench2", mk)
     d = ImageDraw.Draw(img)
+    sp = rafa(pose="sit", mouth="sad", gloves=False, look=1, blink=int(u * 2) % 4 == 0)
+    breathe = 4 * math.sin(u * 3)
+    by = 1240 + breathe
+    paste(img, sp, 18, 330, by)
+    d.rectangle([40, 1080, 680, 1112], fill=OL); d.rectangle([44, 1084, 676, 1108], fill=(160, 110, 66))   # bench seat in front of the thighs
+    top = by - sp.height * 18
     x = 330 - sp.width * 9 + 13 * 18
     L = (u * 90) % 70
-    d.rectangle([x, top + 15 * 18, x + 17, top + 15 * 18 + 18 + L], fill=(120, 190, 255))
-    return cam(img, 1 + 0.06 * u / T, 330, 900)
+    d.rectangle([x, top + 13 * 18, x + 17, top + 13 * 18 + 18 + L], fill=(120, 190, 255))
+    return cam(img, 1 + 0.08 * u / T, 330, 900)
 
 
 def s_cards(u, T):
@@ -798,7 +847,7 @@ def s_cards(u, T):
         k = spring(clamp((u - 0.1 - 0.2 * i) / 0.35))
         if k <= 0.01:
             continue
-        y0 = 470 + 300 * (1 - k)
+        y0 = 470 + 300 * (1 - k) + 8 * math.sin(u * 3 + i * 1.6)
         d.rounded_rectangle([x - 6, y0, x + 276, y0 + 360], 22, fill=col)
         d.rounded_rectangle([x, y0 + 6, x + 270, y0 + 354], 18, fill=(34, 30, 70))
         paste(img, hero(pose="reach" if keep else "stand"), 6, x + 100, y0 + 320, rot=-30 if keep else 0)
@@ -808,7 +857,12 @@ def s_cards(u, T):
         d.text((x + 135, y0 + 400), t1, font=font(800, 34), fill=col, anchor="mm", stroke_width=4, stroke_fill=OL)
         d.text((x + 135, y0 + 440), t2, font=font(700, 22), fill=C_W, anchor="mm")
     d.rounded_rectangle([90, 980, FW - 90, 1060], 18, fill=(246, 246, 250))
-    txt = "SAVE IT"[:max(0, int((u - 1.2) * 6))]
+    if u < 2.6:                                     # types SAVE IT, deletes it, types LET IT IN: the viewer decides
+        txt = "SAVE IT"[:max(0, int((u - 1.2) * 6))]
+    elif u < 3.3:
+        txt = "SAVE IT"[:max(0, 7 - int((u - 2.6) * 12))]
+    else:
+        txt = "LET IT IN"[:max(0, int((u - 3.4) * 7))]
     cur = "|" if int(u * 3) % 2 == 0 else ""
     d.text((120, 1020), txt + cur, font=font(800, 34), fill=OL, anchor="lm")
     return img
@@ -821,18 +875,23 @@ def s_outro(u, T):
     d.text((FW / 2, 420), "SEE YOU IN", font=font(800, 54), fill=C_W, anchor="mm", stroke_width=6, stroke_fill=OL)
     d.text((FW / 2, 500), "PART 11", font=font(800, 90 * k + 1), fill=C_Y, anchor="mm", stroke_width=7, stroke_fill=OL)
     tapped = u > 1.6
-    bx, by = FW / 2, 720
+    bx, by = FW / 2, 720 + 6 * math.sin(u * 4)
     col = (60, 60, 72) if tapped else (254, 44, 85)
     d.rounded_rectangle([bx - 170, by - 50, bx + 170, by + 50], 26, fill=col, outline=OL, width=5)
     d.text((bx, by), "FOLLOWING" if tapped else "+ FOLLOW", font=font(800, 40), fill=C_W, anchor="mm")
     gy = lerp(1300, by + 40, ease_out(clamp((u - 0.6) / 0.9))) + (10 if 1.5 < u < 1.7 else 0)
     paste(img, glove_sprite(), 10, bx + 60, gy + 220, rot=-10)
-    return img
+    if tapped:
+        for k in range(10):
+            a = k / 10 * math.tau + u
+            r = 220 + 30 * math.sin(u * 5 + k)
+            d.rectangle([bx + math.cos(a) * r - 5, by + math.sin(a) * r * 0.6 - 5, bx + math.cos(a) * r + 5, by + math.sin(a) * r * 0.6 + 5], fill=C_Y)
+    return cam(img, 1 + 0.08 * u / T, FW / 2, 600)
 
 
 SCENES = [
-    (0.0, 0.5, s_h1), (0.5, 0.5, s_h2), (1.0, 0.5, s_h3), (1.5, 0.5, s_h4), (2.0, 0.5, s_h5), (2.5, 0.5, s_h6),
-    (3.0, 0.5, s_h7), (3.5, 2.5, s_vote), (6.0, 3.5, s_rule), (9.5, 2.5, s_rank300), (12.0, 2.5, s_line),
+    (0.0, 0.6, s_h1), (0.6, 0.4, s_h2), (1.0, 0.5, s_h3), (1.5, 0.4, s_h4), (1.9, 0.5, s_h5), (2.4, 0.4, s_h6),
+    (2.8, 0.4, s_h6b), (3.2, 0.3, s_h7), (3.5, 2.5, s_vote), (6.0, 3.5, s_rule), (9.5, 2.5, s_rank300), (12.0, 2.5, s_line),
     (14.5, 1.5, s_stare), (16.0, 2.0, s_kickoff), (18.0, 1.5, s_einar), (19.5, 1.5, s_volley), (21.0, 1.5, s_crash),
     (22.5, 1.5, s_net), (24.0, 1.2, s_cry), (25.2, 1.2, s_leo_alone), (26.4, 1.1, s_salas), (27.5, 2.5, s_choose),
     (30.0, 2.5, s_ots), (32.5, 2.5, s_gloves), (35.0, 1.5, s_cannon), (36.5, 0.8, s_fly), (37.3, 0.7, s_tip),

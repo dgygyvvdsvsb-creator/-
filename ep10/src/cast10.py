@@ -133,3 +133,14 @@ def sheet(path):
 if __name__ == "__main__":
     import sys
     sheet(sys.argv[1])
+
+
+def lying(fn, flip=False, **kw):
+    """a player lying on the grass, side-on, arms spread (ready pose rotated), head to screen-right (or left if flip)"""
+    sp = fn(pose="ready", **kw)
+    return sp.rotate(90 if flip else -90, resample=Image.NEAREST, expand=True)
+
+
+def bench_sit(fn, scale, **kw):
+    """sitting sprite (thighs + shins) — bench drawn by the caller"""
+    return fn(pose="sit", **kw)
