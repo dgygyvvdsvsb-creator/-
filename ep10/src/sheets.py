@@ -6,12 +6,12 @@ src, out = sys.argv[1], sys.argv[2]
 os.makedirs(out, exist_ok=True)
 F = lambda w, s: ImageFont.truetype(os.path.join(os.path.dirname(__file__), "fonts", f"Poppins-{w}.ttf"), s)
 PW, PH, LH, C = 360, 640, 130, 3
-groups = [sb10.PANELS[0:9], sb10.PANELS[9:17], sb10.PANELS[17:25]]
+groups = [sb10.PANELS[i:i + 9] for i in range(0, len(sb10.PANELS), 9)]
 for gi, grp in enumerate(groups):
     rows = (len(grp) + C - 1) // C
     W = Image.new("RGB", (C * PW + (C + 1) * 12, 90 + rows * (PH + LH + 12)), (14, 16, 22))
     d = ImageDraw.Draw(W)
-    d.text((20, 45), f"EP10 «ONLY ONE GLOVE» · storyboard v2 · {gi + 1}/3", font=F(800, 34), fill=(250, 206, 40), anchor="lm")
+    d.text((20, 45), f"EP10 «ONLY ONE GLOVE» · storyboard v3 · {gi + 1}/{len(groups)}", font=F(800, 34), fill=(250, 206, 40), anchor="lm")
     for i, (sid, t, note, fn) in enumerate(grp):
         idx = sb10.PANELS.index((sid, t, note, fn))
         p = Image.open(f"{src}/{idx:02d}_{sid}.png").resize((PW, PH), Image.LANCZOS)
@@ -30,5 +30,5 @@ for gi, grp in enumerate(groups):
         lines.append(cur)
         for k, ln in enumerate(lines[:2]):
             d.text((x + 12, y + PH + 70 + k * 30), ln, font=ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 20), fill=(245, 245, 250))
-    W.save(f"{out}/EP10_storyboard_v2_{gi + 1}.png")
+    W.save(f"{out}/EP10_storyboard_v3_{gi + 1}.png")
 print("ok")

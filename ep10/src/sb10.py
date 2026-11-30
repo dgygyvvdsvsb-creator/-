@@ -388,15 +388,67 @@ def p_fly():   # EPIC: frozen mid-air dive, fingertips, spotlight
     return finish(img, "YOU FLY.", {"FLY"})
 
 
-def p_fingertips():  # net/post view: the ball hits the post
-    img = new(); wall(img, 460); crowd_rows(img, 420, 1, seed=5, scale=3); turf(img, 460, ly=900)
-    d = ImageDraw.Draw(img)
-    d.rectangle([450, 0, 520, 1040], fill=OL); d.rectangle([460, 0, 510, 1040], fill=(250, 250, 252))
-    paste(img, hero(pose="reach"), 11, 250, 700, rot=-80)
-    ball(img, 560, 380, 7)
-    impact_lines(img, 515, 420, 0, .05, n=12)
-    img = flash(img, .12)
+def glove_sprite():
+    """big orange keeper glove (Grandad's), fingers up, green cuff + red bracelet"""
+    g = Image.new("RGBA", (18, 22), (0, 0, 0, 0)); d = ImageDraw.Draw(g)
+    O, Od, Ol = (252, 140, 27), (206, 98, 14), (255, 190, 90)
+    for i, (x, top) in enumerate(((3, 3), (6, 1), (9, 1), (12, 3))):
+        d.rectangle([x, top, x + 2, 10], fill=O); d.point((x, top), fill=Ol); d.line([(x + 2, top + 1), (x + 2, 10)], fill=Od)
+    d.rectangle([2, 9, 14, 15], fill=O); d.rectangle([12, 9, 14, 15], fill=Od)
+    d.rectangle([0, 8, 2, 12], fill=O); d.point((0, 8), fill=Ol)                 # thumb
+    d.rectangle([3, 16, 13, 17], fill=(240, 240, 246))                           # wrist strap
+    d.rectangle([4, 18, 12, 21], fill=(40, 168, 74)); d.rectangle([4, 18, 12, 18], fill=(225, 30, 40))
+    return outline(g)
+
+
+def p_tip():   # macro: the fingertips touch the ball, time frozen
+    img = new((10, 12, 20))
+    ov = Image.new("RGBA", img.size, (0, 0, 0, 0)); d = ImageDraw.Draw(ov)
+    d.ellipse([60, 300, 700, 940], fill=(255, 240, 200, 70))
+    img.alpha_composite(ov.filter(ImageFilter.GaussianBlur(60)))
+    speed(img, 470, 560, n=46, a=140, r0=260)
+    paste(img, glove_sprite(), 30, 250, 1380, rot=-32)
+    ball(img, 480, 470, 21)
+    ring(img, 410, 590, 60, C_Y, 240, 12)
+    impact_lines(img, 410, 590, 0, 0.05, n=16)
     return finish(img, "FINGERTIPS.", {"FINGERTIPS"})
+
+
+def p_fingertips():  # FRONT view from the striker's side: keeper flies across the goal, ball onto the post
+    img = new(); wall(img, 470); crowd_rows(img, 430, 1, seed=5, scale=3); turf(img, 470, ly=1060)
+    goal_front(img, FW / 2, 1060, 680, 400, depth=60)
+    speed(img, 470, 700, n=24, a=90, r0=220)
+    shadow(img, 400, 1075, 260)
+    paste(img, hero(pose="reach", mouth="open"), 11, 380, 1000, rot=-62)        # his left = screen-right
+    ball(img, 652, 640, 5)
+    ov = Image.new("RGBA", img.size, (0, 0, 0, 0)); od = ImageDraw.Draw(ov)
+    od.line([(560, 690), (640, 665)], fill=(255, 255, 255, 160), width=10)          # tip deflection streak
+    img.alpha_composite(ov.filter(ImageFilter.GaussianBlur(3)))
+    impact_lines(img, 676, 660, 0, .05, n=10)
+    img = flash(img, .1)
+    return finish(img, "FINGERTIPS. OFF THE POST.", {"FINGERTIPS", "POST"})
+
+
+def p_land():   # top-down: the hero lies on the grass, the ball rolls out past the post
+    img = new(); turf(img, 0, line=False)
+    d = ImageDraw.Draw(img)
+    d.rectangle([0, 980, FW, 990], fill=(236, 240, 236))                          # goal line
+    nt = Image.new("RGBA", img.size, (0, 0, 0, 0)); nd = ImageDraw.Draw(nt)
+    for x in range(60, 601, 30):
+        nd.line([(x, 990), (x, 1150)], fill=(255, 255, 255, 90), width=2)
+    for y in range(990, 1151, 30):
+        nd.line([(60, y), (600, y)], fill=(255, 255, 255, 90), width=2)
+    img.alpha_composite(nt)
+    d.ellipse([46, 972, 74, 1000], fill=(250, 250, 252), outline=OL, width=4)
+    d.ellipse([586, 972, 616, 1000], fill=(250, 250, 252), outline=OL, width=4)
+    paste(img, hero(pose="lying", mouth="open"), 11, 330, 900)
+    shadow(img, 330, 905, 300)
+    ball(img, 660, 1060, 5)
+    ov = Image.new("RGBA", img.size, (0, 0, 0, 0)); od = ImageDraw.Draw(ov)
+    for i in range(6):
+        od.ellipse([620 - i * 16, 1000 - i * 26, 640 - i * 16, 1020 - i * 26], fill=(255, 255, 255, 120 - i * 18))
+    img.alpha_composite(ov)
+    return finish(img, "OFF THE POST.", {"POST"})
 
 
 def p_rank_up():
@@ -508,8 +560,10 @@ PANELS = [
     ("14", "30.0", "Через плечо: перчатки Rafa", p_ots),
     ("16", "35.0", "Пушка Benali", p_cannon),
     ("17", "36.5", "ЭПИК: прыжок в луче", p_fly),
-    ("18", "38.0", "Кончики пальцев, штанга", p_fingertips),
-    ("19", "39.5", "Рейтинг #300 → #212", p_rank_up),
+    ("17b", "37.3", "Макро: кончики перчатки на мяче", p_tip),
+    ("18", "38.0", "Спереди: летит через ворота, мяч в штангу", p_fingertips),
+    ("18b", "39.0", "Сверху: лежит на траве, мяч за линией", p_land),
+    ("19", "40.0", "Рейтинг #300 → #212", p_rank_up),
     ("20", "40.5", "Длинный выброс (сверху)", p_throw),
     ("21", "42.0", "Leo забивает: 1–1", p_goal11),
     ("25", "48.0", "ТВИСТ: Rafa руками на линии", p_twist),
