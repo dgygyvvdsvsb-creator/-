@@ -3,8 +3,6 @@ import sys, os, math, random
 from cast10 import *
 
 EP = 10
-OUT = sys.argv[1] if len(sys.argv) > 1 else "sb"
-os.makedirs(OUT, exist_ok=True)
 CHK = ((18, 30, 28), (23, 37, 34))
 WALL, WALL_L = (76, 79, 88), (68, 71, 80)
 G1, G2 = (58, 104, 68), (53, 96, 63)
@@ -573,6 +571,8 @@ PANELS = [
 ]
 
 if __name__ == "__main__":
+    OUT = sys.argv[1] if len(sys.argv) > 1 else "sb"
+    os.makedirs(OUT, exist_ok=True)
     only = sys.argv[2:] or None
     for i, (sid, t, note, fn) in enumerate(PANELS):
         if only and sid not in only:

@@ -26,6 +26,9 @@ def _hair(kind, hc, hl=None):
                     R(x, -3 + (i % 2), x, -2, hc)
             if kind == "bob":
                 R(3, 0, 14, 0, (222, 40, 44))
+            if kind in ("long", "locs", "bob"):              # strands so the back of the head reads as hair
+                for x in (6, 9, 12):
+                    R(x, top + 2, x, bot - 1, shade(hc, 1.8) if kind != "bob" else shade(hc, 1.25))
             return
         if kind == "hero":          # light-brown spiky mop, EP9
             R(4, -1, 13, 1, hc); R(4, 2, 4, 3, hc); R(13, 2, 13, 2, hc)
