@@ -51,6 +51,6 @@ Reference: remi_sport "De zéro à champion du monde" EP7 (85 s).
 Copy the remi_sport examples in style_refs/ 1:1. Read STYLE_GUIDE.md before every episode.
 
 ## Creator feedback log
-- EP9 (2026-11-30): overall the creator likes the episode (+-), but the HOOK is weak. EP10 must open with a stronger hook:
+- EP9 "Proyecto Guardian" (2026-11-30): see ep9/README.md. Liked overall (+-), but the HOOK is weak (4 s static talking screen). EP10 must open with a stronger hook:
   frame 0 = the most epic action shot of the episode, full colour, sound hit at 0.0 s, a new shot every <=0.55 s,
   a direct stake/question in the caption, never reveal the outcome. Ask the creator what exactly did not work in the EP9 hook before scripting EP10.
