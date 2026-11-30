@@ -306,8 +306,8 @@ def s_line(u, T):
 def s_stare(u, T):
     img = bg("wall", _mk_wall)
     beat = 1 + 0.025 * max(0, math.sin(u * 2 * math.pi * 1.3)) ** 8
-    paste(img, rafa(look=1, mouth="flat"), 22, 190, 1500)
-    paste(img, hero(look=-1, mouth="flat"), 22, 530, 1500)
+    paste(img, rafa(look=2, mouth="flat"), 22, 190, 1500)
+    paste(img, hero(look=-2, mouth="flat"), 22, 530, 1500)
     vignette(img, a=140)
     return cam(img, beat * (1 + 0.04 * u / T), FW / 2, 700)
 
@@ -487,7 +487,7 @@ def s_choose(u, T):
     if int(u / 0.25) % 2 == 0:
         tint(img, (220, 0, 0), 40)
     dx, dy = shake(u, 0.0, 0.3, 14)
-    return cam(img, 1, dx=dx, dy=dy)
+    return cam(img, 1 + 0.14 * ease(u / T), FW / 2, 700, dx, dy)
 
 
 def s_ots(u, T, throw=False):
@@ -597,22 +597,21 @@ def s_front(u, T):
         goal_front(im, FW / 2, 1060, 680, 400, depth=60)
         return im
     img = bg("front", mk)
-    touch, post = 0.4, 0.58
+    touch, post = 0.12, 0.32
     k = clamp(u / touch)
     if u < touch:
-        kx, ky = lerp(330, 430, k), lerp(980, 940, k)
+        kx, ky = lerp(420, 430, k), 940
     else:
-        g = clamp((u - touch) / 0.6)
+        g = clamp((u - touch) / 0.7)
         kx, ky = lerp(430, 480, g), 940 + 140 * g * g
-    rot = lerp(-40, -66, ease_out(k))
+    rot = -66
     sp = hero(pose="reach", mouth="open")
     shadow(img, kx, 1075, 260)
     s_ = paste(img, sp, 11, kx, ky, rot=rot)
     tx, ty = glove_tip(s_)
     tx += int(kx - s_.width / 2); ty += int(ky - s_.height)
-    if u < touch:                                   # from near the camera (behind the striker) toward the corner
-        f = u / touch
-        bx, by, sz = lerp(300, tx + 22, f), lerp(1350, ty, f), lerp(9, 4.5, f)
+    if u < touch:                                   # held on the glove tips (the macro shot's moment)
+        bx, by, sz = tx + 22, ty, 4.5
     elif u < post:                                  # tipped onto the inside of the right post
         f = (u - touch) / (post - touch)
         bx, by, sz = lerp(tx + 22, 690, f), lerp(ty, 820, f), 4.5
@@ -620,7 +619,7 @@ def s_front(u, T):
         f = clamp((u - post) / 0.4)
         bx, by, sz = lerp(690, 790, f), lerp(820, 980, f) - 60 * math.sin(math.pi * f), 4.5
     ball(img, bx, by, sz)
-    if touch <= u < touch + 0.06 or post <= u < post + 0.06:
+    if u < 0.06 or post <= u < post + 0.06:
         img = flash(img, 0.3)
     if post <= u < post + 0.25:
         impact_lines(img, 700, 840, post, u, n=10)
@@ -697,7 +696,7 @@ def s_throw(u, T):
 
 def s_goal11(u, T):
     img = bg("salas", _mk_salas)
-    hit, fl = 0.35, 0.45
+    hit, fl = 0.4, 0.4
     paste(img, salas(look=1 if u > hit + 0.2 else 0), 10, FW / 2, 990)
     shadow(img, FW / 2, 1000, 150)
     if u < hit:
@@ -710,12 +709,15 @@ def s_goal11(u, T):
         g = u - hit - fl
         ov = Image.new("RGBA", img.size, (0, 0, 0, 0)); nd = ImageDraw.Draw(ov)
         r = 30 + 160 * min(g / 0.3, 1)
-        nd.ellipse([615 - r, 720 - r * 0.6, 615 + r, 720 + r * 0.6], outline=(255, 255, 255, int(200 * max(0, 1 - g / 0.4))), width=6)
+        nd.ellipse([615 - r, 720 - r * 0.6, 615 + r, 720 + r * 0.6], outline=(255, 255, 255, int(220 * max(0, 1 - g / 0.6))), width=8)
         img.alpha_composite(ov)
         ball(img, 610, 705 + min(1, g / 0.35) ** 2 * 270, 3)
         if g < 0.07:
             img = flash(img, 0.3)
-    paste(img, leo(view="back", pose="kick", phase=lerp(0.2, 0.95, clamp(u / (hit + 0.1)))), 14, 190, 1420)
+    if u < hit - 0.15:                              # two quick run-up steps
+        paste(img, leo(view="back", pose="run", phase=u * 4), 14, 150 + 100 * u, 1440 - 60 * u)
+    else:
+        paste(img, leo(view="back", pose="kick", phase=lerp(0.1, 0.95, clamp((u - hit + 0.15) / 0.3))), 14, 190, 1420)
     return cam(img, 1 + 0.04 * u / T, FW / 2, 850)
 
 
@@ -754,8 +756,8 @@ def s_twist(u, T):
     def mk():
         im = new(); wall(im, 460); crowd_rows(im, 420, 1, seed=3, scale=3); turf(im, 460, ly=1040)
         goal_front(im, FW / 2, 1040, 640, 330, depth=50)
-        shadow(im, 170, 1124, 250, 36)
-        paste(im, lying(hero, flip=True, mouth="open"), 9, 170, 1120)      # beaten, on the grass to one side
+        shadow(im, 170, 1126, 300, 30)
+        paste(im, hero(pose="lying", mouth="open"), 9, 170, 1124)      # beaten, on the grass to one side
         return im
     img = bg("twist2", mk)
     shot, save = 0.35, 0.95
