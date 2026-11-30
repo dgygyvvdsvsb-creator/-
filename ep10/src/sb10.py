@@ -6,7 +6,7 @@ EP = 10
 OUT = sys.argv[1] if len(sys.argv) > 1 else "sb"
 os.makedirs(OUT, exist_ok=True)
 CHK = ((18, 30, 28), (23, 37, 34))
-WALL, WALL_L = (62, 64, 74), (54, 56, 66)
+WALL, WALL_L = (76, 79, 88), (68, 71, 80)
 G1, G2 = (58, 104, 68), (53, 96, 63)
 
 
@@ -54,37 +54,19 @@ def crowd_rows(img, y0, rows=3, seed=3, scale=3):
             paste(img, sp, scale, 40 + i * 82 + (r % 2) * 40, y0 + r * 120)
 
 
+MASK = Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets", "mask_ep9.png")).convert("RGBA")
+
+
 def mask_face(img, cx, cy, sc=7, tint=None, glitch=0):
-    """the director on the screen: grey hair, round glasses, pointed mask chin, scanlines"""
-    w, h = 44 * sc, 30 * sc
-    d = ImageDraw.Draw(img)
-    d.rectangle([cx - w / 2 - 8, cy - h / 2 - 8, cx + w / 2 + 8, cy + h / 2 + 8], fill=(14, 14, 20))
-    a = Image.new("RGBA", (44, 30), (16, 16, 22, 255))
-    q = ImageDraw.Draw(a)
-    sk, skd, hr = (236, 210, 180), (206, 178, 150), (150, 150, 158)
-    q.rectangle([12, 4, 31, 22], fill=sk); q.rectangle([27, 4, 31, 22], fill=skd)
-    q.rectangle([11, 2, 32, 7], fill=hr)
-    for x in range(12, 32, 3):
-        q.point((x, 1), fill=hr)
-    for gx in (15, 24):
-        q.rectangle([gx, 10, gx + 5, 13], outline=(240, 240, 244)); q.point((gx + 2, 11), fill=OL); q.point((gx + 3, 11), fill=OL)
-    q.line([(21, 11), (23, 11)], fill=(240, 240, 244))
-    q.rectangle([19, 17, 24, 18], fill=(50, 30, 30))
-    for i in range(6):
-        q.line([(13 + i, 22 + i), (30 - i, 22 + i)], fill=sk if i < 5 else skd)
-    a = a.resize((w, h), Image.NEAREST)
+    """the director's screen, taken 1:1 from EP9 (437x313 at sc=7). tint -> red alarm frame around the screen"""
+    k = sc / 7
+    m = MASK if abs(k - 1) < 1e-3 else MASK.resize((round(MASK.width * k), round(MASK.height * k)), Image.NEAREST)
+    x, y = int(cx - m.width / 2), int(cy - m.height / 2)
     if tint:
-        ov = Image.new("RGBA", a.size, tint + (90,)); a.alpha_composite(ov)
-    sl = Image.new("RGBA", a.size, (0, 0, 0, 0)); sd = ImageDraw.Draw(sl)
-    for y in range(0, h, 6):
-        sd.rectangle([0, y + 3, w, y + 5], fill=(0, 0, 0, 120))
-    a.alpha_composite(sl)
-    if glitch:
-        rnd = random.Random(glitch)
-        for _ in range(6):
-            y = rnd.randrange(0, h - 20); dx = rnd.randrange(-30, 30)
-            band = a.crop((0, y, w, y + 14)); a.paste(band, (dx, y))
-    img.alpha_composite(a, (int(cx - w / 2), int(cy - h / 2)))
+        d = ImageDraw.Draw(img)
+        d.rounded_rectangle([x - 16, y - 16, x + m.width + 16, y + m.height + 16], 10, fill=(220, 40, 40))
+        d.rectangle([x - 4, y - 4, x + m.width + 4, y + m.height + 4], fill=(22, 18, 28))
+    img.alpha_composite(m, (x, y))
 
 
 def cap(img, text, keys=(), keycol=C_Y, size=50, y=108):
@@ -248,7 +230,7 @@ def p_h3():   # Benali volleys, the ball flies at the camera
 
 def p_h4():
     img = new(); wall(img, FH)
-    mask_face(img, FW / 2, 640, 14, tint=(220, 30, 30), glitch=5)
+    mask_face(img, FW / 2, 640, 10.5)
     return finish(img, "ONLY ONE OF YOU", {"ONE"})
 
 
@@ -361,7 +343,7 @@ def p_low():   # Rafa cries on the grass (close)
 
 def p_choose():
     img = new(); wall(img, FH)
-    mask_face(img, FW / 2, 560, 12, tint=(220, 30, 30), glitch=2)
+    mask_face(img, FW / 2, 560, 9.8, tint=True)
     board(img, 160, 900, 400, 110, [("05:00", 60, (240, 80, 80), 55)])
     return finish(img, "CHOOSE ONE KEEPER. NOW.", {"KEEPER", "NOW"}, (240, 80, 80))
 
@@ -483,7 +465,7 @@ def p_penalty():  # keeper POV: Benali at the spot, hero's back, rain
 
 def p_rule2():
     img = new(); wall(img, FH)
-    mask_face(img, FW / 2, 470, 9, tint=(220, 30, 30))
+    mask_face(img, FW / 2, 470, 7, tint=True)
     board(img, 90, 760, 540, 330, [("SAVE IT", 44, (110, 222, 120), 60), ("#13 RAFA GOES HOME", 34, C_W, 120),
                                     ("LET IT IN", 44, (240, 80, 80), 210), ("#0 YOU GO HOME", 34, C_W, 270)])
     return finish(img, "SAVE IT, AND RAFA GOES HOME.", {"SAVE", "RAFA"})
