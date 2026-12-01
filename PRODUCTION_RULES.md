@@ -54,3 +54,13 @@ Copy the remi_sport examples in style_refs/ 1:1. Read STYLE_GUIDE.md before ever
 - EP9 "Proyecto Guardian" (2026-11-30): see ep9/README.md. Liked overall (+-), but the HOOK is weak (4 s static talking screen). EP10 must open with a stronger hook:
   frame 0 = the most epic action shot of the episode, full colour, sound hit at 0.0 s, a new shot every <=0.55 s,
   a direct stake/question in the caption, never reveal the outcome. Ask the creator what exactly did not work in the EP9 hook before scripting EP10.
+
+## Channel management (from 2026-12-01, the creator handed the channel to Claude)
+- YouTube @keeperzerro (channel UCM-zh3PWINaqIEnLYQu-mxA, "stories Football") is published through vidIQ:
+  vidiq_video_upload (localFile) → vidiq_social_post_draft_create (YOUTUBE, public, publishAt 22:00 Europe/Berlin) →
+  show the draft to the creator → vidiq_social_post_publish after their yes. Free vidIQ plan: 3 YouTube uploads a day.
+- Titles: always "EP. N <emoji> <hook line> #shorts"; description = recap line + the two numbered vote options + hashtags.
+- TikTok: the connected TikTok account IS @keeperzerro (display name still "FUTURAMA GANG 🔥" — the creator should rename it).
+  Publishing there needs the creator's own choices for privacy / comments / music confirmation.
+- YouTube state 2026-12-01: EP1–5, EP7, EP8, EP10 public; EP9 scheduled 2026-12-01 22:00 Berlin; EP6 drafted for 2026-12-02 22:00.
+  EP10 and EP7 titles fixed. Views collapsed after the 25–28 Nov upload gap: post daily without gaps.
