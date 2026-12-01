@@ -38,7 +38,7 @@ LINES = [
     (71.0, 72.5, "COMMENT BELOW.", {"COMMENT"}, C_Y),
 ]
 PLAN_END = 72.5
-TOTAL = 76.5
+TOTAL = 75.0
 
 
 def chunks_of(text):
@@ -83,7 +83,7 @@ def push(img, u, T, z=0.08, cx=FW / 2, cy=FH / 2):
 # ================================================================== scenes f(u, T)
 def s_h_sig(u, T):
     img = bg("sig", lambda: lowdive.frame(text=False).convert("RGBA"))
-    tint(img, (220, 0, 0), 70 if int(u / 0.1) % 2 == 0 else 40)
+    tint(img, (220, 0, 0), 38 if int(u / 0.1) % 2 == 0 else 18)
     return push(img, u, T, 0.12, 560, 860)
 
 
@@ -116,13 +116,16 @@ def s_bench(u, T):
     def mk():
         im = new(); wall(im, 560); turf(im, 560, ly=760)
         d = ImageDraw.Draw(im)
-        for x in (90, 560):
-            d.rectangle([x, 1100, x + 26, 1250], fill=OL); d.rectangle([x + 5, 1100, x + 21, 1250], fill=(120, 80, 50))
+        for x in (90, 600):
+            d.rectangle([x, 1060, x + 26, 1250], fill=OL); d.rectangle([x + 5, 1060, x + 21, 1250], fill=(120, 80, 50))
+        d.rectangle([40, 1030, 680, 1066], fill=OL); d.rectangle([44, 1034, 676, 1062], fill=(160, 110, 66))   # seat, behind him
+        shadow(im, 360, 1250, 560, 40)
         return im
-    img = bg("bench", mk)
-    paste(img, rafa(pose="sit", mouth="flat", gloves=False, blink=1.4 < u < 1.5), 18, 360, 1240 + 3 * math.sin(u * 3))
-    d = ImageDraw.Draw(img)
-    d.rectangle([40, 1080, 680, 1112], fill=OL); d.rectangle([44, 1084, 676, 1108], fill=(160, 110, 66))
+    img = bg("bench2", mk)
+    sp = rafa(pose="sit", mouth="flat", gloves=False, blink=1.4 < u < 1.5)
+    S_ = 18
+    # hips (sprite row 28) on the seat top (y 1040), shins hanging to the grass
+    paste(img, sp, S_, 360, 1040 + (sp.height - 28) * S_ + 3 * math.sin(u * 3))
     vignette(img, a=120)
     return push(img, u, T, 0.25, 360, 900)
 
@@ -159,8 +162,8 @@ def s_penalty(u, T):
         paste(img, benali(pose="run", phase=u * 3), 8, bx, 790)
         ball(img, bx - 20, 770, 3)
     else:
-        paste(img, benali(blink=2.2 < u < 2.3), 8, FW / 2, 790)
-        ball(img, FW / 2, 770, 3)
+        paste(img, benali(blink=2.2 < u < 2.3), 8, FW / 2 - 40, 790)
+        ball(img, FW / 2, 787, 3)
     rain(img, u, a=80)
     paste(img, hero(view="back", pose="ready"), 22, FW / 2 + 6 * math.sin(u * 2.2), 1560)
     vignette(img, a=170)
@@ -184,7 +187,7 @@ def s_profile(u, T):
         ring(img, FW / 2, 840, 110 + 8 * math.sin(u * 8), C_Y, 220, 10)
         if u > 1.4:
             d.text((FW / 2, 985), "HIGH 99%", font=font(800, 34), fill=C_O, anchor="mm")
-    return img
+    return push(img, u, T, 0.1, FW / 2, 700)
 
 
 def s_wait(u, T):
@@ -208,13 +211,13 @@ def s_low(u, T):
         ball(img, FW / 2 + 20, 770, 3)
     else:                                           # the ball skids low across the wet grass toward the camera-left
         paste(img, benali(pose="kick", phase=0.95), 8, FW / 2, 790)
-        f = clamp((u - kick - 0.1) / 0.9)
-        bx, by, sz = lerp(FW / 2 + 20, 120, f), lerp(770, 1150, f), lerp(3, 12, f ** 1.5)
+        f = clamp((u - kick - 0.1) / (T - kick - 0.1))
+        bx, by, sz = lerp(FW / 2 + 20, -120, f), lerp(770, 1250, f), lerp(3, 14, f ** 1.5)
         d = ImageDraw.Draw(img)
         for k in range(14):
             g = f - k * 0.025
             if g > 0:
-                sx, sy = lerp(FW / 2 + 20, 120, g), lerp(790, 1170, g)
+                sx, sy = lerp(FW / 2 + 20, -120, g), lerp(790, 1270, g)
                 d.rectangle([sx - 4 - k, sy - 4, sx + 4 + k, sy + 4], fill=(200, 230, 255))
         ball(img, bx, by, sz)
         speed(img, bx, by, n=16, a=90, r0=80, r1=360, seed=int(u * 20))
@@ -225,19 +228,28 @@ def s_low(u, T):
 
 
 def s_drop(u, T):
-    img = bg("sig_nofx", lambda: lowdive.frame(text=False, rain_on=False).convert("RGBA"))
-    # slow motion: the frame drifts up/right as he drops, rain slows
+    """slow motion side view: he falls from upright-ish to flat, the ball skids in from the right"""
     f = ease(u / T)
-    img = cam(img, 1.25 - 0.2 * f, 360 + 120 * f, 760 + 100 * f)
-    rain(img, u * 0.3, a=70)
-    return img
+    rot = lerp(40, 4, f)
+    dy = lerp(-170, -10, f)
+    S_ = 13
+    tx, ty = 40 + lowdive.BALL[0] * S_, 1010 - 26 * S_ + lowdive.BALL[1] * S_        # where the gloves will close
+    bx, by = lerp(820, tx + 40, f), lerp(ty + 40, ty, f)
+    img = lowdive.frame(u * 0.3, text=False, rot=rot, dy=dy, ball_xy=(bx, by), splash=False, ring_on=False).convert("RGBA")
+    return cam(img, 1.12 - 0.08 * f, 420, 820)
 
 
 def s_catch(u, T):
-    img = bg("sig", lambda: lowdive.frame(text=False).convert("RGBA"))
-    if u < 0.12:
-        img = flash(img, 0.5)
-    dx, dy = shake(u, 0.0, 0.3, 14)
+    land = 0.55
+    if u < land:
+        img = lowdive.frame(u, text=False, dy=-10 + 10 * (u / land) ** 2, splash=False).convert("RGBA")
+    else:
+        img = lowdive.frame(u, text=False, dy=40, splash=True).convert("RGBA")
+    if u < 0.1:
+        img = flash(img, 0.45)
+    if land <= u < land + 0.08:
+        img = flash(img, 0.3, (200, 230, 255))
+    dx, dy = shake(u, land, 0.3, 14)
     return cam(img, 1 + 0.1 * ease(u / T), 560, 860, dx, dy)
 
 
@@ -272,7 +284,7 @@ def s_score(u, T):
         d.text((FW / 2, 760), "BLOCK S SURVIVES", font=font(800, max(8, int(46 * c))), fill=G_, anchor="mm", stroke_width=6, stroke_fill=OL)
         if u < 0.7:
             img = flash(img, 0.25, (110, 222, 120))
-    return img
+    return push(img, u, T, 0.1, FW / 2, 600)
 
 
 def s_rule(u, T):
@@ -285,8 +297,8 @@ def s_rule(u, T):
 
 def s_cross(u, T):
     img = bg("chk", _mk_chk)
-    ranking(img, 330, [("#98", "TANAKA", "BLOCK A"), ("#99", "S0 · YOU", "BLOCK S"),
-                       ("#100", "VARGAS", "BLOCK S"), ("#13", "MORENO", "BLOCK S")], hi=3)
+    ranking(img, 330, [("#211", "SILVA", "BLOCK B"), ("#212", "S0 · YOU", "BLOCK S"),
+                       ("#213", "KANE", "BLOCK A"), ("#13", "MORENO", "BLOCK S")], hi=3)
     d = ImageDraw.Draw(img)
     k = clamp((u - 0.4) / 0.5)
     if k > 0:
@@ -294,7 +306,8 @@ def s_cross(u, T):
     if u > 1.0:
         c = spring(clamp((u - 1.0) / 0.3))
         d.text((FW / 2, 840), "GO HOME", font=font(800, max(8, int(64 * c))), fill=R_, anchor="mm", stroke_width=6, stroke_fill=OL)
-    return img
+    dx, dy = shake(u, 0.9, 0.25, 10)
+    return cam(img, 1 + 0.1 * ease(u / T), FW / 2, 600, dx, dy)
 
 
 def s_silent(u, T):
@@ -326,9 +339,9 @@ def s_gate(u, T):
 def s_walk(u, T):
     img = bg("gate", gate_bg)
     black_car(img, 300, 900, 0.7)
-    paste(img, rafa(gloves=False, look=-1), 5, 260, 900)
+    paste(img, rafa(gloves=False, look=-1), 5, 260, 900)                       # still wears it (hand-over is next)
     f = u / T
-    paste(img, hero(view="back", pose="run", phase=u * 2.5), int(lerp(22, 16, f)), 360, lerp(1560, 1380, f))
+    paste(img, hero(view="back", pose="run", phase=u * 2.5, gloves=False), int(lerp(22, 16, f)), 360, lerp(1560, 1380, f))
     return img
 
 
@@ -362,16 +375,34 @@ def s_rankup(u, T):
 
 
 def s_night(u, T):
-    img = still(p21)
+    def mk():
+        im = new((10, 12, 22))
+        ov = Image.new("RGBA", im.size, (0, 0, 0, 0)); d = ImageDraw.Draw(ov)
+        d.polygon([(330, 0), (390, 0), (620, 1180), (100, 1180)], fill=(255, 250, 220, 60))
+        im.alpha_composite(ov.filter(ImageFilter.GaussianBlur(16)))
+        d = ImageDraw.Draw(im)
+        d.rectangle([0, 1000, FW, FH], fill=(30, 60, 40))
+        d.ellipse([200, 1080, 520, 1160], fill=(60, 100, 66))
+        d.rounded_rectangle([200, 300, 520, 360], 18, fill=(40, 150, 70))
+        d.text((FW / 2, 330), "TOP 100 · SAFE", font=font(800, 30), fill=C_W, anchor="mm")
+        return im
+    img = bg("night2", mk)
+    sp = hero(mouth="flat", gloves=False, blink=1.6 < u < 1.7)
+    paste(img, sp, 9, 360, 1130)
+    left, top = 360 - sp.width * 9 / 2, 1130 - sp.height * 9
+    d = ImageDraw.Draw(img)
+    hx, hy = left + 3 * 9, top + 25 * 9                       # his right hand (screen-left)
+    sway = 6 * math.sin(u * 2.5)
+    d.rectangle([hx - 8 + sway / 2, hy, hx + 10 + sway, hy + 70], fill=(222, 40, 44), outline=OL, width=3)   # the red headband, hanging
     if int(u * 7) % 13 == 0:
-        tint(img, (0, 0, 0), 60)                     # the floodlight flickers
+        tint(img, (0, 0, 0), 60)
     return push(img, u, T, 0.15, 360, 1000)
 
 
 def s_whisper(u, T):
     img = bg("gate", gate_bg)
     black_car(img, 200, 1300, 1.6)
-    paste(img, rafa(mouth="open" if int(u * 5) % 2 else "flat", gloves=False, look=1), 26, 250, 1700)
+    paste(img, rafa_nb(mouth="open" if int(u * 5) % 2 else "flat", look=1), 26, 250, 1700)
     vignette(img, a=170)
     return push(img, u, T, 0.18, 250, 1150)
 
@@ -379,7 +410,7 @@ def s_whisper(u, T):
 def s_desk(u, T):
     img = still(p23)
     f = ease(u / T)
-    return cam(img, lerp(1.6, 1.05, f), lerp(150, 380, f), lerp(380, 720, f))
+    return cam(img, lerp(1.45, 1.05, f), lerp(280, 380, f), lerp(420, 720, f))
 
 
 def s_photo(u, T):
@@ -453,7 +484,7 @@ SCENES = [
     (27.5, 3.0, s_score), (30.5, 2.5, s_rule), (33.0, 3.0, s_cross), (36.0, 3.0, s_silent), (39.0, 3.0, s_locker),
     (42.0, 2.5, s_gate), (44.5, 2.5, s_walk), (47.0, 3.0, s_headband), (50.0, 3.5, s_rankup), (53.5, 3.0, s_night),
     (56.5, 2.5, s_whisper), (59.0, 3.0, s_desk), (62.0, 3.0, s_photo), (65.0, 2.0, s_face), (67.0, 4.5, s_cards),
-    (71.5, 5.0, s_outro),
+    (71.5, 3.5, s_outro),
 ]
 
 # ------------------------------------------------------------------ re-time to the real voice (vo/lines.json), as in EP10

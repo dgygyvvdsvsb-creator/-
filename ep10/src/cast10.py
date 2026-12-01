@@ -18,15 +18,15 @@ def _hair(kind, hc, hl=None):
         R = lambda x0, y0, x1, y1, c: d.rectangle([ox + x0, oy + y0, ox + x1, oy + y1], fill=c)
         P = lambda x, y, c: d.point((ox + x, oy + y), fill=c)
         if view == "back":
-            top = {"flat": -3, "hero": -1, "bob": -2, "long": -2, "locs": -2}.get(kind, -1)
-            bot = {"bob": 7, "long": 7, "locs": 4}.get(kind, 5)
-            R(4 - (kind in ("bob", "long")), top, 13 + (kind in ("bob", "long")), bot, hc)
+            top = {"flat": -3, "hero": -1, "bob": -2, "bob2": -2, "long": -2, "locs": -2}.get(kind, -1)
+            bot = {"bob": 7, "bob2": 7, "long": 7, "locs": 4}.get(kind, 5)
+            R(4 - (kind in ("bob", "bob2", "long")), top, 13 + (kind in ("bob", "bob2", "long")), bot, hc)
             if kind == "hero":
                 for i, x in enumerate(range(3, 15, 2)):
                     R(x, -3 + (i % 2), x, -2, hc)
             if kind == "bob":
                 R(3, 0, 14, 0, (222, 40, 44))
-            if kind in ("long", "locs", "bob"):              # strands so the back of the head reads as hair
+            if kind in ("long", "locs", "bob", "bob2"):              # strands so the back of the head reads as hair
                 for x in (6, 9, 12):
                     R(x, top + 2, x, bot - 1, shade(hc, 1.8) if kind != "bob" else shade(hc, 1.25))
             return
@@ -38,9 +38,10 @@ def _hair(kind, hc, hl=None):
             for x in (6, 9, 12):
                 pass
             R(5, 2, 7, 2, OL); R(9, 2, 11, 2, OL)                # strong brows
-        elif kind == "bob":         # Rafa: brown bob + red headband
+        elif kind in ("bob", "bob2"):   # Rafa: brown bob (+ red headband unless bob2)
             R(3, -2, 14, 1, hc); R(3, 2, 4, 6, hc); R(13, 2, 14, 6, hc)
-            R(3, 0, 14, 0, (222, 40, 44))
+            if kind == "bob":
+                R(3, 0, 14, 0, (222, 40, 44))
         elif kind == "long":        # Leo: black hair down to the jaw
             R(4, -2, 13, 1, hc); R(3, -1, 4, 7, hc); R(13, -1, 14, 7, hc)
         elif kind == "buzz":
@@ -144,3 +145,9 @@ def lying(fn, flip=False, **kw):
 def bench_sit(fn, scale, **kw):
     """sitting sprite (thighs + shins) — bench drawn by the caller"""
     return fn(pose="sit", **kw)
+
+
+def rafa_nb(**kw):
+    """Rafa after he gave the hero his red headband (EP11 on)"""
+    kw.setdefault("gloves", False)
+    return P(Kit(YEL, BLK, YEL, 13, num_col=(250, 250, 250)), "mid", "bob2", (92, 52, 28), **kw)

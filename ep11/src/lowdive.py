@@ -53,7 +53,10 @@ def hero_lowdive(blink=False):
 BALL = (43.0, 14.5)
 
 
-def frame(t=0.0, rain_on=True, text=True):
+_BGC = {}
+
+
+def frame(t=0.0, rain_on=True, text=True, rot=0.0, dy=0.0, ball_xy=None, splash=True, ring_on=True, land=0.0):
     img = new()
     # background: ad boards + blurred crowd, wet floodlit pitch (low camera, at grass level)
     def mk():
@@ -73,7 +76,9 @@ def frame(t=0.0, rain_on=True, text=True):
             nd.line([(x, 300), (x, 905)], fill=(255, 255, 255, 80), width=2)
         im.alpha_composite(nt)
         return im
-    img = mk()
+    if 'bg' not in _BGC:
+        _BGC['bg'] = mk()
+    img = _BGC['bg'].copy()
     # spotlight from the floodlights
     ov = Image.new("RGBA", img.size, (0, 0, 0, 0)); d = ImageDraw.Draw(ov)
     d.ellipse([60, 640, 720, 1120], fill=(255, 246, 210, 40))
@@ -81,24 +86,42 @@ def frame(t=0.0, rain_on=True, text=True):
     S = 13
     sp = hero_lowdive()
     x0, y0 = 40, 1010 - sp.height * S                                        # boot just touching the grass
-    shadow(img, x0 + sp.width * S * 0.55, 1018, sp.width * S * 0.85, 36, 120)
+    y0 += dy
+    shadow(img, x0 + sp.width * S * 0.55, 1018, sp.width * S * 0.85 * (1 - min(abs(dy), 300) / 600), 36, 120)
     # splash off the wet grass
-    for k in range(14):
+    for k in range(14 if splash else 0):
         a = math.pi + k / 13 * math.pi
         r = 60 + 25 * (k % 3)
         d2 = ImageDraw.Draw(img)
         px, py = x0 + 150 + math.cos(a) * r * 1.6, 1005 + math.sin(a) * r * 0.5
         d2.rectangle([px - 4, py - 4, px + 4, py + 4], fill=(200, 230, 255))
     speed(img, x0 + 560, 830, n=26, a=90, r0=260, r1=700, seed=3)
+    if rot:
+        bs = big(sp, S).rotate(rot, resample=Image.NEAREST, expand=True)
+        cx, cy = x0 + sp.width * S / 2, y0 + sp.height * S / 2
+        img.alpha_composite(bs, (int(cx - bs.width / 2), int(cy - bs.height / 2)))
+        if ball_xy:
+            draw_ball(img, ball_xy[0], ball_xy[1] + 8 * 6.5, 8)
+        if rain_on:
+            rain(img, t, a=90, n=160)
+        vignette(img, a=150)
+        return img.convert("RGB")
     img.alpha_composite(big(sp, S), (x0, int(y0)))
     bx, by = x0 + BALL[0] * S, y0 + BALL[1] * S
+    if ball_xy:
+        draw_ball(img, ball_xy[0], ball_xy[1] + 8 * 6.5, 8)
+        if rain_on:
+            rain(img, t, a=90, n=160)
+        vignette(img, a=150)
+        return img.convert("RGB")
     draw_ball(img, bx, by + 8 * 6.5, 8)
     # re-draw the top glove over the ball so the ball sits IN the hands
     g = big(sp, S).crop((39 * S, 8 * S, 46 * S, 13 * S))
     img.alpha_composite(g, (x0 + 39 * S, int(y0 + 8 * S)))
     g2 = big(sp, S).crop((39 * S, 15 * S, 46 * S, 21 * S))
     img.alpha_composite(g2, (x0 + 39 * S, int(y0 + 15 * S)))
-    ring(img, bx, by, 105, C_Y, 200, 10)
+    if ring_on:
+        ring(img, bx, by, 105, C_Y, 200, 10)
     if rain_on:
         rain(img, t, a=90, n=160)
     vignette(img, a=150)

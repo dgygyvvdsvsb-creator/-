@@ -218,13 +218,13 @@ def p16():
         d.rectangle([x + 90, 520, x + 100, 560], fill=(200, 200, 210))
     for i, y in enumerate(range(900, FH, 60)):
         for x in range(0, FW, 60):
-            d.rectangle([x, y, x + 59, y + 59], fill=(230, 232, 236) if (x // 60 + i) % 2 else (200, 204, 212))
+            d.rectangle([x, y, x + 59, y + 59], fill=(176, 184, 196) if (x // 60 + i) % 2 else (160, 168, 182), outline=(120, 126, 140), width=3)
     d.rectangle([40, 900, 680, 950], fill=(160, 110, 66), outline=OL, width=4)   # bench
     d.rounded_rectangle([180, 760, 540, 900], 30, fill=(40, 44, 60), outline=OL, width=6)   # the bag
     d.rectangle([200, 790, 520, 870], fill=(26, 28, 40))
     d.rounded_rectangle([300, 800, 420, 860], 10, outline=(252, 140, 27), width=4)          # empty glove space (dashed look)
     d.line([(330, 650), (360, 760)], fill=OL, width=10); d.line([(390, 650), (360, 760)], fill=OL, width=10)
-    paste(img, rafa(pose="stand", mouth="sad", gloves=False), 9, 600, 900)
+    paste(img, rafa(pose="stand", mouth="sad", gloves=False), 9, 560, 900)
     return fin(img, "RAFA PACKS HIS BAG. NO GLOVES INSIDE.", {"GLOVES"}, C_O)
 
 
@@ -342,7 +342,7 @@ def p23():
     od.ellipse([100, 300, 620, 1000], fill=(255, 230, 170, 50))
     img.alpha_composite(ov.filter(ImageFilter.GaussianBlur(50)))
     photo84(img, 380, 720, 220)
-    mask_face(img, 150, 380, 3.5, tint=True)
+    mask_face(img, 240, 380, 3.5, tint=True)
     return fin(img, "THE MAN BEHIND THE MASK… HAS A PHOTO.", {"MASK", "PHOTO"})
 
 
