@@ -580,6 +580,22 @@ else:
     def warp(t):
         return t
     CAP_END = PLAN_END
+def s_h_eyes(u, T):
+    return s_eyes(u + 1.0, 2.5)
+
+
+def s_h_ball(u, T):
+    return s_low(0.62 + u * 0.5, 2.5)
+
+
+if VOICE:                                            # hook: every shot <= 0.55 s across the whole first line
+    _end = SCENES[4][0]
+    _hk = [(s_h_sig, .5), (s_h_gloves, .45), (s_h_mask, .45), (s_h_rafa, .45), (s_h_eyes, .5), (s_h_ball, .5)]
+    _t, _new = 0.0, []
+    for fn_, d_ in _hk:
+        _new.append((_t, d_, fn_)); _t += d_
+    _new.append((_t, _end - _t, s_h_sig))
+    SCENES = _new + SCENES[4:]
 STARTS = [s for s, _, _ in SCENES]
 
 
