@@ -69,11 +69,15 @@ def frame(t=0.0, rain_on=True, text=True, rot=0.0, dy=0.0, ball_xy=None, splash=
         im = im.filter(ImageFilter.GaussianBlur(5))
         turf(im, 620, line=False)
         d = ImageDraw.Draw(im)
-        d.rectangle([0, 900, FW, 908], fill=(236, 240, 236))                # goal line
-        d.rectangle([688, 300, 712, 910], fill=OL); d.rectangle([692, 300, 708, 908], fill=(250, 250, 252))   # post
+        # the goal line and the post are well BEHIND him: he came off his line before diving
+        d.rectangle([0, 752, FW, 758], fill=(236, 240, 236))                # goal line (further back)
+        d.rectangle([696, 450, 714, 760], fill=OL); d.rectangle([699, 450, 711, 757], fill=(250, 250, 252))   # post, smaller (farther)
         nt = Image.new("RGBA", im.size, (0, 0, 0, 0)); nd = ImageDraw.Draw(nt)
-        for x in range(712, FW + 26, 26):
-            nd.line([(x, 300), (x, 905)], fill=(255, 255, 255, 80), width=2)
+        for x in range(714, FW + 20, 18):
+            nd.line([(x, 450), (x, 756)], fill=(255, 255, 255, 80), width=2)
+        for y in range(450, 757, 18):
+            nd.line([(714, y), (FW, y)], fill=(255, 255, 255, 80), width=2)
+        d.line([(0, 880), (FW, 880)], fill=(70, 120, 76), width=3)          # his footprints line in the wet grass
         im.alpha_composite(nt)
         return im
     if 'bg' not in _BGC:

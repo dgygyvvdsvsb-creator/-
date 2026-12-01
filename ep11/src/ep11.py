@@ -189,11 +189,15 @@ def benali_far(img, pose="stand", phase=0.0, **kw):
 
 def s_penalty(u, T):
     img = bg("pen2", pen_bg)
-    if u < 1.0:                                     # he walks in with the ball at his LEFT foot and sets it on the spot
+    if u < 1.0:                                     # he dribbles in: little touches with his LEFT foot, the ball rolls ahead
         k = ease(u)
         bx = lerp(BEN_X + 110, BEN_X, k)
-        paste(img, benali(pose="run", phase=u * 3), 5, bx, SPOT[1] - 4 - 30 * (1 - k))
-        ball(img, bx + 28, SPOT[1] - 30 * (1 - k), 1.6)
+        by_ = SPOT[1] - 4 - 30 * (1 - k)
+        paste(img, benali(pose="run", phase=u * 3), 5, bx, by_)
+        tap = (u * 3.0) % 1.0                                                 # a touch every 0.33 s
+        lead = 10 + 26 * ease_out(clamp(tap / 0.6)) - 16 * clamp((tap - 0.6) / 0.4)
+        ball_x = lerp(bx + 28, SPOT[0], clamp((u - 0.7) / 0.3)) - lead * (1 - clamp((u - 0.7) / 0.3))
+        ball(img, ball_x, lerp(SPOT[1] - 30 * (1 - k), SPOT[1], clamp((u - 0.7) / 0.3)), 1.6)
     else:
         benali_far(img, blink=2.2 < u < 2.3)
         ball(img, SPOT[0], SPOT[1], 1.6)
@@ -253,7 +257,9 @@ def s_low(u, T):
         benali_far(img, pose="strikeF", phase=lerp(0.0, 0.5, u / kick))
         ball(img, SPOT[0], SPOT[1], 1.6)
         hero_x = FW / 2
+        step = ease(clamp(u / kick))
     else:
+        step = 1.0
         benali_far(img, pose="strikeF", phase=lerp(0.55, 1.0, clamp((u - kick) / 0.3)))
         g = u - kick
         f = 0.6 * clamp(g / 0.3) if g < 0.3 else 0.6 + 0.12 * (1 - math.exp(-(g - 0.3) * 2.0))   # fast… then time slows, still in front of him
@@ -274,7 +280,9 @@ def s_low(u, T):
         if g < 0.07:
             img = flash(img, 0.35)
         hero_x = FW / 2 - 40 * clamp((g - 0.3) / 0.6)                            # he starts to shift his weight left
-    paste(img, hero(view="back", pose="ready"), 8, hero_x, GL_Y + 4)
+    # off his line: ~1 m forward (smaller, higher), the goal frame stays behind him
+    paste(img, hero(view="back", pose="run" if step < 1 else "ready", phase=u * 3), 8 if step < 0.5 else 7, hero_x, GL_Y + 4 - 90 * step)
+    shadow(img, hero_x, GL_Y + 8 - 90 * step, 110, 20, 90)
     goal_frame(img)
     rain(img, u * (1 if u < kick + 0.3 else 0.4), a=80)
     dx, dy = shake(u, kick, 0.25, 12)
