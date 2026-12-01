@@ -64,3 +64,9 @@ Copy the remi_sport examples in style_refs/ 1:1. Read STYLE_GUIDE.md before ever
   Publishing there needs the creator's own choices for privacy / comments / music confirmation.
 - YouTube state 2026-12-01: EP1–5, EP7, EP8, EP10 public; EP9 scheduled 2026-12-01 22:00 Berlin; EP6 drafted for 2026-12-02 22:00.
   EP10 and EP7 titles fixed. Views collapsed after the 25–28 Nov upload gap: post daily without gaps.
+
+## Endings / votes (creator feedback 2026-12-01, permanent)
+- EP11's ending (TELL GRANDAD / ASK THE MASK) is too dull. From EP12 on: NO soft "talk to someone" choices.
+- Give viewers REAL power: the vote decides an action with a big, visible, irreversible consequence
+  (who plays / who goes home / which shot / betray or protect / take a risk with the hero's place or body),
+  shown on screen right away next episode. Stakes, a deadline, and both options must hurt in a different way.
