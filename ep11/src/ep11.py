@@ -149,26 +149,60 @@ def s_vote(u, T):
     return img
 
 
+GL_Y, BAR_Y, POST_L, POST_R = 1150, 770, 6, 714      # goal line, crossbar, posts (keeper scale 8)
+SPOT = (FW / 2, 650)
+BEN_X = FW / 2 - 28                                  # Benali stands behind-left of the ball, strikes with his LEFT foot (screen-right)
+
+
 def pen_bg():
-    im = stadium_night()
-    d = ImageDraw.Draw(im); d.ellipse([FW / 2 - 8, 800, FW / 2 + 8, 812], fill=(236, 240, 236))
+    im = new((16, 18, 28)); wall(im, 400); tint(im, (0, 0, 20), 90)
+    crowd_rows(im, 370, 1, seed=31, scale=3); tint(im, (0, 0, 20), 60)
+    turf(im, 400, line=False)
+    d = ImageDraw.Draw(im)
+    d.line([(0, 560), (FW, 560)], fill=(236, 240, 236), width=4)                    # 18-yard line far away
+    d.ellipse([SPOT[0] - 7, SPOT[1] - 4, SPOT[0] + 7, SPOT[1] + 4], fill=(236, 240, 236))
+    d.rectangle([0, GL_Y, FW, GL_Y + 8], fill=(236, 240, 236))                     # goal line at the keeper
     return im
 
 
+def goal_frame(img):
+    """posts and crossbar around the keeper + the back net between us and him"""
+    d = ImageDraw.Draw(img)
+    for x in (POST_L, POST_R):
+        d.rectangle([x - 12, BAR_Y - 12, x + 12, GL_Y + 6], fill=OL); d.rectangle([x - 8, BAR_Y - 8, x + 8, GL_Y + 4], fill=(250, 250, 252))
+    d.rectangle([POST_L - 12, BAR_Y - 12, POST_R + 12, BAR_Y + 12], fill=OL)
+    d.rectangle([POST_L - 8, BAR_Y - 8, POST_R + 8, BAR_Y + 8], fill=(250, 250, 252))
+    ov = Image.new("RGBA", img.size, (0, 0, 0, 0)); nd = ImageDraw.Draw(ov)
+    for x in range(-80, FW + 80, 40):                                              # back net, close to the lens
+        nd.line([(lerp(FW / 2, x, 0.82), BAR_Y + 20), (x, FH)], fill=(255, 255, 255, 55), width=3)
+    for y in range(BAR_Y + 20, FH, 40):
+        nd.line([(0, y), (FW, y)], fill=(255, 255, 255, 55), width=3)
+    nd.line([(POST_L, BAR_Y), (-60, 560)], fill=(255, 255, 255, 120), width=6)       # side-net stanchions toward us
+    nd.line([(POST_R, BAR_Y), (FW + 60, 560)], fill=(255, 255, 255, 120), width=6)
+    img.alpha_composite(ov)
+
+
+def benali_far(img, pose="stand", phase=0.0, **kw):
+    sp = benali(pose=pose, phase=phase, **kw)
+    paste(img, sp, 5, BEN_X, SPOT[1] - 4)
+
+
 def s_penalty(u, T):
-    img = bg("pen", pen_bg)
-    if u < 1.0:                                     # Benali carries the ball to the spot and places it
-        bx = lerp(FW / 2 + 120, FW / 2, ease(u))
-        paste(img, benali(pose="run", phase=u * 3), 8, bx, 790)
-        ball(img, bx - 20, 770, 3)
+    img = bg("pen2", pen_bg)
+    if u < 1.0:                                     # he walks in with the ball at his LEFT foot and sets it on the spot
+        k = ease(u)
+        bx = lerp(BEN_X + 110, BEN_X, k)
+        paste(img, benali(pose="run", phase=u * 3), 5, bx, SPOT[1] - 4 - 30 * (1 - k))
+        ball(img, bx + 28, SPOT[1] - 30 * (1 - k), 1.6)
     else:
-        paste(img, benali(blink=2.2 < u < 2.3), 8, FW / 2 - 40, 790)
-        ball(img, FW / 2, 800, 3)
+        benali_far(img, blink=2.2 < u < 2.3)
+        ball(img, SPOT[0], SPOT[1], 1.6)
+    paste(img, hero(view="back", pose="ready"), 8, FW / 2 + 4 * math.sin(u * 2.2), GL_Y + 4)
+    goal_frame(img)
     rain(img, u, a=80)
-    paste(img, hero(view="back", pose="ready"), 22, FW / 2 + 6 * math.sin(u * 2.2), 1560)
-    vignette(img, a=170)
-    beat = 1 + 0.03 * max(0, math.sin(u * 2 * math.pi * 1.2)) ** 8
-    return cam(img, beat * (1 + 0.06 * u / T), FW / 2, 800)
+    vignette(img, a=150)
+    beat = 1 + 0.02 * max(0, math.sin(u * 2 * math.pi * 1.2)) ** 8
+    return cam(img, beat * (1 + 0.05 * u / T), FW / 2, 900)
 
 
 def s_profile(u, T):
@@ -191,11 +225,17 @@ def s_profile(u, T):
 
 
 def s_wait(u, T):
-    img = bg("wait", lambda: (lambda im: (ImageDraw.Draw(im).rectangle([0, 1180, FW, 1192], fill=(236, 240, 236)), im)[1])(stadium_night()))
-    hop = abs(math.sin(u * 5)) * 30
-    paste(img, hero(pose="ready", mouth="flat", blink=1.9 < u < 2.0), 30, FW / 2, 1900 - hop)
+    def mk():
+        im = stadium_night()
+        goal_front(im, FW / 2, 1180, 700, 380, depth=60)
+        d = ImageDraw.Draw(im); d.rectangle([0, 1180, FW, 1190], fill=(236, 240, 236))
+        return im
+    img = bg("wait2", mk)
+    hop = abs(math.sin(u * 5)) * 18
+    shadow(img, FW / 2, 1188, 160)
+    paste(img, hero(pose="ready", mouth="flat", blink=1.9 < u < 2.0), 9, FW / 2, 1186 - hop)
     rain(img, u, a=80)
-    return push(img, u, T, 0.08, FW / 2, 900)
+    return push(img, u, T, 0.35, FW / 2, 1000)
 
 
 def s_eyes(u, T):
@@ -204,39 +244,62 @@ def s_eyes(u, T):
 
 
 def s_low(u, T):
-    img = bg("lowbg", stadium_night)
-    kick = 0.5
-    if u < kick + 0.1:                              # far: Benali strikes
-        paste(img, benali(pose="kick", phase=lerp(0.2, 0.9, clamp(u / (kick + 0.1)))), 8, FW / 2, 790)
-        ball(img, FW / 2 + 20, 770, 3)
-    else:                                           # the ball skids low across the wet grass toward the camera-left
-        paste(img, benali(pose="kick", phase=0.95), 8, FW / 2, 790)
-        f = clamp((u - kick - 0.1) / (T - kick - 0.1))
-        bx, by, sz = lerp(FW / 2 + 20, -120, f), lerp(770, 1250, f), lerp(3, 14, f ** 1.5)
-        d = ImageDraw.Draw(img)
-        for k in range(14):
-            g = f - k * 0.025
-            if g > 0:
-                sx, sy = lerp(FW / 2 + 20, -120, g), lerp(790, 1270, g)
-                d.rectangle([sx - 4 - k, sy - 4, sx + 4 + k, sy + 4], fill=(200, 230, 255))
+    img = bg("pen2", pen_bg)
+    kick = 0.45
+    p0 = (SPOT[0], SPOT[1])
+    p1 = (330, 860)                                 # curl: bends toward the keeper's left, wide of his body
+    p2 = (60, GL_Y - 40)                            # left corner, low
+    if u < kick:
+        benali_far(img, pose="strikeF", phase=lerp(0.0, 0.5, u / kick))
+        ball(img, SPOT[0], SPOT[1], 1.6)
+        hero_x = FW / 2
+    else:
+        benali_far(img, pose="strikeF", phase=lerp(0.55, 1.0, clamp((u - kick) / 0.3)))
+        g = u - kick
+        f = 0.6 * clamp(g / 0.3) if g < 0.3 else 0.6 + 0.12 * (1 - math.exp(-(g - 0.3) * 2.0))   # fast… then time slows, still in front of him
+        bez = lambda q: ((1 - q) ** 2 * p0[0] + 2 * (1 - q) * q * p1[0] + q * q * p2[0],
+                         (1 - q) ** 2 * p0[1] + 2 * (1 - q) * q * p1[1] + q * q * p2[1])
+        d = ImageDraw.Draw(img, "RGBA")
+        for k in range(18):                                                       # curling trail + spray off the wet grass
+            q = f - k * 0.018
+            if q > 0:
+                sx, sy = bez(q)
+                w = 3 + 14 * q
+                d.ellipse([sx - w, sy - w * 0.5, sx + w, sy + w * 0.5], fill=(200, 230, 255, int(180 - k * 9)))
+        bx, by = bez(f)
+        sz = lerp(1.6, 6.5, f ** 1.3)
+        shadow(img, bx + 4, by + sz * 6.5 - 2, sz * 16, sz * 3.2, 130)             # on the grass: it skids, it doesn't fly
         ball(img, bx, by, sz)
-        speed(img, bx, by, n=16, a=90, r0=80, r1=360, seed=int(u * 20))
-    rain(img, u, a=80)
-    if kick <= u < kick + 0.07:
-        img = flash(img, 0.3)
-    return img
+        speed(img, bx, by, n=18, a=110, r0=60, r1=420, seed=int(u * 25))
+        if g < 0.07:
+            img = flash(img, 0.35)
+        hero_x = FW / 2 - 40 * clamp((g - 0.3) / 0.6)                            # he starts to shift his weight left
+    paste(img, hero(view="back", pose="ready"), 8, hero_x, GL_Y + 4)
+    goal_frame(img)
+    rain(img, u * (1 if u < kick + 0.3 else 0.4), a=80)
+    dx, dy = shake(u, kick, 0.25, 12)
+    if u > kick + 0.3:
+        vignette(img, (0, 0, 30), 120)                                            # slow-motion cue
+    return cam(img, 1 + 0.06 * ease(u / T), FW / 2, 950, dx, dy)
 
 
 def s_drop(u, T):
-    """slow motion side view: he falls from upright-ish to flat, the ball skids in from the right"""
+    """slow motion side view: push-off from almost upright, rotating along an arc into the low-dive pose, the ball skids in"""
     f = ease(u / T)
-    rot = lerp(24, 4, f)
-    dy = lerp(-70, -10, f)
+    rot = lerp(68, 3, ease(clamp(u / (T * 0.85))))
+    dx = lerp(-80, 0, f)
+    dy = lerp(-30, -6, f) - 70 * math.sin(math.pi * clamp(u / T))                   # small arc: up off the line, then down
     S_ = 13
-    tx, ty = 40 + lowdive.BALL[0] * S_, 1010 - 26 * S_ + lowdive.BALL[1] * S_        # where the gloves will close
-    bx, by = lerp(820, tx + 40, f), lerp(ty + 40, ty, f)
-    img = lowdive.frame(u * 0.3, text=False, rot=rot, dy=dy, ball_xy=(bx, by), splash=False, ring_on=False).convert("RGBA")
-    return cam(img, 1.12 - 0.08 * f, 420, 820)
+    tx, ty = 40 + lowdive.BALL[0] * S_, 1010 - 26 * S_ + lowdive.BALL[1] * S_
+    bx, by = lerp(900, tx + 30, f), lerp(ty + 50, ty, f)
+    img = lowdive.frame(u * 0.3, text=False, rot=rot, dy=dy, dx=dx, ball_xy=(bx, by), splash=False, ring_on=False).convert("RGBA")
+    if u < 0.25:                                                                     # push-off: turf spray from the boots
+        d = ImageDraw.Draw(img)
+        for k in range(10):
+            rr = random.Random(k)
+            px, py = 120 + rr.randint(-60, 60), 1000 - rr.randint(0, 80) * (u / 0.25)
+            d.rectangle([px - 5, py - 5, px + 5, py + 5], fill=(80, 120, 70))
+    return cam(img, 1.14 - 0.1 * f, 400, 820)
 
 
 def s_catch(u, T):
@@ -480,7 +543,7 @@ def s_outro(u, T):
 SCENES = [
     (0.0, 0.5, s_h_sig), (0.5, 0.5, s_h_gloves), (1.0, 0.5, s_h_mask), (1.5, 0.5, s_h_rafa),
     (2.0, 3.0, s_bench), (5.0, 2.0, s_vote), (7.0, 3.0, s_penalty), (10.0, 3.0, s_profile), (13.0, 3.0, s_wait),
-    (16.0, 2.5, s_eyes), (18.5, 3.0, s_low), (21.5, 2.0, s_drop), (23.5, 2.0, s_catch), (25.5, 2.0, s_macro),
+    (16.0, 2.5, s_eyes), (18.5, 2.5, s_low), (21.0, 2.8, s_drop), (23.8, 1.7, s_catch), (25.5, 2.0, s_macro),
     (27.5, 3.0, s_score), (30.5, 2.5, s_rule), (33.0, 3.0, s_cross), (36.0, 3.0, s_silent), (39.0, 3.0, s_locker),
     (42.0, 2.5, s_gate), (44.5, 2.5, s_walk), (47.0, 3.0, s_headband), (50.0, 3.5, s_rankup), (53.5, 3.0, s_night),
     (56.5, 2.5, s_whisper), (59.0, 3.0, s_desk), (62.0, 3.0, s_photo), (65.0, 2.0, s_face), (67.0, 4.5, s_cards),

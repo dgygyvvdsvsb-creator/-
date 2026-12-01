@@ -56,7 +56,7 @@ BALL = (43.0, 14.5)
 _BGC = {}
 
 
-def frame(t=0.0, rain_on=True, text=True, rot=0.0, dy=0.0, ball_xy=None, splash=True, ring_on=True, land=0.0):
+def frame(t=0.0, rain_on=True, text=True, rot=0.0, dy=0.0, ball_xy=None, splash=True, ring_on=True, land=0.0, dx=0.0):
     img = new()
     # background: ad boards + blurred crowd, wet floodlit pitch (low camera, at grass level)
     def mk():
@@ -87,6 +87,7 @@ def frame(t=0.0, rain_on=True, text=True, rot=0.0, dy=0.0, ball_xy=None, splash=
     sp = hero_lowdive()
     x0, y0 = 40, 1010 - sp.height * S                                        # boot just touching the grass
     y0 += dy
+    x0 = int(x0 + dx)
     shadow(img, x0 + sp.width * S * 0.55, 1018, sp.width * S * 0.85 * (1 - min(abs(dy), 300) / 600), 36, 120)
     # splash off the wet grass
     for k in range(14 if splash else 0):
