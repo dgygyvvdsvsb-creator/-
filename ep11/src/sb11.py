@@ -10,7 +10,12 @@ sb10.EP = 11
 R_, G_, BLUE = (240, 80, 80), (110, 222, 120), (92, 196, 252)
 
 
+NOCAP = [False]
+
+
 def fin(img, text, keys=(), kc=C_Y):
+    if NOCAP[0]:
+        return img
     banner(img, EP)
     cap(img, text, keys, kc)
     return img
