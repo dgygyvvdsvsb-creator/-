@@ -66,12 +66,19 @@ def frame(t=0.0, rain_on=True):
         im = im.filter(ImageFilter.GaussianBlur(5))
         turf(im, 620, line=False)
         d = ImageDraw.Draw(im)
-        d.rectangle([0, 900, FW, 908], fill=(236, 240, 236))                # goal line
-        d.rectangle([688, 300, 712, 910], fill=OL); d.rectangle([692, 300, 708, 908], fill=(250, 250, 252))   # post
+        # the goal stands BEHIND him: net across the background, right post behind his gloves, crossbar at the top
+        gx0, gx1, gtop, gbase = -40, 650, 250, 760            # goal mouth seen from in front, slightly from the side
         nt = Image.new("RGBA", im.size, (0, 0, 0, 0)); nd = ImageDraw.Draw(nt)
-        for x in range(712, FW + 26, 26):
-            nd.line([(x, 300), (x, 905)], fill=(255, 255, 255, 80), width=2)
+        nd.rectangle([gx0, gtop, gx1, gbase], fill=(255, 255, 255, 30))
+        for x in range(gx0, gx1, 30):
+            nd.line([(x, gtop), (x + 10, gbase)], fill=(255, 255, 255, 95), width=3)
+        for y in range(gtop, gbase, 30):
+            nd.line([(gx0, y), (gx1, y)], fill=(255, 255, 255, 95), width=3)
         im.alpha_composite(nt)
+        d = ImageDraw.Draw(im)
+        d.rectangle([gx1 - 4, gtop - 30, gx1 + 26, 920], fill=OL); d.rectangle([gx1, gtop - 26, gx1 + 22, 916], fill=(250, 250, 252))   # right post
+        d.rectangle([0, gtop - 30, gx1 + 26, gtop], fill=OL); d.rectangle([0, gtop - 26, gx1 + 22, gtop - 4], fill=(250, 250, 252))      # crossbar
+        d.rectangle([0, 912, FW, 922], fill=(236, 240, 236))                # goal line under him
         return im
     img = mk()
     # spotlight from the floodlights
