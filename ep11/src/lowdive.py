@@ -53,7 +53,7 @@ def hero_lowdive(blink=False):
 BALL = (43.0, 14.5)
 
 
-def frame(t=0.0, rain_on=True):
+def frame(t=0.0, rain_on=True, text=True):
     img = new()
     # background: ad boards + blurred crowd, wet floodlit pitch (low camera, at grass level)
     def mk():
@@ -102,6 +102,8 @@ def frame(t=0.0, rain_on=True):
     if rain_on:
         rain(img, t, a=90, n=160)
     vignette(img, a=150)
+    if not text:
+        return img.convert("RGB")
     banner(img, 11)
     caption(img, [("BOTH", 0, C_W), ("GLOVES.", 0, C_Y), ("ON", 0, C_W), ("THE", 0, C_W), ("BALL.", 0, C_Y)], 1)
     return img.convert("RGB")
