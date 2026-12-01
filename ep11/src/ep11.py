@@ -163,7 +163,7 @@ def s_penalty(u, T):
         ball(img, bx - 20, 770, 3)
     else:
         paste(img, benali(blink=2.2 < u < 2.3), 8, FW / 2 - 40, 790)
-        ball(img, FW / 2, 787, 3)
+        ball(img, FW / 2, 800, 3)
     rain(img, u, a=80)
     paste(img, hero(view="back", pose="ready"), 22, FW / 2 + 6 * math.sin(u * 2.2), 1560)
     vignette(img, a=170)
@@ -230,8 +230,8 @@ def s_low(u, T):
 def s_drop(u, T):
     """slow motion side view: he falls from upright-ish to flat, the ball skids in from the right"""
     f = ease(u / T)
-    rot = lerp(40, 4, f)
-    dy = lerp(-170, -10, f)
+    rot = lerp(24, 4, f)
+    dy = lerp(-70, -10, f)
     S_ = 13
     tx, ty = 40 + lowdive.BALL[0] * S_, 1010 - 26 * S_ + lowdive.BALL[1] * S_        # where the gloves will close
     bx, by = lerp(820, tx + 40, f), lerp(ty + 40, ty, f)

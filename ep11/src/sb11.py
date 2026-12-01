@@ -224,7 +224,7 @@ def p16():
     d.rectangle([200, 790, 520, 870], fill=(26, 28, 40))
     d.rounded_rectangle([300, 800, 420, 860], 10, outline=(252, 140, 27), width=4)          # empty glove space (dashed look)
     d.line([(330, 650), (360, 760)], fill=OL, width=10); d.line([(390, 650), (360, 760)], fill=OL, width=10)
-    paste(img, rafa(pose="stand", mouth="sad", gloves=False), 9, 560, 900)
+    paste(img, rafa(pose="stand", mouth="sad", gloves=False), 9, 560, 1000)
     return fin(img, "RAFA PACKS HIS BAG. NO GLOVES INSIDE.", {"GLOVES"}, C_O)
 
 
