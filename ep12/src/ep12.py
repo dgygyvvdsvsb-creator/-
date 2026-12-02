@@ -13,7 +13,7 @@ LINES = [
     (9.5, 12.0, "BLOCK S / AGAINST BLOCK A. / THE LOSING BLOCK / GOES HOME.", {"HOME"}, R_),
     (12.0, 15.0, "YOUR RATING: / FIFTY-NINE. / LOWEST / ON THE PITCH.", {"FIFTY-NINE", "LOWEST"}, R_),
     (15.0, 17.5, "AND THE MASK / IS WATCHING / FROM THE STAND.", {"MASK", "WATCHING"}, R_),
-    (17.5, 20.0, "KICK-OFF. / CRUZ GOES / PAST EINAR. / AGAIN.", {"CRUZ", "AGAIN"}, C_Y),
+    (17.5, 20.0, "KICK-OFF. / CRUZ GOES / PAST EINAR.", {"CRUZ", "AGAIN"}, C_Y),
     (20.0, 21.5, "BENALI. / VOLLEY.", {"VOLLEY"}, C_O),
     (21.5, 23.5, "YOU GET / A FINGERTIP TO IT. / BARELY.", {"FINGERTIP", "BARELY"}, C_Y),
     (23.5, 25.5, "YOU HIT / THE WET GRASS. / HARD.", {"HARD"}, R_),
@@ -111,6 +111,7 @@ def s_h_eyes(u, T):
 
 def s_h_save(u, T):
     img = still(p20)
+    plaque(img, 250, "YOU CHOSE: TELL GRANDAD")
     return push(img, u, T, 0.12, 480, 900)
 
 
@@ -241,24 +242,26 @@ def s_tip(u, T):
         goal_front(im, FW / 2, 1120, 700, 380, depth=60)
         return im
     img = bg("tipgoal", mk)
-    touch, post = 0.55, 0.75
+    touch, post = 0.45, 0.6
     k = clamp(u / touch)
-    hx, hy = lerp(360, 470, ease_out(k)), lerp(1118, 960, ease_out(k)) if u < touch else 960 + 160 * clamp((u - touch) / .6) ** 2
+    hx = lerp(360, 470, ease_out(k))
+    hy = lerp(1118, 960, ease_out(k)) if u < touch else 960 + 160 * clamp((u - touch) / .7) ** 2
     rot = lerp(0, -66, ease_out(k))
     shadow(img, hx, 1125, 200)
     paste(img, hero(pose="reach", mouth="open"), 8, hx, hy, rot=rot)
-    if u < touch:
-        bx, by, sz = lerp(300, 650, u / touch), lerp(1350, 770, u / touch), lerp(9, 4.5, u / touch)
+    if u < touch:                                             # in the air all the way to his fingertips
+        f = u / touch
+        bx, by, sz = lerp(420, 650, f), lerp(1180, 770, f) - 120 * math.sin(math.pi * f), lerp(14, 4.5, f)
     elif u < post:
-        f = (u - touch) / (post - touch); bx, by, sz = lerp(650, 690, f), lerp(770, 790, f), 4.5
-    else:
-        f = clamp((u - post) / .5); bx, by, sz = lerp(690, 800, f), lerp(790, 900, f), 4.5
+        f = (u - touch) / (post - touch); bx, by, sz = lerp(650, 692, f), lerp(770, 800, f), 4.5
+    else:                                                     # off the post and wide, held long enough to read
+        f = clamp((u - post) / 1.1); bx, by, sz = lerp(692, 860, f), lerp(800, 1040, f) - 90 * math.sin(math.pi * f), 4.5
     ball(img, bx, by, sz)
-    if post <= u < post + 0.25:
+    if post <= u < post + 0.3:
         d = ImageDraw.Draw(img)
         for kk in range(10):
-            a = kk / 10 * math.pi - math.pi / 2
-            d.line([(700, 790), (700 + math.cos(a) * 70, 790 + math.sin(a) * 70)], fill=(255, 240, 160), width=4)
+            a_ = kk / 10 * math.pi - math.pi / 2
+            d.line([(700, 800), (700 + math.cos(a_) * 70, 800 + math.sin(a_) * 70)], fill=(255, 240, 160), width=4)
         if u < post + 0.06:
             img = flash(img, 0.3)
     rain_anim(img, u, 70)
@@ -294,21 +297,28 @@ def s_cracked(u, T):
 
 
 def s_ghost(u, T):
-    img = still(p13)
-    base = bg("night", _mk_night)
-    a = clamp(u / 1.2)
-    img = Image.blend(base, img, a)
+    img = bg("grassb", p11_base)
+    ghost = big(grandad_cane(mouth="smile", wet=False), 22)
+    ghost = Image.blend(ghost.convert("RGB"), Image.new("RGB", ghost.size, (170, 200, 255)), 0.35).convert("RGBA")
+    a_ = clamp(u / 1.0) * 0.5
+    ghost.putalpha(big(grandad_cane(mouth="smile", wet=False), 22).split()[3].point(lambda v: int(v * a_)))
+    glow = Image.new("RGBA", img.size, (0, 0, 0, 0)); gd = ImageDraw.Draw(glow)
+    gd.ellipse([140, 200, 580, 900], fill=(170, 200, 255, int(60 * clamp(u))))
+    img.alpha_composite(glow.filter(ImageFilter.GaussianBlur(50)))
+    img.alpha_composite(ghost, (int(FW / 2 - ghost.width / 2), 180))
     rain_anim(img, u, 70)
-    return push(img, u, T, 0.1, FW / 2, 700)
+    return push(img, u, T, 0.1, FW / 2, 800)
 
 
 def s_memory(u, T):
     img = still(p14)
+    f = clamp(u / T)
+    ball(img, lerp(450, 300, f), 1100, 3)                       # Grandad rolls him a ball
     d = ImageDraw.Draw(img)
     rr = random.Random(int(u * 12))
     for _ in range(300):
         d.point((rr.randint(0, FW), rr.randint(0, FH)), fill=(240, 220, 190))
-    return push(img, u, T, 0.2, 380, 1000)
+    return cam(img, 1.25 - 0.15 * ease(u / T), lerp(250, 470, ease(u / T)), 950)
 
 
 def s_rise(u, T):
@@ -329,16 +339,20 @@ def s_rise(u, T):
 
 def s_fist(u, T):
     img = still(p16)
-    sq = 1 + 0.04 * max(0, math.sin(min(u, 0.6) / 0.6 * math.pi))
+    sq = 1 + 0.05 * max(0, math.sin(min(u % 1.6, 0.6) / 0.6 * math.pi))
+    if (u % 1.6) < 0.3:
+        splashes(img, FW / 2, 700, 220, 24, int(u * 3))
     rain_anim(img, u * 0.6, 70)
     return cam(img, sq * (1 + 0.1 * ease(u / T)), FW / 2, 1000)
 
 
 def s_vow(u, T):
     img = still(p17)
+    if 1.6 < u < 1.75 or 3.0 < u < 3.12:                      # eye twitch
+        d = ImageDraw.Draw(img); d.rectangle([0, 690, FW, 760], fill=(240, 196, 160))
     rain_anim(img, u, 110)
     beat = 1 + 0.02 * max(0, math.sin(u * 2 * math.pi * 1.1)) ** 8
-    return cam(img, beat * (1 + 0.18 * ease(u / T)), FW / 2, 760)
+    return cam(img, beat * (1 + 0.35 * ease(u / T)), FW / 2, 740)
 
 
 def s_ignite(u, T):
@@ -349,11 +363,17 @@ def s_ignite(u, T):
         sp = hero(pose="catch" if u >= catch else "ready", mouth="flat")
         paste(img, sp, S, FW / 2, 1180)
         x0, top = FW / 2 - sp.width * S / 2, 1180 - sp.height * S
+        cy_ = top + 21 * S
         if u < catch:
             f = u / catch
-            ball(img, lerp(FW / 2 + 60, FW / 2, f), lerp(1500, top + 22 * S, f), lerp(14, 3.2, f))
+            ball(img, lerp(FW / 2 + 260, FW / 2, f), lerp(cy_ - 160, cy_, f) - 60 * math.sin(math.pi * f), lerp(9, 3.4, f))
         else:
-            ball(img, FW / 2 + 2, top + 22 * S, 3.2)
+            ball(img, FW / 2, cy_, 3.4)
+            d_ = ImageDraw.Draw(img)
+            for sx in (-1, 1):                                # both gloves clamped on the ball
+                gx = FW / 2 + sx * 30
+                d_.rectangle([gx - 20, cy_ - 6, gx + 20, cy_ + 40], fill=OL)
+                d_.rectangle([gx - 16, cy_ - 2, gx + 16, cy_ + 36], fill=(252, 140, 27))
             g = grey_world(img)
             eye_fire(g, x0, top, S, power=clamp((u - catch) / 0.25), seed=int(u * 14))
             img = g
@@ -380,15 +400,26 @@ def s_foresee(u, T):
     x0, top = FW / 2 - sp.width * S / 2, 1175 - sp.height * S
     g = grey_world(img)
     ov = Image.new("RGBA", g.size, (0, 0, 0, 0)); od = ImageDraw.Draw(ov)
-    pts = [(lerp(560, 150, t) + 120 * t * (1 - t), lerp(1280, 820, t) - 200 * t * (1 - t)) for t in [i / 30 for i in range(31)]]
+    pts = [(lerp(640, 130, t), lerp(1265, 1140, t) + 40 * math.sin(math.pi * t)) for t in [i / 30 for i in range(31)]]
     n = int(30 * clamp(u / 1.0))
     for i in range(0, n - 1, 2):
         od.line([pts[i], pts[i + 1]], fill=EYE_G + (230,), width=12)
     if n >= 29:
-        od.ellipse([120, 790, 180, 850], outline=EYE_G + (255,), width=8)
+        od.ellipse([100, 1110, 160, 1170], outline=EYE_G + (255,), width=8)
     g.alpha_composite(ov.filter(ImageFilter.GaussianBlur(2)))
+    ball(g, 650, 1240, 4)
     eye_fire(g, x0, top, S, power=1.0, seed=int(u * 14))
     return push(g, u, T, 0.06, FW / 2, 900)
+
+
+def _lead_glove(tmp, side):
+    a = np.array(tmp)
+    m = (a[..., 0] > 240) & (abs(a[..., 1].astype(int) - 140) < 14) & (a[..., 2] < 60) & (a[..., 3] > 0)
+    ys, xs = np.where(m)
+    if not len(xs):
+        return tmp.width / 2, tmp.height / 2
+    i = xs.argmax() if side > 0 else xs.argmin()
+    return xs[i], ys[i]
 
 
 def s_saves(u, T):
@@ -410,10 +441,16 @@ def s_saves(u, T):
     tmp = tmp.rotate(rot, resample=Image.NEAREST)
     hx = FW / 2 + side * 160 * ease_out(clamp(v / .6))
     hy = 1000 - 80 * math.sin(math.pi * clamp(v / .8))
-    img.alpha_composite(tmp, (int(hx - tmp.width / 2), int(hy - tmp.height / 2 - sp.height * S / 2)))
-    bx = lerp(FW / 2 + side * 60, FW / 2 + side * 270, clamp(v / .6))
-    by = lerp(1300, 760, clamp(v / .6))
-    ball(img, bx, by, lerp(8, 4.5, clamp(v / .6)))
+    px, py = int(hx - tmp.width / 2), int(hy - tmp.height / 2 - sp.height * S / 2)
+    img.alpha_composite(tmp, (px, py))
+    gx, gy = _lead_glove(tmp, side)
+    gx, gy = px + gx + side * 18, py + gy
+    f = clamp(v / .6)
+    bx, by = lerp(FW / 2 - side * 40, gx, f), lerp(1060, gy - 20, f)
+    if v > .6:                                               # parried away past the post
+        g = clamp((v - .6) / .4)
+        bx, by = gx + side * 200 * g, gy - 20 - 160 * g
+    ball(img, bx, by, lerp(9, 4.5, f))
     if 0.6 <= v < 0.68:
         img = flash(img, 0.3, (150, 255, 180))
     speed(img, hx, 800, n=24, col=EYE_G, a=90, seed=int(u * 20))
@@ -433,8 +470,11 @@ def s_climb(u, T):
 
 
 def s_rule(u, T):
+    if 1.1 < u < 2.0:                                         # cut: the mask leans in
+        img = bg("stadium_vip", night_stadium)
+        return cam(img, 2.2 + 0.3 * (u - 1.1), 360, 380)
     img = bg("chk", _mk_chk)
-    secs = 30 + int(u * 6)
+    secs = 30 + int(u)
     scoreboard(img, 380, "0 – 0", f"89:{min(59, secs):02d}", clock_col=R_)
     if u > 1.6:
         k = spring(clamp((u - 1.6) / 0.3))
@@ -474,7 +514,7 @@ def s_leo(u, T):
     paste(img, leo(look=1 if u > 1.5 else 0, mouth="flat", blink=2.2 < u < 2.3), 40, FW / 2, 1950)
     rain_anim(img, u, 90)
     vignette(img, a=170)
-    return push(img, u, T, 0.12, FW / 2, 760)
+    return cam(img, 1 + 0.3 * ease(u / T), FW / 2 + 40 * math.sin(u), 700)
 
 
 def s_cards(u, T):
@@ -499,12 +539,7 @@ def s_cards(u, T):
         d.text((x + 135, y0 + 400), t1, font=font(800, 40), fill=col, anchor="mm", stroke_width=4, stroke_fill=OL)
         d.text((x + 135, y0 + 442), t2, font=font(700, 20), fill=C_W, anchor="mm")
     d.rounded_rectangle([90, 980, FW - 90, 1060], 18, fill=(246, 246, 250))
-    if u < 2.0:
-        txt = "GO UP"[:max(0, int((u - 1.0) * 6))]
-    elif u < 2.5:
-        txt = "GO UP"[:max(0, 5 - int((u - 2.0) * 10))]
-    else:
-        txt = "STAY"[:max(0, int((u - 2.6) * 6))]
+    txt = "GO UP"[:max(0, int((u - 1.0) * 5))]
     d.text((120, 1020), txt + ("|" if int(u * 3) % 2 == 0 else ""), font=font(800, 34), fill=OL, anchor="lm")
     return img
 
@@ -525,7 +560,7 @@ def s_outro(u, T):
 
 
 SCENES = [
-    (0.0, 0.55, s_h_face), (0.55, 0.45, s_h_mask), (1.0, 0.5, s_h_card), (1.5, 0.5, s_h_eyes), (2.0, 0.5, s_h_save),
+    (0.0, 0.55, s_h_save), (0.55, 0.45, s_h_mask), (1.0, 0.5, s_h_card), (1.5, 0.5, s_h_eyes), (2.0, 0.5, s_h_face),
     (2.5, 2.0, s_gate), (4.5, 2.5, s_name), (7.0, 2.5, s_midnight), (9.5, 2.5, s_vs), (12.0, 3.0, s_ratings),
     (15.0, 2.5, s_vip), (17.5, 2.5, s_cruz), (20.0, 1.5, s_volley), (21.5, 2.0, s_tip), (23.5, 2.0, s_grass),
     (25.5, 2.5, s_cracked), (28.0, 2.0, s_ghost), (30.0, 4.5, s_memory), (34.5, 2.0, s_rise), (36.5, 3.5, s_fist),

@@ -259,7 +259,7 @@ def p05():
 
 def p06():
     img = new(); checker(img)
-    for k, (x, n, o, fn, ps) in enumerate(((140, "SALAS", 88, salas, "GK"), (290, "BENALI", 86, benali, "ST"), (440, "CRUZ", 84, cruz, "RW"), (590, "VARGAS", 76, leo, "ST"))):
+    for k, (x, n, o, fn, ps) in enumerate(((140, "SALAS", 88, salas, "GK"), (290, "BENALI", 86, benali, "ST"), (440, "CRUZ", 84, cruz, "RW"), (590, "LEO", 76, leo, "ST"))):
         rating_card(img, x, 440, n, o, GOLD, face_of(fn), s=0.95, pos=ps)
     rating_card(img, FW / 2, 830, "S0 · YOU", 59, (170, 60, 60), face_of(hero), s=1.55, glow=(255, 60, 60))
     d = ImageDraw.Draw(img)
@@ -532,8 +532,8 @@ def p23():
     d.line([a6, b6], fill=W_, width=5); d.line([b6, d6], fill=W_, width=5); d.line([c6, d6], fill=W_, width=5)
     d.ellipse([400, 838, 418, 848], fill=W_)                              # penalty spot
     # the goal ON the goal line, net behind it (to the left)
-    p1, p2 = gl(0.22), gl(0.42)
-    H = 125
+    p1, p2 = gl(0.26), gl(0.38)
+    H = 105
     net = Image.new("RGBA", img.size, (0, 0, 0, 0)); nd = ImageDraw.Draw(net)
     back = lambda p: (p[0] - 95, p[1] - 14)
     nd.polygon([(p1[0], p1[1] - H), (p2[0], p2[1] - H), back(p2), back(p1)], fill=(255, 255, 255, 40))

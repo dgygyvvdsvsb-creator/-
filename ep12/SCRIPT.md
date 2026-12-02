@@ -11,7 +11,7 @@ v3: the awakening is EARNED — a vow on the wet grass before his eyes change.
 | 9.5 | Block S against Block A. The losing block goes home. | VS screen, LOSERS GO HOME |
 | 12.0 | Your rating: fifty-nine. Lowest on the pitch. | Rating cards: Salas 88, Benali 86, Cruz 84 … S0 59 (red) |
 | 15.0 | And the mask is watching from the stand. | Empty night stadium, one lit VIP box, a silhouette |
-| 17.5 | Kick-off. Cruz goes past Einar. Again. | Cruz flies past Einar |
+| 17.5 | Kick-off. Cruz goes past Einar. | Cruz flies past Einar |
 | 20.0 | Benali. Volley. | Benali's volley, ball at the camera |
 | 21.5 | You get a fingertip to it. Barely. | Desperate dive, the ball clips the post |
 | 23.5 | You hit the wet grass. Hard. | Top-down: hero face-down on the grass, rain |
@@ -48,7 +48,7 @@ Your rating: fifty-nine. Lowest on the pitch.
 
 [whispering] And the mask is watching from the stand.
 
-Kick-off. Cruz goes past Einar. Again.
+Kick-off. Cruz goes past Einar.
 
 Benali. Volley.
 
