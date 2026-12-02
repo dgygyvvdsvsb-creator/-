@@ -4,7 +4,7 @@ v3: the awakening is EARNED — a vow on the wet grass before his eyes change.
 
 | Time | Voice | Picture |
 |---|---|---|
-| 0.0 | You told Grandad. Now the mask wants blood. | Hero's face lit red by the screen; overlay YOU CHOSE: TELL GRANDAD |
+| 0.0 | You told Grandad. Now the mask wants you out. | Hero's face lit red by the screen; overlay YOU CHOSE: TELL GRANDAD |
 | 2.5 | Grandad came to the gate in the rain. | Grandad at the GUARDIAN gate, soaked, cane |
 | 4.5 | He looked at the screen… and said one name. | Low angle: Grandad under the giant masked screen |
 | 7.0 | The mask: midnight. Elimination match. Now. | Masked screen red; board MIDNIGHT · ELIMINATION |
@@ -34,7 +34,7 @@ v3: the awakening is EARNED — a vow on the wet grass before his eyes change.
 ~190 words, ~68 s of voice + outro ≈ 71 s. Rating: 59 → 74.
 
 ## ElevenLabs prompt (George JBFqnCBsd6RMkjVDRZzb, eleven_v4, 1 take)
-[building tension] You told Grandad. Now the mask wants blood.
+[building tension] You told Grandad. Now the mask wants you out.
 
 Grandad came to the gate in the rain.
 
