@@ -383,7 +383,6 @@ def s_ignite(u, T):
         return cam(img, z, FW / 2, top + 14 * S)
     img, x0, top = angry_hero(60, 700 - 13 * 60 + 39 * 60)
     g = grey_world(img)
-    speed(g, FW / 2, top + 14 * 60, n=40, col=EYE_G, a=90, r0=260, seed=int(u * 20))
     eye_fire(g, x0, top, 60, power=1.0, seed=int(u * 14))
     return push(g, u - 0.95, T - 0.95, 0.08, FW / 2, 760)
 

@@ -131,31 +131,17 @@ def face_of(fn, **kw):
 
 
 def eye_fire(img, x0, top, S, power=1.0, color=EYE_G, trail=None, seed=0):
-    """the awakening: eyes burn green — white-hot core, glow, flame tongues streaming OUTWARD from each eye
-    (left eye to the left, right eye to the right, slightly up), sparks. Eyes sit at sprite x 9 / 13, y 13."""
-    rr = random.Random(seed)
+    """the awakening: the eyes simply glow green (soft halo + bright green eyes). No flames, no lines."""
     glow = Image.new("RGBA", img.size, (0, 0, 0, 0)); gd = ImageDraw.Draw(glow)
-    flame = Image.new("RGBA", img.size, (0, 0, 0, 0)); fd = ImageDraw.Draw(flame)
-    hot = Image.new("RGBA", img.size, (0, 0, 0, 0)); hd = ImageDraw.Draw(hot)
-    for ex, side in ((9, -1), (13, 1)):
-        tx, ty = (trail if trail else (side, -0.32))
+    for ex in (9, 13):
         X, Y = x0 + ex * S + S / 2, top + 14 * S
-        gd.ellipse([X - 3.2 * S, Y - 2.2 * S, X + 3.2 * S, Y + 2.2 * S], fill=color + (int(170 * power),))
-        for k in range(6):                                   # flame tongues
-            L = (6 + k * 1.8) * S * (0.85 + rr.random() * 0.35)
-            spread = (k - 2.5) * 0.45 * S
-            base = [(X, Y - 0.7 * S), (X, Y + 0.7 * S)]
-            tip = (X + tx * L, Y + ty * L + spread - k * 0.3 * S)
-            fd.polygon(base + [tip], fill=color + (int((230 - k * 30) * power),))
-            hd.polygon([(X, Y - 0.25 * S), (X, Y + 0.25 * S), (X + tx * L * .55, Y + ty * L * .55 + spread * .5)],
-                       fill=(230, 255, 235, int(200 * power)))
+        gd.ellipse([X - 2.4 * S, Y - 2.0 * S, X + 2.4 * S, Y + 2.0 * S], fill=color + (int(170 * power),))
     img.alpha_composite(glow.filter(ImageFilter.GaussianBlur(max(4, S * .9))))
-    img.alpha_composite(flame.filter(ImageFilter.GaussianBlur(max(1.5, S * .18))))
-    img.alpha_composite(hot.filter(ImageFilter.GaussianBlur(max(1, S * .1))))
     d = ImageDraw.Draw(img)
-    for ex in (9, 13):                                        # white-hot cores
+    for ex in (9, 13):
         X, Y = x0 + ex * S, top + 13 * S
-        d.rectangle([X, Y, X + S - 1, Y + 2 * S - 1], fill=(235, 255, 238))
+        d.rectangle([X, Y, X + S - 1, Y + 2 * S - 1], fill=color)
+        d.rectangle([X, Y, X + S - 1, Y + S // 2], fill=(220, 255, 228))
 
 
 def eyes_glow(img, x0, top, S, color=EYE_G, power=1.0):
@@ -445,7 +431,6 @@ def p17():
 def p18():
     img, x0, top = angry_hero(60, 700 - 13 * 60 + 39 * 60)
     g = grey_world(img)
-    speed(g, FW / 2, top + 14 * 60, n=40, col=EYE_G, a=90, r0=260, seed=18)
     eye_fire(g, x0, top, 60, power=1.0, seed=18)
     return fin(g, "THAT'S WHEN YOUR EYES CHANGE.", {"EYES", "CHANGE"}, G_)
 
