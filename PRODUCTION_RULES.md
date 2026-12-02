@@ -79,3 +79,8 @@ Copy the remi_sport examples in style_refs/ 1:1. Read STYLE_GUIDE.md before ever
 - Rating card change shown every episode; cover text = the rating jump (e.g. "59 → 74").
 - TikTok caption = hook line + question + hashtags (never hashtags only); pin "1️⃣ … / 2️⃣ …"; reply to the first 10 comments.
 - Voice via vidIQ (George JBFqnCBsd6RMkjVDRZzb) when ElevenLabs credits run out; tighten pauses + atempo ≈1.15.
+
+## Music (creator decision 2026-12-02 — replaces "NO MUSIC")
+- Claude may choose and add background music when it helps (EP13 on, all platforms).
+- Original royalty-free tracks only (e.g. generated with vidiq_generate_music, instrumental, length = episode),
+  mixed low under the voice (about −18 to −22 dB under the narration), ducked further on key lines, silent on the quietest beats.
