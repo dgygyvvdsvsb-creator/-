@@ -1,0 +1,30 @@
+# Growth plan — From Zero to Legend (research 2026-12-02, vidIQ)
+
+## Where we are
+- YouTube @keeperzerro: 17 subs, every Short gets ~1.1–1.3K views (the Shorts-feed test batch) and none breaks out.
+  95% of views come from the Shorts feed. Avg 57% viewed; the big drop is in the first 25% (EP5: 92% → 50%, EP8 retention worse than 76% of similar videos).
+  ~1 subscriber per 1K views (weak). Audience: 70% male, 13–17 = 20%, 35–44 = 32%.
+- Views collapsed after the 25–28 Nov upload gap. TikTok: 250–900 views per episode, EP1 (917) and EP6 (842) best.
+
+## What breaks out in our exact niche (animated football story series with votes)
+- @lucaroad2pro (TikTok) "Day 5: a scout wants Luca… but it's derby day 😳 Trial or derby? A or B?" → 666K (7.8× median). Hook text: "YOU VOTED A, YOU DECIDE EVERY MOVE".
+- @8bit.football (IG, pixel art, 901 followers!) "THE KID · Ep. 3 — You made him stay (258 likes, @user)…" → 114K (20×). Hook: "THE CLOSEST VOTE YET" + poll on screen.
+- @soccerstory.io "Would you dive here? Stoppage time, 1–1… you're on the cut list if you lose" → 309K. Hook: "DIVE. OR SHOOT?"
+- @theirfatehq "You turned down 1,500 a week… now your club can't pay you. 67% of you said stay." → 12.5× median.
+- @90julsey (pixel goalkeeper) "What if you saved every single shot?" → 131K (34×).
+- YouTube "Weirdly True" (1K subs) "Clásico Debut at 15… Then I Opened Madrid's Envelope ⚽ Ep 6" → 158K.
+- "What if you could see everyone's real-life rating?" (FIFA-card ratings over players) → 50–180K many times.
+- Anime "OLD GEN vs NEW GEN" (Messi/Ronaldo) → 1–2M (Blue Lock crowd).
+
+## What to do (priority order)
+1. Votes with REAL power (already a rule): a dilemma with a price, said as an action — "DIVE OR SHOOT", "SIGN OR STAY", "TAKE THE PENALTY OR PASS".
+2. Show the vote at frame 0 as part of the hook: "62% OF YOU SAID SAVE IT" + name the top commenter ("@user decided this"). People comment to be named.
+3. Frame-0 hook = conflict + stake in ≤7 words ("DIVE. OR SHOOT?", "ONE SAVE = ONE PLACE"). No separate vote card at 3–6 s (that is where viewers leave).
+4. Video-game layer: FIFA-style rating over the hero ("S0 · 61 OVR → 64"), ranking table every episode. Rating changes after every vote.
+5. Real-world hooks without real faces: real clubs/competitions in the story (a Madrid/Barça scout, Champions League youth final), "Ep N" + question titles.
+6. Length 61–70 s (EP9 at 1:58 is too long for Shorts).
+7. Post EVERY day at 22:00 Berlin, no gaps. Same title format: "EP. N <emoji> <conflict> — A or B? 👇".
+8. Pin a comment with the two options and reply to the first 10 comments in the first hour.
+9. TikTok: write the hook text in the caption (not only hashtags), rename the profile to the series name, use TikTok Series/playlist "From Zero to Legend".
+10. Cross-post to Instagram Reels (the pixel-art competitor gets 100K+ there with <1K followers).
+11. Test (creator's call): soft background music on TikTok only — every breakout in the niche has music + voice.
