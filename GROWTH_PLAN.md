@@ -28,3 +28,13 @@
 9. TikTok: write the hook text in the caption (not only hashtags), rename the profile to the series name, use TikTok Series/playlist "From Zero to Legend".
 10. Cross-post to Instagram Reels (the pixel-art competitor gets 100K+ there with <1K followers).
 11. Test (creator's call): soft background music on TikTok only — every breakout in the niche has music + voice.
+
+## Challenge from the creator (2026-12-02): EP13 must reach 30K+ views
+Plan to give it a real chance:
+1. Stand-alone episode: a newcomer understands everything in 3 s (no lore needed). Recap only as one 2-s line.
+2. 60–65 s, hook = one huge, universal football moment in frame 0 (e.g. the keeper sprinting out of his goal in the 90th minute, 0–0, "If he misses, his whole team goes home").
+3. Payoff inside the video (a real goal/save/consequence), not only a cliffhanger — satisfying videos get re-watched and shared.
+4. Title/cover/caption tested with vidIQ (score titles + cover text) before posting; same hook line on every platform.
+5. Post on YouTube + TikTok + Instagram Reels at the same time (Reels is where the pixel competitor got 114K).
+6. First hour: pinned vote comment, reply to every comment, the creator shares it once in a football community/story.
+7. 48 h later: check retention; if the first 3 s drop is >40%, re-cut the opening and post the alt version as a new Short.
