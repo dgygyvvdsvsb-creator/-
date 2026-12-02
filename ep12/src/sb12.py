@@ -150,14 +150,6 @@ def eye_fire(img, x0, top, S, power=1.0, color=EYE_G, trail=None, seed=0):
     for ex in (9, 13):                                        # white-hot cores
         X, Y = x0 + ex * S, top + 13 * S
         d.rectangle([X, Y, X + S - 1, Y + 2 * S - 1], fill=(235, 255, 238))
-    for _ in range(int(18 * power)):                          # sparks flying off
-        ex, side = rr.choice(((9, -1), (13, 1)))
-        tx, ty = (trail if trail else (side, -0.32))
-        f = rr.random()
-        X = x0 + ex * S + S / 2 + tx * f * 11 * S
-        Y = top + 14 * S + ty * f * 11 * S - rr.random() * 4 * S
-        r = max(2, S // 5)
-        d.rectangle([X - r, Y - r, X + r, Y + r], fill=(210, 255, 220))
 
 
 def eyes_glow(img, x0, top, S, color=EYE_G, power=1.0):
@@ -299,8 +291,8 @@ def p09():
 
 def p10():
     img = night_stadium(vip=False)
-    goal_front(img, FW / 2, 1120, 680, 400, depth=60)
-    paste(img, hero(pose="reach", mouth="open"), 11, 430, 1000, rot=-66)
+    goal_front(img, FW / 2, 1120, 700, 380, depth=60)
+    paste(img, hero(pose="reach", mouth="open"), 8, 470, 960, rot=-66)
     d = ImageDraw.Draw(img)
     ball(img, 690, 760, 4.5)
     impact_lines(img, 700, 780, 0, .05, n=12)
@@ -454,8 +446,8 @@ def p18():
 
 def p19():
     img = night_stadium(vip=False)
-    goal_front(img, FW / 2, 1180, 700, 400, depth=60)
-    S = 14
+    goal_front(img, FW / 2, 1180, 720, 380, depth=60)
+    S = 9
     sp = hero(pose="ready", mouth="flat")
     paste(img, sp, S, FW / 2, 1175)
     x0, top = FW / 2 - sp.width * S / 2, 1175 - sp.height * S
@@ -474,8 +466,8 @@ def p20():
     img = night_stadium(vip=False)
     goal_front(img, FW / 2, 1120, 680, 400, depth=60)
     speed(img, 470, 800, n=30, col=EYE_G, a=90, seed=20)
-    S = 10
-    for k, (x, y, r, a) in enumerate(((190, 1000, -70, 0.3), (330, 970, -60, 0.55), (480, 1000, -66, 1.0))):
+    S = 8
+    for k, (x, y, r, a) in enumerate(((200, 1010, -70, 0.3), (340, 980, -60, 0.55), (480, 1000, -66, 1.0))):
         lay = Image.new("RGBA", img.size, (0, 0, 0, 0))
         sp = hero(pose="reach", mouth="open")
         tmp = Image.new("RGBA", (sp.width * S * 2, sp.height * S * 2), (0, 0, 0, 0))
@@ -514,16 +506,31 @@ def p22():
 
 
 def p23():
+    """high camera from midfield: goal at the far end, both boxes, the corner flag left; Leo takes it"""
     img = night_stadium(vip=False)
     d = ImageDraw.Draw(img)
-    d.line([(60, 1280), (60, 700)], fill=(240, 240, 240), width=8)                      # corner flag
-    d.polygon([(64, 700), (150, 730), (64, 760)], fill=(250, 200, 40), outline=OL)
-    d.arc([0, 1180, 200, 1380], 270, 360, fill=(230, 236, 230), width=6)
-    paste(img, leo(view="back"), 14, 180, 1260)
-    ball(img, 110, 1210, 4)
-    for x, fn in ((420, cruz), (520, salas), (600, einar), (470, benali), (650, ten)):
-        paste(img, fn(), 5, x, 760 + (x % 3) * 15)
-    rain_heavy(img, 23, 70)
+    for i, y in enumerate(range(556, FH, 56)):
+        d.rectangle([0, y, FW, y + 55], fill=(40, 86, 54) if i % 2 else (36, 78, 50))
+    W_ = (232, 238, 232)
+    GL = 690                                                              # goal line, far
+    d.line([(0, GL), (FW, GL)], fill=W_, width=5)
+    d.polygon([(110, GL), (610, GL), (790, 1110), (-70, 1110)], outline=W_, width=5)   # 18-yard box
+    d.polygon([(240, GL), (480, GL), (515, 790), (205, 790)], outline=W_, width=5)     # 6-yard box
+    d.ellipse([352, 948, 368, 958], fill=W_)                                            # penalty spot
+    d.arc([240, 1040, 480, 1180], 200, 340, fill=W_, width=5)                           # the D
+    d.arc([-36, GL - 36, 36, GL + 36], 0, 90, fill=W_, width=5)                         # corner arc
+    goal_front(img, FW / 2, GL, 330, 165, depth=30)                                     # goal ~1.2x a player
+    paste(img, salas(pose="ready"), 4, FW / 2, GL + 2)
+    for x, y, fn in ((290, 760, benali), (440, 755, cruz), (230, 820, ten), (480, 830, einar), (370, 800, benali)):
+        if fn is benali and x == 370:
+            continue
+        paste(img, fn(), 4, x, y); shadow(img, x, y + 3, 50, 10, 90)
+    d = ImageDraw.Draw(img)
+    d.line([(20, GL + 2), (20, GL - 95)], fill=(240, 240, 240), width=5)                # corner flag
+    d.polygon([(22, GL - 95), (72, GL - 81), (22, GL - 67)], fill=(250, 200, 40), outline=OL)
+    paste(img, leo(view="back", pose="ready"), 4, 62, GL + 30)                          # Leo at the flag, facing the box
+    ball(img, 44, GL + 14, 1.5)
+    rain_heavy(img, 23, 60)
     return fin(img, "LAST MINUTE. CORNER FOR BLOCK S.", {"LAST", "CORNER"})
 
 
@@ -594,7 +601,7 @@ def sheets(src, out):
         rows = (len(grp) + C - 1) // C
         W = Image.new("RGB", (C * PW + (C + 1) * 12, 90 + rows * (PH + LH + 12)), (14, 16, 22))
         d = ImageDraw.Draw(W)
-        d.text((20, 45), f"EP12 «MIDNIGHT MATCH» · storyboard v2 · {gi + 1}/{len(groups)}", font=F(800, 32), fill=(250, 206, 40), anchor="lm")
+        d.text((20, 45), f"EP12 «MIDNIGHT MATCH» · storyboard v3 · {gi + 1}/{len(groups)}", font=F(800, 32), fill=(250, 206, 40), anchor="lm")
         for i, (sid, t, note, fn) in enumerate(grp):
             p = Image.open(f"{src}/{sid.zfill(2)}.png").resize((PW, PH), Image.LANCZOS)
             x = 12 + (i % C) * (PW + 12); y = 90 + (i // C) * (PH + LH + 12)
@@ -612,7 +619,7 @@ def sheets(src, out):
             lines.append(cur)
             for k, ln in enumerate(lines[:2]):
                 d.text((x + 12, y + PH + 70 + k * 30), ln, font=ImageFont.truetype(CY, 20), fill=(245, 245, 250))
-        W.save(f"{out}/EP12_storyboard_v2_{gi + 1}.png")
+        W.save(f"{out}/EP12_storyboard_v3_{gi + 1}.png")
 
 
 if __name__ == "__main__":
