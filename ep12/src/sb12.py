@@ -83,52 +83,85 @@ def night_stadium(vip=True, lights=True):
     return img
 
 
-def rating_card(img, cx, cy, name, ovr, col=GOLD, face=None, s=1.0, cracked=False, pos="GK", glow=None):
-    """FIFA-style shield card"""
-    w, h = 150 * s, 210 * s
+def rating_card(img, cx, cy, name, ovr, col=GOLD, face=None, s=1.0, cracked=False, pos="GK", glow=None, fire=False):
+    """FIFA-style card: the player big on top, his name, then the rating"""
+    w, h = 150 * s, 220 * s
     x0, y0 = cx - w / 2, cy - h / 2
-    pts = [(x0 + w * .12, y0), (x0 + w * .88, y0), (x0 + w, y0 + h * .12), (x0 + w, y0 + h * .78),
-           (cx, y0 + h), (x0, y0 + h * .78), (x0, y0 + h * .12)]
+    pts = [(x0 + w * .12, y0), (x0 + w * .88, y0), (x0 + w, y0 + h * .1), (x0 + w, y0 + h * .82),
+           (cx, y0 + h), (x0, y0 + h * .82), (x0, y0 + h * .1)]
     if glow:
         ov = Image.new("RGBA", img.size, (0, 0, 0, 0)); od = ImageDraw.Draw(ov)
-        od.polygon([(px + (px - cx) * .12, py + (py - cy) * .12) for px, py in pts], fill=glow + (150,))
-        img.alpha_composite(ov.filter(ImageFilter.GaussianBlur(14 * s)))
+        od.polygon([(px + (px - cx) * .14, py + (py - cy) * .14) for px, py in pts], fill=glow + (160,))
+        img.alpha_composite(ov.filter(ImageFilter.GaussianBlur(16 * s)))
     d = ImageDraw.Draw(img)
     d.polygon(pts, fill=OL)
-    inner = [(px + (cx - px) * .06, py + (cy - py) * .06) for px, py in pts]
+    inner = [(px + (cx - px) * .05, py + (cy - py) * .05) for px, py in pts]
     d.polygon(inner, fill=col)
-    d.polygon([(px + (cx - px) * .16, py + (cy - py) * .16) for px, py in pts], outline=tuple(min(255, c + 40) for c in col), width=max(1, int(3 * s)))
+    light = tuple(min(255, c + 45) for c in col)
+    d.polygon([(px + (cx - px) * .05, py + (cy - py) * .05) for px, py in pts[:3]] + [(x0 + w * .95, y0 + h * .3), (x0 + w * .05, y0 + h * .3)], fill=light)
     dark = (30, 26, 20) if sum(col) > 400 else (250, 250, 250)
-    d.text((x0 + w * .12, y0 + h * .24), str(ovr), font=font(800, int(42 * s)), fill=dark, anchor="lm")
-    d.text((x0 + w * .14, y0 + h * .42), pos, font=font(800, int(18 * s)), fill=dark, anchor="lm")
-    d.line([(x0 + w * .15, y0 + h * .62), (x0 + w * .85, y0 + h * .62)], fill=dark, width=max(1, int(2 * s)))
-    if face is not None:
-        f = big(face, max(1, int(3.2 * s)))
-        img.alpha_composite(f, (int(x0 + w * .5), int(y0 + h * .18)))
+    if face is not None:                                     # the player: head and shoulders, filling the card
+        sc = max(1, int(w * .66 / face.width))
+        f = big(face, sc)
+        img.alpha_composite(f, (int(cx - f.width / 2), int(y0 + h * .06)))
+        if fire:
+            fx0, ftop = cx - f.width / 2 - 3 * sc, y0 + h * .06 - 6 * sc
+            eye_fire(img, fx0, ftop, sc, power=.8)
         d = ImageDraw.Draw(img)
-    d.text((cx, y0 + h * .78), name, font=font(800, int(20 * s)), fill=dark, anchor="mm")
+    by = y0 + h * .6
+    d.rectangle([x0 + w * .08, by, x0 + w * .92, by + h * .1], fill=OL)
+    d.text((cx, by + h * .05), name, font=font(800, int(17 * s)), fill=(250, 250, 250), anchor="mm")
+    d.text((cx - w * .12, y0 + h * .8), str(ovr), font=font(800, int(44 * s)), fill=dark, anchor="mm")
+    d.text((cx + w * .2, y0 + h * .79), pos, font=font(800, int(18 * s)), fill=dark, anchor="mm")
     if cracked:
-        for a, b in (((cx - w * .3, y0 + h * .1), (cx + w * .05, cy)), ((cx + w * .05, cy), (cx - w * .15, y0 + h * .9)),
-                     ((cx + w * .05, cy), (cx + w * .35, cy + h * .15))):
-            d.line([a, b], fill=OL, width=max(2, int(6 * s)))
+        for a_, b_ in (((cx - w * .3, y0 + h * .1), (cx + w * .05, cy)), ((cx + w * .05, cy), (cx - w * .15, y0 + h * .9)),
+                       ((cx + w * .05, cy), (cx + w * .35, cy + h * .15))):
+            d.line([a_, b_], fill=OL, width=max(2, int(6 * s)))
 
 
 def face_of(fn, **kw):
-    return fn(**kw).crop((3, 6, 21, 20))
+    """head and shoulders (with the shirt number) for the cards"""
+    return fn(**kw).crop((3, 6, 21, 27))
+
+
+def eye_fire(img, x0, top, S, power=1.0, color=EYE_G, trail=None, seed=0):
+    """the awakening: eyes burn green — white-hot core, glow, flame tongues streaming OUTWARD from each eye
+    (left eye to the left, right eye to the right, slightly up), sparks. Eyes sit at sprite x 9 / 13, y 13."""
+    rr = random.Random(seed)
+    glow = Image.new("RGBA", img.size, (0, 0, 0, 0)); gd = ImageDraw.Draw(glow)
+    flame = Image.new("RGBA", img.size, (0, 0, 0, 0)); fd = ImageDraw.Draw(flame)
+    hot = Image.new("RGBA", img.size, (0, 0, 0, 0)); hd = ImageDraw.Draw(hot)
+    for ex, side in ((9, -1), (13, 1)):
+        tx, ty = (trail if trail else (side, -0.32))
+        X, Y = x0 + ex * S + S / 2, top + 14 * S
+        gd.ellipse([X - 3.2 * S, Y - 2.2 * S, X + 3.2 * S, Y + 2.2 * S], fill=color + (int(170 * power),))
+        for k in range(6):                                   # flame tongues
+            L = (6 + k * 1.8) * S * (0.85 + rr.random() * 0.35)
+            spread = (k - 2.5) * 0.45 * S
+            base = [(X, Y - 0.7 * S), (X, Y + 0.7 * S)]
+            tip = (X + tx * L, Y + ty * L + spread - k * 0.3 * S)
+            fd.polygon(base + [tip], fill=color + (int((230 - k * 30) * power),))
+            hd.polygon([(X, Y - 0.25 * S), (X, Y + 0.25 * S), (X + tx * L * .55, Y + ty * L * .55 + spread * .5)],
+                       fill=(230, 255, 235, int(200 * power)))
+    img.alpha_composite(glow.filter(ImageFilter.GaussianBlur(max(4, S * .9))))
+    img.alpha_composite(flame.filter(ImageFilter.GaussianBlur(max(1.5, S * .18))))
+    img.alpha_composite(hot.filter(ImageFilter.GaussianBlur(max(1, S * .1))))
+    d = ImageDraw.Draw(img)
+    for ex in (9, 13):                                        # white-hot cores
+        X, Y = x0 + ex * S, top + 13 * S
+        d.rectangle([X, Y, X + S - 1, Y + 2 * S - 1], fill=(235, 255, 238))
+    for _ in range(int(18 * power)):                          # sparks flying off
+        ex, side = rr.choice(((9, -1), (13, 1)))
+        tx, ty = (trail if trail else (side, -0.32))
+        f = rr.random()
+        X = x0 + ex * S + S / 2 + tx * f * 11 * S
+        Y = top + 14 * S + ty * f * 11 * S - rr.random() * 4 * S
+        r = max(2, S // 5)
+        d.rectangle([X - r, Y - r, X + r, Y + r], fill=(210, 255, 220))
 
 
 def eyes_glow(img, x0, top, S, color=EYE_G, power=1.0):
-    """green glow on the hero's eyes (sprite eye pixels at x 9/13, y 13)"""
-    ov = Image.new("RGBA", img.size, (0, 0, 0, 0)); od = ImageDraw.Draw(ov)
-    for ex in (9, 13):
-        X, Y = x0 + ex * S + S / 2, top + 14 * S
-        od.ellipse([X - 2.2 * S, Y - 1.5 * S, X + 2.2 * S, Y + 1.5 * S], fill=color + (int(170 * power),))
-        od.line([(X + S, Y), (X + 6 * S, Y - 1.5 * S)], fill=color + (int(140 * power),), width=max(3, S // 2))
-    img.alpha_composite(ov.filter(ImageFilter.GaussianBlur(max(3, S // 2))))
-    d = ImageDraw.Draw(img)
-    for ex in (9, 13):
-        X, Y = x0 + ex * S, top + 13 * S
-        d.rectangle([X, Y, X + S - 1, Y + 2 * S - 1], fill=(200, 255, 210))
+    eye_fire(img, x0, top, S, power=power, color=color)
 
 
 def grey_world(img, keep=None):
@@ -229,8 +262,8 @@ def p05():
 def p06():
     img = new(); checker(img)
     for k, (x, n, o, fn, ps) in enumerate(((140, "SALAS", 88, salas, "GK"), (290, "BENALI", 86, benali, "ST"), (440, "CRUZ", 84, cruz, "RW"), (590, "VARGAS", 76, leo, "ST"))):
-        rating_card(img, x, 420, n, o, GOLD, face_of(fn), s=0.9, pos=ps)
-    rating_card(img, FW / 2, 830, "S0 · YOU", 59, (170, 60, 60), face_of(hero), s=1.5, glow=(255, 60, 60))
+        rating_card(img, x, 440, n, o, GOLD, face_of(fn), s=0.95, pos=ps)
+    rating_card(img, FW / 2, 830, "S0 · YOU", 59, (170, 60, 60), face_of(hero), s=1.55, glow=(255, 60, 60))
     d = ImageDraw.Draw(img)
     d.text((FW / 2, 1060), "LOWEST ON THE PITCH", font=font(800, 34), fill=R_, anchor="mm", stroke_width=5, stroke_fill=OL)
     return fin(img, "YOUR RATING: FIFTY-NINE. LOWEST ON THE PITCH.", {"FIFTY-NINE", "LOWEST"}, R_)
@@ -414,43 +447,53 @@ def p17():
 def p18():
     img, x0, top = angry_hero(60, 700 - 13 * 60 + 39 * 60)
     g = grey_world(img)
-    eyes_glow(g, x0, top, 60, power=1.0)
-    speed(g, FW / 2, top + 14 * 60, n=40, col=EYE_G, a=120, r0=220, seed=18)
+    speed(g, FW / 2, top + 14 * 60, n=40, col=EYE_G, a=90, r0=260, seed=18)
+    eye_fire(g, x0, top, 60, power=1.0, seed=18)
     return fin(g, "THAT'S WHEN YOUR EYES CHANGE.", {"EYES", "CHANGE"}, G_)
 
 
 def p19():
     img = night_stadium(vip=False)
-    paste(img, benali(pose="strikeF", phase=.3), 9, 360, 900)
-    ball(img, 395, 880, 2.6)
-    paste(img, hero(view="back", pose="ready"), 16, 330, 1500)
+    goal_front(img, FW / 2, 1180, 700, 400, depth=60)
+    S = 14
+    sp = hero(pose="ready", mouth="flat")
+    paste(img, sp, S, FW / 2, 1175)
+    x0, top = FW / 2 - sp.width * S / 2, 1175 - sp.height * S
     g = grey_world(img)
-    ov = Image.new("RGBA", g.size, (0, 0, 0, 0)); od = ImageDraw.Draw(ov)
-    pts = [(395 + (120 - 395) * t + 180 * t * (1 - t), 880 + (1060 - 880) * t - 260 * t * (1 - t)) for t in [i / 30 for i in range(31)]]
+    ov = Image.new("RGBA", g.size, (0, 0, 0, 0)); od = ImageDraw.Draw(ov)      # the path he sees BEFORE the kick
+    pts = [(lerp(560, 150, t) + 120 * t * (1 - t), lerp(1280, 820, t) - 200 * t * (1 - t)) for t in [i / 30 for i in range(31)]]
     for i in range(0, 30, 2):
-        od.line([pts[i], pts[i + 1]], fill=EYE_G + (230,), width=10)
-    od.ellipse([90, 1030, 150, 1090], outline=EYE_G + (255,), width=8)
+        od.line([pts[i], pts[i + 1]], fill=EYE_G + (230,), width=12)
+    od.ellipse([120, 790, 180, 850], outline=EYE_G + (255,), width=8)
     g.alpha_composite(ov.filter(ImageFilter.GaussianBlur(2)))
+    eye_fire(g, x0, top, S, power=1.0, seed=19)
     return fin(g, "YOU SEE THE SHOT BEFORE IT HAPPENS.", {"BEFORE"}, G_)
 
 
 def p20():
     img = night_stadium(vip=False)
     goal_front(img, FW / 2, 1120, 680, 400, depth=60)
-    for k, (x, y, r, a) in enumerate(((200, 990, -70, 0.25), (330, 960, -60, 0.45), (470, 990, -66, 1.0))):
-        sp = big(hero(pose="reach", mouth="open"), 10).rotate(r, resample=Image.NEAREST, expand=True)
+    speed(img, 470, 800, n=30, col=EYE_G, a=90, seed=20)
+    S = 10
+    for k, (x, y, r, a) in enumerate(((190, 1000, -70, 0.3), (330, 970, -60, 0.55), (480, 1000, -66, 1.0))):
+        lay = Image.new("RGBA", img.size, (0, 0, 0, 0))
+        sp = hero(pose="reach", mouth="open")
+        tmp = Image.new("RGBA", (sp.width * S * 2, sp.height * S * 2), (0, 0, 0, 0))
+        ox, oy = sp.width * S // 2, sp.height * S // 2
+        tmp.alpha_composite(big(sp, S), (ox, oy))
+        eye_fire(tmp, ox, oy, S, power=1.0, seed=20 + k)          # eyes burn on every save
+        tmp = tmp.rotate(r, resample=Image.NEAREST, expand=False)
         if a < 1:
-            al = sp.split()[3].point(lambda v: int(v * a)); sp.putalpha(al)
-        img.alpha_composite(sp, (int(x - sp.width / 2), int(y - sp.height)))
-    ball(img, 600, 690, 4.5)
-    ring(img, 600, 720, 70, EYE_G, 230, 10)
-    speed(img, 470, 800, n=30, col=EYE_G, a=110, seed=20)
+            tmp.putalpha(tmp.split()[3].point(lambda v: int(v * a)))
+        img.alpha_composite(tmp, (int(x - tmp.width / 2), int(y - tmp.height / 2 - sp.height * S / 2)))
+    ball(img, 610, 690, 4.5)
+    ring(img, 610, 720, 70, EYE_G, 230, 10)
     return fin(img, "SAVE. SAVE. SAVE.", {"SAVE."}, G_)
 
 
 def p21():
     img = new(); checker(img)
-    rating_card(img, FW / 2, 640, "S0 · YOU", 74, (60, 180, 90), face_of(hero), s=1.7, glow=(110, 255, 140))
+    rating_card(img, FW / 2, 660, "S0 · YOU", 74, (60, 180, 90), face_of(hero), s=1.9, glow=(110, 255, 140), fire=True)
     d = ImageDraw.Draw(img)
     for k, n in enumerate((59, 65, 70)):
         d.text((120, 420 + k * 120), str(n), font=font(800, 50), fill=(150, 160, 170), anchor="mm")
@@ -551,7 +594,7 @@ def sheets(src, out):
         rows = (len(grp) + C - 1) // C
         W = Image.new("RGB", (C * PW + (C + 1) * 12, 90 + rows * (PH + LH + 12)), (14, 16, 22))
         d = ImageDraw.Draw(W)
-        d.text((20, 45), f"EP12 «MIDNIGHT MATCH» · storyboard v1 · {gi + 1}/{len(groups)}", font=F(800, 32), fill=(250, 206, 40), anchor="lm")
+        d.text((20, 45), f"EP12 «MIDNIGHT MATCH» · storyboard v2 · {gi + 1}/{len(groups)}", font=F(800, 32), fill=(250, 206, 40), anchor="lm")
         for i, (sid, t, note, fn) in enumerate(grp):
             p = Image.open(f"{src}/{sid.zfill(2)}.png").resize((PW, PH), Image.LANCZOS)
             x = 12 + (i % C) * (PW + 12); y = 90 + (i // C) * (PH + LH + 12)
@@ -569,7 +612,7 @@ def sheets(src, out):
             lines.append(cur)
             for k, ln in enumerate(lines[:2]):
                 d.text((x + 12, y + PH + 70 + k * 30), ln, font=ImageFont.truetype(CY, 20), fill=(245, 245, 250))
-        W.save(f"{out}/EP12_storyboard_v1_{gi + 1}.png")
+        W.save(f"{out}/EP12_storyboard_v2_{gi + 1}.png")
 
 
 if __name__ == "__main__":
