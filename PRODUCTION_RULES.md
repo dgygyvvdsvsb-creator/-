@@ -70,3 +70,12 @@ Copy the remi_sport examples in style_refs/ 1:1. Read STYLE_GUIDE.md before ever
 - Give viewers REAL power: the vote decides an action with a big, visible, irreversible consequence
   (who plays / who goes home / which shot / betray or protect / take a risk with the hero's place or body),
   shown on screen right away next episode. Stakes, a deadline, and both options must hurt in a different way.
+
+## From EP13 on (creator decision 2026-12-02)
+- Length 60–70 s (EP12 was 82 s — too long).
+- First 3 s must make sense to a NEW viewer with no backstory: plain football stakes, e.g.
+  "Lowest-rated keeper in the camp. One mistake = home." No lore words (Guardian, blocks, mask) in the first line.
+- Football tone, never horror ("the mask wants blood" was wrong). Stakes = places, ratings, going home, injuries.
+- Rating card change shown every episode; cover text = the rating jump (e.g. "59 → 74").
+- TikTok caption = hook line + question + hashtags (never hashtags only); pin "1️⃣ … / 2️⃣ …"; reply to the first 10 comments.
+- Voice via vidIQ (George JBFqnCBsd6RMkjVDRZzb) when ElevenLabs credits run out; tighten pauses + atempo ≈1.15.
