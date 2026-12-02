@@ -6,7 +6,7 @@ import sb12
 sb12.fin = lambda img, text, keys=(), kc=None: img          # panels without baked captions
 
 LINES = [
-    (0.0, 2.5, "YOU TOLD GRANDAD. / NOW THE MASK / WANTS YOU OUT.", {"GRANDAD", "OUT."}, R_),
+    (0.0, 2.5, "YOU TOLD GRANDAD. / NOW THE MASK / WANTS BLOOD.", {"GRANDAD", "BLOOD"}, R_),
     (2.5, 4.5, "GRANDAD CAME / TO THE GATE / IN THE RAIN.", {"GRANDAD", "RAIN"}, BLUE),
     (4.5, 7.0, "HE LOOKED / AT THE SCREEN… / AND SAID / ONE NAME.", {"ONE", "NAME"}, R_),
     (7.0, 9.5, "THE MASK: / MIDNIGHT. / ELIMINATION MATCH. / NOW.", {"MIDNIGHT", "NOW"}, R_),
