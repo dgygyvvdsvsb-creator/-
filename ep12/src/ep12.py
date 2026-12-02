@@ -590,6 +590,14 @@ else:
     def warp(t):
         return t
     CAP_END = PLAN_END
+if VOICE:                                            # hook: every shot <= 0.55 s across the first line
+    _end = SCENES[5][0]
+    _hk = [(s_h_save, .5), (s_h_mask, .45), (s_h_card, .5), (s_h_eyes, .5), (s_h_face, .5)]
+    _t, _new = 0.0, []
+    for fn_, d_ in _hk:
+        _new.append((_t, d_, fn_)); _t += d_
+    _new.append((_t, _end - _t, s_h_save))
+    SCENES = _new + SCENES[5:]
 STARTS = [s for s, _, _ in SCENES]
 
 
