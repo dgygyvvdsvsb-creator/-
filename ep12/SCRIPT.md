@@ -1,7 +1,6 @@
-# EP12 «Midnight Match» — script v2 (vote EP11: TELL GRANDAD), elimination-camp tone (our own, no Blue Lock names/terms)
+# EP12 «Midnight Match» — script v3 (vote EP11: TELL GRANDAD), elimination-camp tone (our own, no Blue Lock names/terms)
 
-Method: vote at frame 0 (no commenter names), hook ≤7 words, one picture per line, twist every 5–7 s,
-FIFA-style ratings that move, ego vs team, an awakening, a brutal rule, an ending with real power.
+v3: the awakening is EARNED — a vow on the wet grass before his eyes change.
 
 | Time | Voice | Picture |
 |---|---|---|
@@ -10,29 +9,29 @@ FIFA-style ratings that move, ego vs team, an awakening, a brutal rule, an endin
 | 4.5 | He looked at the screen… and said one name. | Low angle: Grandad under the giant masked screen |
 | 7.0 | The mask: midnight. Elimination match. Now. | Masked screen red; board MIDNIGHT · ELIMINATION |
 | 9.5 | Block S against Block A. The losing block goes home. | VS screen, LOSERS GO HOME |
-| 12.0 | Your rating: fifty-nine. Lowest on the pitch. | Row of rating cards: Salas 88, Benali 86, Cruz 84 … S0 59 (red) |
-| 15.0 | Floodlights. Empty stands. One seat taken. | Night stadium, empty stands, one lit VIP box |
-| 17.5 | The mask is watching you. | Silhouette in the VIP box, red light |
-| 19.5 | Kick-off. Cruz goes past Einar. Again. | Cruz flies past Einar |
-| 22.0 | Benali. Volley. You read his hips. | Slow motion: lines over Benali's hips show the angle |
-| 24.5 | Save. | Dive, ball off the gloves |
-| 26.0 | Then something wakes up inside you. | Hero's eyes: green light, the world goes grey |
-| 28.5 | You see the shot before it happens. | Ghost lines draw the ball's path before the kick |
-| 31.0 | Save. Save. Save. | Three fast saves (one per 0.6 s) |
-| 33.0 | Your rating climbs. Sixty-five. Seventy. | Card S0 59 → 65 → 70, green |
-| 35.5 | But nobody scores. Zero–zero. | Scoreboard 0–0, 89:30 |
-| 38.0 | Leo never passes. Einar can't keep up. | Leo shoots wide again; Einar bent over, exhausted |
-| 41.0 | Ninetieth minute. Corner for Block S. | Corner flag, Leo at the flag |
-| 43.5 | Zero–zero means both blocks go home. | Mask rule card: DRAW = BOTH BLOCKS OUT |
-| 46.0 | Everyone looks back at you. | Teammates turn toward the keeper |
-| 48.5 | Your goal is empty behind you. | Wide shot: hero at the edge of his box, empty net behind |
-| 51.0 | Grandad never got his last game. | 1984 VHS flash: the stretcher |
-| 53.5 | The mask leans forward. | Silhouette leans toward the glass |
-| 56.0 | Do you run up for the corner… and leave your goal empty? | Hero sprinting forward, empty goal behind (frozen) |
-| 59.5 | Or stay back… and trust Leo, the boy who never passes? | Leo at the corner, cold stare |
-| 63.0 | Go up, or stay. Comment below. | Vote cards GO UP (risk: counter into an empty net) / STAY (risk: trust a selfish striker) + comment box |
+| 12.0 | Your rating: fifty-nine. Lowest on the pitch. | Rating cards: Salas 88, Benali 86, Cruz 84 … S0 59 (red) |
+| 15.0 | And the mask is watching from the stand. | Empty night stadium, one lit VIP box, a silhouette |
+| 17.5 | Kick-off. Cruz goes past Einar. Again. | Cruz flies past Einar |
+| 20.0 | Benali. Volley. | Benali's volley, ball at the camera |
+| 21.5 | You get a fingertip to it. Barely. | Desperate dive, the ball clips the post |
+| 23.5 | You hit the wet grass. Hard. | Top-down: hero face-down on the grass, rain |
+| 25.5 | Fifty-nine. The worst keeper here. | His rating card floats above him, red, cracked |
+| 28.0 | And you hear Grandad's voice. | Faded image of Grandad in the rain over the pitch |
+| 30.0 | Keepers aren't made by saves. They're made by getting back up. | EP2 memory: little hero, the muddy pitch, Grandad's hand |
+| 34.5 | So you get up. | Hero rises, slow motion, rain bouncing off his shoulders |
+| 36.5 | And you make a promise. Not to Grandad. To yourself. | Close-up: fist clenches around the red string |
+| 40.0 | I will be the best keeper in the world. Whatever it costs. | Extreme close-up of his face, rain, jaw set |
+| 44.0 | That's when your eyes change. | Eyes ignite green, the world turns grey |
+| 46.0 | You see the shot before it happens. | Ghost lines draw the ball's path before the kick |
+| 48.0 | Save. Save. Save. | Three fast saves |
+| 50.0 | Sixty-five. Seventy. Seventy-four. | Card climbs, green |
+| 52.0 | But it's still zero–zero. And zero–zero sends both blocks home. | Scoreboard 0–0 89:30 + rule card DRAW = BOTH BLOCKS OUT |
+| 56.5 | Last minute. Corner for Block S. | Leo at the corner flag |
+| 58.5 | Do you run up… and leave your goal empty? | Hero sprinting forward, empty goal behind (frozen) |
+| 61.5 | Or stay back… and trust Leo, the boy who never passes? | Leo's cold stare |
+| 65.0 | Go up, or stay. Comment below. | Vote cards GO UP (risk: counter into an empty net) / STAY (risk: trust a selfish striker) |
 
-~185 words, ~66 s of voice + outro ≈ 69 s. Rating: 59 → 70 in this episode.
+~190 words, ~68 s of voice + outro ≈ 71 s. Rating: 59 → 74.
 
 ## ElevenLabs prompt (George JBFqnCBsd6RMkjVDRZzb, eleven_v4, 1 take)
 [building tension] You told Grandad. Now the mask wants blood.
@@ -47,41 +46,41 @@ Block S against Block A. The losing block goes home.
 
 Your rating: fifty-nine. Lowest on the pitch.
 
-Floodlights. Empty stands. One seat taken.
-
-[whispering] The mask is watching you.
+[whispering] And the mask is watching from the stand.
 
 Kick-off. Cruz goes past Einar. Again.
 
-Benali. Volley. You read his hips.
+Benali. Volley.
 
-[sharp] Save.
+You get a fingertip to it. Barely.
 
-[building tension] Then something wakes up inside you.
+You hit the wet grass. Hard.
+
+[sad] Fifty-nine. The worst keeper here.
+
+[softly] And you hear Grandad's voice.
+
+[warm, slow] Keepers aren't made by saves. They're made by getting back up.
+
+[building tension] So you get up.
+
+And you make a promise. Not to Grandad. To yourself.
+
+[determined, intense] I will be the best keeper in the world. Whatever it costs.
+
+[whispering] That's when your eyes change.
 
 You see the shot before it happens.
 
 [excited] Save. Save. Save.
 
-Your rating climbs. Sixty-five. Seventy.
+Sixty-five. Seventy. Seventy-four.
 
-But nobody scores. Zero–zero.
+[cold] But it's still zero–zero. And zero–zero sends both blocks home.
 
-Leo never passes. Einar can't keep up.
+Last minute. Corner for Block S.
 
-Ninetieth minute. Corner for Block S.
-
-[cold] Zero–zero means both blocks go home.
-
-Everyone looks back at you.
-
-Your goal is empty behind you.
-
-[quietly] Grandad never got his last game.
-
-The mask leans forward.
-
-Do you run up for the corner… and leave your goal empty?
+Do you run up… and leave your goal empty?
 
 Or stay back… and trust Leo, the boy who never passes?
 
