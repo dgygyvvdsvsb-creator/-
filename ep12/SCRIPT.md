@@ -1,37 +1,88 @@
-# EP12 «Twice» — script v1 (vote EP11: TELL GRANDAD)
+# EP12 «Midnight Match» — script v2 (vote EP11: TELL GRANDAD), elimination-camp tone (our own, no Blue Lock names/terms)
 
-Method (GROWTH_PLAN.md): the vote shown at frame 0 as part of the hook ("YOU CHOSE: TELL GRANDAD", no commenter names),
-conflict in ≤7 words, one picture per line, a twist every 5–7 s, FIFA-style rating that moves, 61–70 s,
-an ending with REAL power and a price on both sides.
+Method: vote at frame 0 (no commenter names), hook ≤7 words, one picture per line, twist every 5–7 s,
+FIFA-style ratings that move, ego vs team, an awakening, a brutal rule, an ending with real power.
 
 | Time | Voice | Picture |
 |---|---|---|
-| 0.0 | You told Grandad. The mask heard. | Hero on the phone in the dark dorm; behind him a masked screen glows red. Overlay: YOU CHOSE: TELL GRANDAD |
-| 2.5 | Eleven p.m. You call him from the dorm. | Dorm at night, rain on the window, phone glow on his face |
-| 5.0 | You say the words: orange gloves. Red string. | Phone close-up, call timer 00:41 |
-| 7.5 | Silence. Then Grandad hangs up. | "CALL ENDED" |
-| 9.5 | Twenty minutes later… headlights at the gate. | A taxi's headlights at the GUARDIAN gate, rain |
-| 12.0 | Grandad. Cane. No coat. In the rain. | Grandad at the gate, soaked, cane |
-| 14.5 | He hits the gate with his cane. Once. Twice. | The cane strikes the bars, sparks of water, shake |
-| 17.0 | Every screen in Guardian turns on. | A wall of screens lights up red, one after another |
-| 19.5 | The mask: Number Zero broke the silence. | Masked screen, red frame |
-| 22.0 | Your rating drops. Sixty-four… to fifty-nine. | FIFA-style card "S0 · 64 OVR" falls to 59 in red |
-| 25.0 | Then Grandad looks up at the screen. | Low angle: Grandad in the rain under the giant screen |
-| 27.5 | And says one name. | Close-up of Grandad's mouth; no sound, rain only |
-| 29.5 | The screen goes black. | Black, a crackle |
-| 31.0 | Grandad turns to you. His hand shakes. | Grandad close-up, the cane trembling |
-| 33.5 | Nineteen eighty-four. The knee. The stretcher. | VHS flash (EP7 canon): #9 knee in the air, stretcher |
-| 36.5 | The man behind the mask… did it. | The mask's face cross-fades with the 1984 #9 silhouette |
-| 39.0 | The lights come back. A new message. | Screens back on, typing text |
-| 41.5 | Tomorrow, nine a.m. Elimination match. | Board: ELIMINATION · 09:00 |
-| 44.0 | Block S against Block A. Loser goes home. | VS screen, LOSER GOES HOME |
-| 47.0 | And the mask will be in the stand. | An empty VIP box with one chair, a small red light |
-| 49.5 | Grandad grips your bracelet. | Hands: Grandad's old hand around the red string |
-| 52.0 | Don't let him win twice. | Grandad's eyes behind wet glasses |
-| 54.5 | But you could end it tonight. | Hero looks up at the control tower, one lit window |
-| 57.0 | The control room. One door. One guard. | Top-down tactical map: tower, door, guard, path |
-| 59.5 | Rip off the mask tonight… or beat him on the pitch tomorrow? | Vote cards: RIP OFF THE MASK (risk: expelled tonight) / BEAT HIM ON THE PITCH (risk: lose = go home) |
-| 64.0 | Comment below. | Comment box + SEE YOU IN PART 13 |
+| 0.0 | You told Grandad. Now the mask wants blood. | Hero's face lit red by the screen; overlay YOU CHOSE: TELL GRANDAD |
+| 2.5 | Grandad came to the gate in the rain. | Grandad at the GUARDIAN gate, soaked, cane |
+| 4.5 | He looked at the screen… and said one name. | Low angle: Grandad under the giant masked screen |
+| 7.0 | The mask: midnight. Elimination match. Now. | Masked screen red; board MIDNIGHT · ELIMINATION |
+| 9.5 | Block S against Block A. The losing block goes home. | VS screen, LOSERS GO HOME |
+| 12.0 | Your rating: fifty-nine. Lowest on the pitch. | Row of rating cards: Salas 88, Benali 86, Cruz 84 … S0 59 (red) |
+| 15.0 | Floodlights. Empty stands. One seat taken. | Night stadium, empty stands, one lit VIP box |
+| 17.5 | The mask is watching you. | Silhouette in the VIP box, red light |
+| 19.5 | Kick-off. Cruz goes past Einar. Again. | Cruz flies past Einar |
+| 22.0 | Benali. Volley. You read his hips. | Slow motion: lines over Benali's hips show the angle |
+| 24.5 | Save. | Dive, ball off the gloves |
+| 26.0 | Then something wakes up inside you. | Hero's eyes: green light, the world goes grey |
+| 28.5 | You see the shot before it happens. | Ghost lines draw the ball's path before the kick |
+| 31.0 | Save. Save. Save. | Three fast saves (one per 0.6 s) |
+| 33.0 | Your rating climbs. Sixty-five. Seventy. | Card S0 59 → 65 → 70, green |
+| 35.5 | But nobody scores. Zero–zero. | Scoreboard 0–0, 89:30 |
+| 38.0 | Leo never passes. Einar can't keep up. | Leo shoots wide again; Einar bent over, exhausted |
+| 41.0 | Ninetieth minute. Corner for Block S. | Corner flag, Leo at the flag |
+| 43.5 | Zero–zero means both blocks go home. | Mask rule card: DRAW = BOTH BLOCKS OUT |
+| 46.0 | Everyone looks back at you. | Teammates turn toward the keeper |
+| 48.5 | Your goal is empty behind you. | Wide shot: hero at the edge of his box, empty net behind |
+| 51.0 | Grandad never got his last game. | 1984 VHS flash: the stretcher |
+| 53.5 | The mask leans forward. | Silhouette leans toward the glass |
+| 56.0 | Do you run up for the corner… and leave your goal empty? | Hero sprinting forward, empty goal behind (frozen) |
+| 59.5 | Or stay back… and trust Leo, the boy who never passes? | Leo at the corner, cold stare |
+| 63.0 | Go up, or stay. Comment below. | Vote cards GO UP (risk: counter into an empty net) / STAY (risk: trust a selfish striker) + comment box |
 
-~180 words, ~66 s of voice + outro ≈ 69 s.
-Rating layer: S0 64 OVR → 59 (broke the silence). Next episodes move it with every vote.
+~185 words, ~66 s of voice + outro ≈ 69 s. Rating: 59 → 70 in this episode.
+
+## ElevenLabs prompt (George JBFqnCBsd6RMkjVDRZzb, eleven_v4, 1 take)
+[building tension] You told Grandad. Now the mask wants blood.
+
+Grandad came to the gate in the rain.
+
+He looked at the screen… and said one name.
+
+[cold] The mask: midnight. Elimination match. Now.
+
+Block S against Block A. The losing block goes home.
+
+Your rating: fifty-nine. Lowest on the pitch.
+
+Floodlights. Empty stands. One seat taken.
+
+[whispering] The mask is watching you.
+
+Kick-off. Cruz goes past Einar. Again.
+
+Benali. Volley. You read his hips.
+
+[sharp] Save.
+
+[building tension] Then something wakes up inside you.
+
+You see the shot before it happens.
+
+[excited] Save. Save. Save.
+
+Your rating climbs. Sixty-five. Seventy.
+
+But nobody scores. Zero–zero.
+
+Leo never passes. Einar can't keep up.
+
+Ninetieth minute. Corner for Block S.
+
+[cold] Zero–zero means both blocks go home.
+
+Everyone looks back at you.
+
+Your goal is empty behind you.
+
+[quietly] Grandad never got his last game.
+
+The mask leans forward.
+
+Do you run up for the corner… and leave your goal empty?
+
+Or stay back… and trust Leo, the boy who never passes?
+
+Go up, or stay. Comment below.
