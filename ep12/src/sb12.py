@@ -545,11 +545,11 @@ def p23():
     for p in (p1, p2):
         d.rectangle([p[0] - 6, p[1] - H - 6, p[0] + 6, p[1]], fill=OL); d.rectangle([p[0] - 3, p[1] - H - 3, p[0] + 3, p[1]], fill=(250, 250, 252))
     d.line([(p1[0], p1[1] - H), (p2[0], p2[1] - H)], fill=OL, width=12); d.line([(p1[0], p1[1] - H), (p2[0], p2[1] - H)], fill=(250, 250, 252), width=6)
-    paste(img, salas(pose="ready", look=1), 3, lerp(p1[0], p2[0], .5) + 40, lerp(p1[1], p2[1], .5) + 6)
+    paste(img, salas(pose="ready", view="back"), 3, lerp(p1[0], p2[0], .5) + 40, lerp(p1[1], p2[1], .5) + 6)
     # players packed in the box (Block A white/black, Block S grey), the near ones a little bigger
     # 4 v 4: only Block A's three outfielders and Einar can be in the box (the hero is back in his own goal)
     for x, y, fn in ((300, 700, cruz), (260, 770, einar), (330, 790, benali), (420, 740, ten)):
-        paste(img, fn(look=-1), 3, x, y); shadow(img, x, y + 3, 44, 9, 90)
+        paste(img, fn(view="back"), 3, x, y); shadow(img, x, y + 3, 44, 9, 90)      # facing the corner flag / the ball
     # Leo at the far corner flag, ball at his feet
     fx, fy = gl(0)
     d.line([(fx + 4, fy + 2), (fx + 4, fy - 80)], fill=(240, 240, 240), width=4)
