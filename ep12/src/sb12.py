@@ -506,31 +506,57 @@ def p22():
 
 
 def p23():
-    """high camera from midfield: goal at the far end, both boxes, the corner flag left; Leo takes it"""
+    """broadcast angle (high, from the side, like the creator's reference photo): the goal on the LEFT,
+    the goal line running diagonally, the box in perspective, players packed in it, Leo at the far corner flag"""
     img = night_stadium(vip=False)
     d = ImageDraw.Draw(img)
-    for i, y in enumerate(range(556, FH, 56)):
-        d.rectangle([0, y, FW, y + 55], fill=(40, 86, 54) if i % 2 else (36, 78, 50))
+    for i, y in enumerate(range(556, FH, 52)):
+        d.rectangle([0, y, FW, y + 51], fill=(44, 92, 58) if i % 2 else (40, 84, 54))
     W_ = (232, 238, 232)
-    GL = 690                                                              # goal line, far
-    d.line([(0, GL), (FW, GL)], fill=W_, width=5)
-    d.polygon([(110, GL), (610, GL), (790, 1110), (-70, 1110)], outline=W_, width=5)   # 18-yard box
-    d.polygon([(240, GL), (480, GL), (515, 790), (205, 790)], outline=W_, width=5)     # 6-yard box
-    d.ellipse([352, 948, 368, 958], fill=W_)                                            # penalty spot
-    d.arc([240, 1040, 480, 1180], 200, 340, fill=W_, width=5)                           # the D
-    d.arc([-36, GL - 36, 36, GL + 36], 0, 90, fill=W_, width=5)                         # corner arc
-    goal_front(img, FW / 2, GL, 330, 165, depth=30)                                     # goal ~1.2x a player
-    paste(img, salas(pose="ready"), 4, FW / 2, GL + 2)
-    for x, y, fn in ((290, 760, benali), (440, 755, cruz), (230, 820, ten), (480, 830, einar), (370, 800, benali)):
-        if fn is benali and x == 370:
-            continue
-        paste(img, fn(), 4, x, y); shadow(img, x, y + 3, 50, 10, 90)
+    gl = lambda t: (lerp(250, -10, t), lerp(560, 1280, t))               # goal line: far corner (t=0) -> near (t=1)
+    d.line([gl(0), gl(1)], fill=W_, width=6)
+    d.line([(250, 560), (FW, 560)], fill=W_, width=4)                     # far touchline
+    # penalty area (18-yard box) in perspective
+    A, C = gl(0.12), gl(0.62)
+    B, D = (600, A[1] + 8), (FW + 120, C[1] + 30)
+    d.line([A, B], fill=W_, width=5); d.line([B, D], fill=W_, width=5); d.line([C, D], fill=W_, width=5)
+    # 6-yard box
+    a6, c6 = gl(0.25), gl(0.45)
+    b6, d6 = (a6[0] + 150, a6[1] + 4), (c6[0] + 175, c6[1] + 10)
+    d.line([a6, b6], fill=W_, width=5); d.line([b6, d6], fill=W_, width=5); d.line([c6, d6], fill=W_, width=5)
+    d.ellipse([400, 838, 418, 848], fill=W_)                              # penalty spot
+    # the goal ON the goal line, net behind it (to the left)
+    p1, p2 = gl(0.22), gl(0.42)
+    H = 125
+    net = Image.new("RGBA", img.size, (0, 0, 0, 0)); nd = ImageDraw.Draw(net)
+    back = lambda p: (p[0] - 95, p[1] - 14)
+    nd.polygon([(p1[0], p1[1] - H), (p2[0], p2[1] - H), back(p2), back(p1)], fill=(255, 255, 255, 40))
+    nd.polygon([p1, p2, back(p2), back(p1)], fill=(255, 255, 255, 30))
+    for k in range(9):
+        t = k / 8
+        x0_, y0_ = lerp(p1[0], p2[0], t), lerp(p1[1], p2[1], t)
+        nd.line([(x0_, y0_ - H), (x0_ - 95, y0_ - 14)], fill=(255, 255, 255, 120), width=2)
+    for k in range(6):
+        t = k / 5
+        nd.line([(lerp(p1[0], back(p1)[0], t), lerp(p1[1] - H, back(p1)[1], t)),
+                 (lerp(p2[0], back(p2)[0], t), lerp(p2[1] - H, back(p2)[1], t))], fill=(255, 255, 255, 120), width=2)
+    img.alpha_composite(net)
     d = ImageDraw.Draw(img)
-    d.line([(20, GL + 2), (20, GL - 95)], fill=(240, 240, 240), width=5)                # corner flag
-    d.polygon([(22, GL - 95), (72, GL - 81), (22, GL - 67)], fill=(250, 200, 40), outline=OL)
-    paste(img, leo(view="back", pose="ready"), 4, 62, GL + 30)                          # Leo at the flag, facing the box
-    ball(img, 44, GL + 14, 1.5)
-    rain_heavy(img, 23, 60)
+    for p in (p1, p2):
+        d.rectangle([p[0] - 6, p[1] - H - 6, p[0] + 6, p[1]], fill=OL); d.rectangle([p[0] - 3, p[1] - H - 3, p[0] + 3, p[1]], fill=(250, 250, 252))
+    d.line([(p1[0], p1[1] - H), (p2[0], p2[1] - H)], fill=OL, width=12); d.line([(p1[0], p1[1] - H), (p2[0], p2[1] - H)], fill=(250, 250, 252), width=6)
+    paste(img, salas(pose="ready", look=1), 3, lerp(p1[0], p2[0], .5) + 40, lerp(p1[1], p2[1], .5) + 6)
+    # players packed in the box (Block A white/black, Block S grey), the near ones a little bigger
+    # 4 v 4: only Block A's three outfielders and Einar can be in the box (the hero is back in his own goal)
+    for x, y, fn in ((300, 700, cruz), (260, 770, einar), (330, 790, benali), (420, 740, ten)):
+        paste(img, fn(look=-1), 3, x, y); shadow(img, x, y + 3, 44, 9, 90)
+    # Leo at the far corner flag, ball at his feet
+    fx, fy = gl(0)
+    d.line([(fx + 4, fy + 2), (fx + 4, fy - 80)], fill=(240, 240, 240), width=4)
+    d.polygon([(fx + 6, fy - 80), (fx + 46, fy - 68), (fx + 6, fy - 56)], fill=(250, 200, 40), outline=OL)
+    paste(img, leo(pose="ready"), 2, fx + 26, fy + 22)
+    ball(img, fx + 44, fy + 16, 1.0)
+    rain_heavy(img, 23, 55)
     return fin(img, "LAST MINUTE. CORNER FOR BLOCK S.", {"LAST", "CORNER"})
 
 
