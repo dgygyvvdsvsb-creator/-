@@ -9,6 +9,12 @@ import style as _st
 from PIL import ImageOps
 
 EP = 12
+
+
+def ten(**kw):
+    """Block A #10, from EP12 on in Block A's WHITE outfield kit (only their keeper Salas wears black)"""
+    from cast10 import P as _P
+    return _P(Kit(WHT, WHT, WHT, 10, num_col=(30, 30, 40)), "light", "short", (60, 40, 28), **kw)
 sb10.EP = 12
 R_, G_, BLUE, GOLD = (240, 80, 80), (110, 222, 120), (92, 196, 252), (236, 196, 92)
 EYE_G = (90, 255, 140)
