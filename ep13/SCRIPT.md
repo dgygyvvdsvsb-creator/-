@@ -110,3 +110,28 @@ Give or keep? And name the doctor who saves Einar. Comment below.
 - Target: 30K+ views on TikTok.
 
 - v5: viewer comment card (no name): "💬 Go up, it's now or never" + NOW OR NEVER as the hook title. The song itself is NOT used (copyright).
+
+## FINAL voice lines (animation v1)
+[building tension] You voted: go up. It's now or never.
+A goalkeeper leaves his goal in the ninetieth minute.
+If this corner fails, his whole team goes home.
+Everyone laughs. A keeper in the box?
+Leo takes it. Leo never passes.
+[quietly] But tonight… he passes.
+[intense] Your eyes burn green. You see it before it lands.
+You jump higher than anyone.
+[excited] Bicycle kick.
+[shouting] GOAL. The keeper scores.
+[tense] One–nil. Ten seconds left. Your goal is empty.
+Cruz. The fastest player here. Sprinting at it.
+You'll never make it back.
+Einar throws himself in front of the ball.
+[pained] It smashes into his knee.
+Final whistle. Block S wins. Block A goes home.
+[proud] Your rating: eighty-one. Top fifty.
+[sad] But Einar doesn't get up.
+[cold] The screen: injured players go home. Unless someone gives him their points.
+Know a doctor who can save his knee? Name him below.
+Give Einar your points… and drop to the bottom?
+Or keep them… and watch him leave?
+Give or keep? And name the doctor who saves Einar. Comment below.
