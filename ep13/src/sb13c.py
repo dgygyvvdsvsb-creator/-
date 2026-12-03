@@ -245,6 +245,131 @@ PANELS = [
     ("23", "55.0", "Einar уходит к машине", c23), ("24", "59.0", "GIVE / KEEP + врач", c24),
 ]
 
+# ================= v5: logical positions on a properly marked pitch =================
+W_ = (232, 238, 232)
+
+
+def corner_broadcast():
+    """elevated broadcast from the side, like the reference: goal on the left on a diagonal goal line,
+    box in perspective, corner flag top-left far, crowd above"""
+    img = night_stadium(vip=False)
+    d = ImageDraw.Draw(img)
+    gl = lambda t: (lerp(250, -10, t), lerp(560, 1280, t))
+    d.line([gl(0), gl(1)], fill=W_, width=6)
+    A, C = gl(0.12), gl(0.62); B, D = (600, A[1] + 8), (FW + 120, C[1] + 30)
+    d.line([A, B], fill=W_, width=5); d.line([B, D], fill=W_, width=5); d.line([C, D], fill=W_, width=5)
+    a6, c6 = gl(0.25), gl(0.45); b6, d6 = (a6[0] + 150, a6[1] + 4), (c6[0] + 175, c6[1] + 10)
+    d.line([a6, b6], fill=W_, width=5); d.line([b6, d6], fill=W_, width=5); d.line([c6, d6], fill=W_, width=5)
+    d.ellipse([400, 838, 418, 848], fill=W_)
+    p1, p2, H = gl(0.26), gl(0.38), 105
+    net = Image.new("RGBA", img.size, (0, 0, 0, 0)); nd = ImageDraw.Draw(net)
+    bk = lambda p: (p[0] - 95, p[1] - 14)
+    nd.polygon([(p1[0], p1[1] - H), (p2[0], p2[1] - H), bk(p2), bk(p1)], fill=(255, 255, 255, 40))
+    for k in range(9):
+        t = k / 8; x0_, y0_ = lerp(p1[0], p2[0], t), lerp(p1[1], p2[1], t)
+        nd.line([(x0_, y0_ - H), (x0_ - 95, y0_ - 14)], fill=(255, 255, 255, 110), width=2)
+    img.alpha_composite(net)
+    d = ImageDraw.Draw(img)
+    for p in (p1, p2):
+        d.rectangle([p[0] - 6, p[1] - H - 6, p[0] + 6, p[1]], fill=OL); d.rectangle([p[0] - 3, p[1] - H - 3, p[0] + 3, p[1]], fill=(250, 250, 252))
+    d.line([(p1[0], p1[1] - H), (p2[0], p2[1] - H)], fill=OL, width=12); d.line([(p1[0], p1[1] - H), (p2[0], p2[1] - H)], fill=(250, 250, 252), width=6)
+    fx, fy = gl(0)
+    d.line([(fx + 4, fy + 2), (fx + 4, fy - 80)], fill=(240, 240, 240), width=4)
+    d.polygon([(fx + 6, fy - 80), (fx + 46, fy - 68), (fx + 6, fy - 56)], fill=(250, 200, 40), outline=OL)
+    d.arc([fx - 40, fy - 30, fx + 40, fy + 30], 0, 120, fill=W_, width=4)
+    return img, gl, (p1, p2)
+
+
+def c03():   # elevated broadcast: everyone in the box, the keeper running INTO it from the bottom right
+    img, gl, (p1, p2) = corner_broadcast()
+    paste(img, salas(view="back"), 3, lerp(p1[0], p2[0], .5) + 40, lerp(p1[1], p2[1], .5) + 6)
+    for x, y, fn in ((300, 700, cruz), (260, 770, einar), (330, 790, benali), (420, 740, ten)):
+        paste(img, fn(view="back"), 3, x, y)
+    fx, fy = gl(0)
+    paste(img, leo(), 2, fx + 26, fy + 22); ball(img, fx + 44, fy + 16, 1.0)
+    put(img, hero, 4, 560, 1010, pose="run", phase=.3)
+    traj(img, [(600, 1080), (540, 900)], col=(110, 222, 120), w=6)
+    pill(img, "DRAW = BOTH BLOCKS OUT", col=R_)
+    rain_heavy(img, 3, 50)
+    return fin(img, "IF THIS CORNER FAILS, HIS WHOLE TEAM GOES HOME.", {"FAILS,", "HOME."}, R_)
+
+
+def c05():   # over Leo's shoulder AT THE CORNER: the goal line runs away to the left, the box ahead
+    img = night_stadium(vip=False)
+    d = ImageDraw.Draw(img)
+    d.line([(-60, 760), (FW, 600)], fill=W_, width=6)                  # goal line receding (left = far goal)
+    d.line([(330, 690), (720, 1000)], fill=W_, width=5)                # box side line coming toward us
+    d.line([(140, 720), (360, 900)], fill=W_, width=5)                 # 6-yard
+    goal_front(img, 150, 735, 230, 120, depth=22)
+    paste(img, salas(), 4, 150, 738)
+    for x, y, fn in ((260, 800, cruz), (330, 780, einar), (380, 820, benali), (300, 850, ten)):
+        paste(img, fn(), 4, x, y)
+    put(img, hero, 5, 440, 860, 74, (60, 180, 90))
+    d.arc([560, 1150, 760, 1350], 180, 270, fill=W_, width=6)          # corner arc
+    d.line([(660, 1250), (660, 1000)], fill=(240, 240, 240), width=7)
+    d.polygon([(664, 1000), (740, 1025), (664, 1050)], fill=(250, 200, 40), outline=OL)
+    paste(img, leo(view="back"), 20, 560, 1560)
+    ball(img, 600, 1230, 5)
+    traj(img, curve((590, 1220), (440, 820), 240), label="KEEPER", lab_at=(470, 780))
+    return fin(img, "LEO TAKES IT. LEO NEVER PASSES.", {"NEVER"}, BLUE)
+
+
+def c06():   # frontal at the flag: Leo strikes the corner, flag + arc + goal line visible
+    img = night_stadium(vip=False)
+    d = ImageDraw.Draw(img)
+    d.line([(0, 900), (FW, 900)], fill=W_, width=6)                    # goal line
+    d.line([(560, 900), (720, 1280)], fill=W_, width=6)                # touchline
+    d.arc([440, 830, 680, 970], 90, 180, fill=W_, width=6)
+    d.line([(560, 900), (560, 700)], fill=(240, 240, 240), width=7)
+    d.polygon([(564, 700), (640, 725), (564, 750)], fill=(250, 200, 40), outline=OL)
+    put(img, leo, 14, 430, 1180, pose="strikeF", phase=.7, mouth="open")
+    shadow(img, 430, 1185, 200)
+    traj(img, curve((470, 1120), (60, 520), 220), col=(255, 255, 255), w=5)
+    ball(img, 80, 520, 4)
+    return fin(img, "BUT TONIGHT… HE PASSES.", {"PASSES."}, G_)
+
+
+def c08():   # from the penalty spot: the keeper rises above both defenders IN FRONT OF their goal
+    img = pitch_ahead()
+    paste(img, salas(pose="ready"), 6, 440, 660)
+    for x, fn in ((170, benali), (470, ten)):
+        paste(img, fn(view="back", pose="celebrate"), 11, x, 1180)
+    put(img, hero, 10, 300, 880, view="back", pose="celebrate")
+    shadow(img, 300, 1190, 200)
+    ball(img, 310, 430, 5)
+    return fin(img, "YOU JUMP HIGHER THAN ANYONE.", {"HIGHER"})
+
+
+def c13():   # side tracking: Cruz crossing the halfway line toward the far, EMPTY goal
+    img = night_stadium(vip=False)
+    d = ImageDraw.Draw(img)
+    d.line([(300, 560), (40, FH)], fill=W_, width=6)                   # halfway line in perspective
+    d.ellipse([-120, 760, 340, 1040], outline=W_, width=6)              # centre circle
+    goal_front(img, 640, 600, 120, 70, depth=12)
+    d.text((640, 500), "EMPTY", font=font(800, 22), fill=R_, anchor="mm", stroke_width=4, stroke_fill=OL)
+    put(img, cruz, 13, 380, 1180, 84, pose="run", phase=.3, mouth="open")
+    ball(img, 490, 1140, 4)
+    traj(img, [(500, 1100), (630, 640)], col=R_, w=6)
+    speed(img, 200, 1000, n=14, a=90, r0=60, r1=300, seed=13)
+    return fin(img, "CRUZ. THE FASTEST PLAYER HERE. SPRINTING AT IT.", {"FASTEST"}, R_)
+
+
+def c19():   # in front of his own goal: Einar on the goal line, the hero kneeling next to him
+    img = night_stadium(vip=False)
+    goal_front(img, FW / 2, 1000, 640, 340, depth=60)
+    d = ImageDraw.Draw(img)
+    d.rectangle([0, 1000, FW, 1008], fill=W_)
+    paste(img, einar(pose="lying", mouth="sad"), 9, 300, 1080)
+    paste(img, hero(pose="sit", gloves=False, mouth="sad"), 10, 520, 1110)
+    shadow(img, 400, 1095, 380)
+    ball(img, 600, 1040, 3)
+    rain_heavy(img, 19, 60)
+    return fin(img, "BUT EINAR DOESN'T GET UP.", {"DOESN'T"}, R_)
+
+
+PANELS = [(s, t, n, globals()[f.__name__]) for s, t, n, f in PANELS]
+
+
 if __name__ == "__main__":
     src, out = sys.argv[1], sys.argv[2]
     os.makedirs(src, exist_ok=True); os.makedirs(out, exist_ok=True)
@@ -258,5 +383,7 @@ if __name__ == "__main__":
     for i in (1, 2, 3):
         p = f"{out}/EP13_storyboard_v3_{i}.png"
         if os.path.exists(p):
-            os.replace(p, f"{out}/EP13_storyboard_v4_{i}.png")
+            os.replace(p, f"{out}/EP13_storyboard_v5_{i}.png")
     print("done")
+
+
