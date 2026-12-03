@@ -109,7 +109,7 @@ def markings(img, cam):
 def goal(img, cam, X0, sg=1, empty_label=False):
     """goal on the goal line X0; the net goes outward (away from the pitch)"""
     d = ImageDraw.Draw(img, "RGBA")
-    y0, y1, H, D = Wd / 2 - 3.66, Wd / 2 + 3.66, 2.44, 2.0
+    y0, y1, H, D = Wd / 2 - 2.5, Wd / 2 + 2.5, 2.0, 1.6     # youth goal: height ≈ 1.2 × a keeper
     back = X0 - sg * D
     net = Image.new("RGBA", img.size, (0, 0, 0, 0)); nd = ImageDraw.Draw(net)
     for k in range(13):
@@ -136,7 +136,7 @@ def flag(img, cam, X, Y):
     d.polygon([b, c, e], fill=(250, 200, 40), outline=OL)
 
 
-def put_sprite(img, cam, sprite, X, Y, Z=0.0, rot=0, shadow_on=True, height_m=1.75):
+def put_sprite(img, cam, sprite, X, Y, Z=0.0, rot=0, shadow_on=True, height_m=2.05):
     _, z = cam.p((X, Y, 0))
     S = cam.F * height_m / max(z, .3) / 34
     S = max(1, int(round(S)))

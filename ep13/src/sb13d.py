@@ -41,7 +41,7 @@ def d03():   # broadcast camera high in the stand on the touchline side, looking
 
 
 def d05():   # over Leo's shoulder at the corner flag (0,0): goal line runs away, box on the right
-    cam = Cam((-3.6, -5.2, 2.6), (6, 30, -0.5), fov=36)
+    cam = Cam((-1.0, -4.9, 2.6), (6, 30, -0.5), fov=36)
     img = scene(cam)
     goal(img, cam, 0, 1)
     flag(img, cam, 0, 0)
@@ -49,10 +49,10 @@ def d05():   # over Leo's shoulder at the corner flag (0,0): goal line runs away
     for X, Y, fn in ((5, 31, cruz), (6.5, 36, benali), (8, 33.5, ten), (6, 39, einar)):
         put_sprite(img, cam, fn(), X, Y)
     put_sprite(img, cam, hero(), 9.5, 30)
-    path3d(img, cam, lob((0.6, 0.8, 0), (9.3, 30, 1.8), 6))
+    path3d(img, cam, lob((0.9, 0.7, 0.1), (9.3, 30, 1.8), 6))
+    ball_at(img, cam, 0.9, 0.7, 0, draw_ball)                       # ball on the corner arc, to his right
+    put_sprite(img, cam, leo(view="back"), -0.7, -0.6, shadow_on=False)
     lp = cam.p((9.5, 30, 2.9))[0]; label(img, lp, "KEEPER")
-    ball_at(img, cam, 0.6, 0.8, 0, draw_ball)
-    put_sprite(img, cam, leo(view="back"), -1.3, -0.5, shadow_on=False, height_m=1.75)
     return fin(img, "LEO TAKES IT. LEO NEVER PASSES.", {"NEVER"}, BLUE)
 
 
@@ -61,16 +61,16 @@ def d06():   # facing Leo from inside the box: he swings at the corner, the arro
     img = scene(cam)
     flag(img, cam, 0, 0)
     goal(img, cam, 0, 1)
-    put_sprite(img, cam, leo(pose="strikeF", phase=.7, mouth="open"), 0.9, 1.3)
-    ball_at(img, cam, 1.25, 1.65, 0.15, draw_ball)
-    pts = path3d(img, cam, lob((1.3, 1.7, 0.2), (2.4, 3.6, 2.6), 0.6), col=(255, 255, 255), w=6)
+    put_sprite(img, cam, leo(pose="strikeF", phase=.7, mouth="open"), 0.7, 1.0)
+    pts = path3d(img, cam, lob((1.25, 1.2, 0.2), (2.9, 1.6, 2.8), 0.5), col=(255, 255, 255), w=6)
+    ball_at(img, cam, 1.7, 1.3, 0.9, draw_ball)                   # struck, rising past him toward the box
     if pts:
         label(img, (min(FW - 120, pts[-1][0]), max(250, pts[-1][1] + 40)), "INTO THE BOX", col=C_W)
     return fin(img, "BUT TONIGHT… HE PASSES.", {"PASSES."}, G_)
 
 
 def d08():   # from the penalty spot towards the goal: the keeper rises above two defenders, Salas behind
-    cam = Cam((10.5, 34, 1.9), (0, 34, 0.6), fov=56)
+    cam = Cam((12.5, 34, 2.0), (0, 34, 0.6), fov=52)
     img = scene(cam)
     goal(img, cam, 0, 1)
     put_sprite(img, cam, salas(pose="ready"), 0.8, 33.4)
@@ -95,12 +95,12 @@ def d13():   # from the touchline at halfway: Cruz crossing the centre circle to
 
 
 def d19():   # in front of Block S's own goal (X=105): Einar lying on the line, the hero beside him
-    cam = Cam((100.5, 31.5, 1.6), (104.2, 34.2, 0.2), fov=50)
+    cam = Cam((97.5, 31.0, 1.9), (104.0, 34.2, 0.2), fov=48)
     img = scene(cam)
     goal(img, cam, L, -1)
     put_sprite(img, cam, einar(pose="lying", mouth="sad"), 103.4, 33.6, height_m=1.0)
     put_sprite(img, cam, hero(pose="sit", gloves=False, mouth="sad"), 102.6, 35.2, height_m=1.3)
-    ball_at(img, cam, 104.3, 36.4, 0, draw_ball)
+    ball_at(img, cam, 104.6, 31.0, 0, draw_ball)
     rain_heavy(img, 19, 60)
     return fin(img, "BUT EINAR DOESN'T GET UP.", {"DOESN'T"}, R_)
 
