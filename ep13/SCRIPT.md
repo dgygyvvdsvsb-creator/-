@@ -58,3 +58,37 @@ Unless someone gives him their points.
 Give Einar your points… and drop to the bottom?
 Or keep them… and watch him leave?
 Your choice. Comment below.
+
+---
+# v2 — two cuts (research: goalkeeper Shorts that blew up are 16–36 s)
+
+## A · "The Moment" (≈30 s, standalone, posted first)
+Title: "He left his goal empty in the 90th minute 😢🧤"
+[building tension] Ninetieth minute. Zero–zero. A draw sends his whole team home.
+So the goalkeeper leaves his goal empty.
+Everyone laughs.
+[quietly] The striker who never passes… passes to him.
+[excited] Bicycle kick.
+[shouting] GOAL!
+[tense] But his goal is still empty… and the fastest player on the pitch is sprinting at it.
+Full story: episode thirteen.
+
+## B · Full episode (≈60 s)
+[building tension] You voted: go up. A goalkeeper leaves his goal in the ninetieth minute.
+If this corner fails, his whole team goes home.
+Leo takes it. Leo never passes.
+[quietly] But tonight… he passes.
+[intense] Your eyes burn green. You see it before it lands.
+[excited] Bicycle kick.
+[shouting] GOAL. The keeper scores.
+One–nil. Ten seconds left. Your goal is empty.
+Cruz. The fastest player here. Sprinting at it.
+You'll never make it back.
+Einar throws himself in front of the ball.
+[pained] It smashes into his knee.
+Final whistle. You win. Your rating: eighty-one.
+[sad] But Einar doesn't get up.
+[cold] The screen: injured players go home. Unless someone gives him their points.
+Give Einar your points… and drop to the bottom?
+Or keep them… and watch him leave?
+Your choice. Comment below.
