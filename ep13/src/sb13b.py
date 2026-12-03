@@ -333,7 +333,7 @@ def sheets(src, out):
         rows = (len(grp) + C - 1) // C
         W = Image.new("RGB", (C * PW + (C + 1) * 12, 90 + rows * (PH + LH + 12)), (14, 16, 22))
         d = ImageDraw.Draw(W)
-        d.text((20, 45), f"EP13 (65 s) · storyboard v3 ACTION · {gi + 1}/{len(groups)}", font=F(800, 30), fill=(250, 206, 40), anchor="lm")
+        d.text((20, 45), f"EP13 (65 s) · storyboard v4 · {gi + 1}/{len(groups)}", font=F(800, 30), fill=(250, 206, 40), anchor="lm")
         for i, (sid, t, note, fn) in enumerate(grp):
             p = Image.open(f"{src}/q{sid.zfill(2)}.png").resize((PW, PH), Image.LANCZOS)
             x = 12 + (i % C) * (PW + 12); y = 90 + (i // C) * (PH + LH + 12)
