@@ -160,7 +160,7 @@ def a_goal(u, T):
 
 
 def a_hook(u, T):
-    shots = [S(sb13c.c01, .1, rain=True), S(sb13c.c07, .12, cy=760), S(sb13c.c14, .1), S(sb13c.c01, .18, cy=900)]
+    shots = [S(sb13c.c01, .1, rain=True), a_eyes, S(sb13c.c14, .1), S(sb13c.c01, .18, cy=900)]
     k = min(3, int(u / (T / 4)))
     return shots[k](u - k * T / 4, T / 4)
 
@@ -286,6 +286,219 @@ def frame(t):
     return img.convert("RGB")
 
 
+# ================= QA fixes v2 =================
+def _corner_base(cam_):
+    if "corner_bg" not in _BG:
+        img = scene(cam_)
+        goal(img, cam_, 0, 1); flag(img, cam_, 0, 0)
+        put_sprite(img, cam_, salas(), 0.8, 34.5)
+        for X, Y, fn in ((5, 31, cruz), (6.5, 36, benali), (8, 33.5, ten), (6, 39, einar)):
+            put_sprite(img, cam_, fn(), X, Y)
+        put_sprite(img, cam_, hero(), 9.5, 30)
+        _BG["corner_bg"] = img
+    return _BG["corner_bg"].copy()
+
+
+def a_corner_setup(u, T):   # "Leo takes it. Leo never passes." — ball on the arc, Leo steps up
+    cam_ = Cam((-1.0, -4.9, 2.6), (6, 30, -0.5), fov=36)
+    img = _corner_base(cam_)
+    ball_at(img, cam_, 0.9, 0.7, 0, draw_ball)
+    k = clamp(u / T)
+    put_sprite(img, cam_, leo(view="back", pose="run" if k < .8 else "stand", phase=u * 2.5), -0.9 + .5 * k, -0.8 + .3 * k, shadow_on=False)
+    lp = cam_.p((9.5, 30, 2.9))[0]; label(img, lp, "KEEPER")
+    rain_move(img, u, 50)
+    return cam(img, 1 + .06 * ease(k), FW / 2, 900)
+
+
+def a_corner_kick(u, T):    # "But tonight… he passes." — the cross flies to the keeper
+    cam_ = Cam((-1.0, -4.9, 2.6), (6, 30, -0.5), fov=36)
+    img = _corner_base(cam_)
+    path = lob((0.9, 0.7, 0.1), (9.3, 30, 1.8), 6)
+    k = clamp((u - .15) / (T - .25))
+    n = int(30 * k)
+    path3d(img, cam_, path[:max(2, n + 1)], col=(250, 206, 40), w=6)
+    ball_at(img, cam_, *path[min(30, n)], draw_ball)
+    put_sprite(img, cam_, leo(view="back", pose="kickL", phase=.85), -0.4, -0.5, shadow_on=False)
+    rain_move(img, u, 50)
+    return img
+
+
+def a_back(u, T):           # over the hero's shoulder near halfway: his empty goal far away, Cruz with the ball ahead of him
+    cam_ = Cam((54, 36, 2.4), (105, 34, 0.0), fov=48)
+    if "back_bg" not in _BG:
+        img = scene(cam_)
+        gp = goal(img, cam_, L, -1)
+        label(img, (gp[0], gp[1] - 10), "EMPTY", col=R_)
+        _BG["back_bg"] = img
+    img = _BG["back_bg"].copy()
+    X = lerp(63, 67, u / T)
+    put_sprite(img, cam_, cruz(view="back", pose="run", phase=u * 3), X, 31)
+    ball_at(img, cam_, X + 1.2, 31.3, 0, draw_ball)
+    tp = cam_.p((X, 31, 2.6))[0]
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle([tp[0] - 70, tp[1] - 36, tp[0] + 70, tp[1]], 10, fill=(220, 50, 50))
+    d.text((tp[0], tp[1] - 18), "FASTEST", font=font(800, 22), fill=C_W, anchor="mm")
+    put_sprite(img, cam_, hero(view="back"), 56.5, 35.5)
+    pill(img, "1–0 · 89:50", col=G_)
+    return img
+
+
+def a_cruz(u, T):           # tracking: Cruz closing in on the empty goal (later than the previous shot)
+    X = lerp(70, 86, u / T)
+    cam_ = Cam((X - 3.5, 23.5, 1.7), (X + 1.5, 30, 0.1), fov=52)
+    img = scene(cam_)
+    gp = goal(img, cam_, L, -1)
+    if cam_.cam_xyz((L, Wd / 2, 0))[2] > 1:
+        label(img, (gp[0], gp[1] - 10), "EMPTY", col=R_)
+    put_sprite(img, cam_, cruz(pose="run", phase=u * 3, mouth="open"), X, 30)
+    tap = (u * 3) % 1
+    ball_at(img, cam_, X + 1.0 + .6 * ease_out(clamp(tap / .6)), 30.4, 0, draw_ball)
+    tp = cam_.p((X, 30, 2.7))[0]
+    over_head(img, tp[0], tp[1] + 30, 84, s=1.2)
+    return img
+
+
+def a_slide(u, T):          # feet-first slide on the goal line, the shot hits his knee
+    cam_ = Cam((100.2, 29.0, 1.3), (104.4, 33.4, 0.2), fov=50)
+    if "slide_bg" not in _BG:
+        img = scene(cam_); goal(img, cam_, L, -1)
+        _BG["slide_bg"] = img
+    img = _BG["slide_bg"].copy()
+    k = clamp(u / 1.2)
+    ey = lerp(29.5, 33.2, ease_out(k))
+    sp = einar(pose="ready", mouth="open").rotate(-90 if True else 0, resample=Image.NEAREST, expand=True)
+    put_sprite(img, cam_, sp, 104.0, ey, height_m=2.4)
+    hit = 1.4
+    if u < hit:
+        f = u / hit
+        ball_at(img, cam_, lerp(92, 104.0, f), lerp(36, 33.6, f), .3 * math.sin(math.pi * f), draw_ball)
+    else:
+        g = clamp((u - hit) / .8)
+        ball_at(img, cam_, lerp(104.0, 99, g), lerp(33.6, 39, g), .6 * math.sin(math.pi * g), draw_ball)
+    if hit <= u < hit + .07:
+        img = flash(img, .4, (255, 80, 80))
+    dx, dy = shake(u, hit, .25, 12)
+    return cam(img, 1, dx=dx, dy=dy)
+
+
+def a_net(u, T):            # ball bulges the net and drops, Salas turns
+    img = night_stadium(vip=False)
+    d = ImageDraw.Draw(img)
+    paste(img, salas(view="back" if u > .5 else "front", pose="hurt", mouth="open"), 9, 520, 1160)
+    shadow(img, 520, 1165, 180)
+    g = clamp(u / 1.4)
+    by = lerp(520, 1120, g * g)
+    amp = 60 * math.exp(-u * 4)
+    ball(img, 330, by, 14)
+    ov = Image.new("RGBA", img.size, (0, 0, 0, 0)); nd = ImageDraw.Draw(ov)
+    for x in range(-40, FW + 40, 46):
+        nd.line([(x, 0), (x + 30 + amp * math.exp(-((x - 330) / 160) ** 2), FH)], fill=(255, 255, 255, 140), width=4)
+    for y in range(0, FH, 46):
+        nd.line([(0, y), (FW, y + 20 + amp * .4 * math.exp(-((y - 600) / 200) ** 2))], fill=(255, 255, 255, 140), width=4)
+    img.alpha_composite(ov)
+    if u < .08:
+        img = flash(img, .5, (255, 240, 200))
+    dx, dy = shake(u, 0, .3, 16)
+    return cam(img, 1, dx=dx, dy=dy)
+
+
+def a_goal(u, T):
+    if u < .6:
+        return cam(still(sb13b.q10), 1 + .5 * (u / .6), FW / 2, 560)
+    return a_net(u - .6, T - .6)
+
+
+def a_eyes(u, T):           # green eyes in colour (it's the hero)
+    img, x0, top = angry_hero(60, 700 - 13 * 60 + 39 * 60)
+    tint(img, (0, 20, 10), 70)
+    eye_fire(img, x0, top, 60, power=.8 + .2 * math.sin(u * 8))
+    return cam(img, 1 + .25 * ease(u / T), FW / 2, 760)
+
+
+def a_doctor(u, T):
+    img = still(sb13b.q21)
+    d = ImageDraw.Draw(img)
+    names = ["Dr. Kane", "Dr. Silva", "Dr. "]
+    w = names[min(2, int(u / 1.1))]
+    txt = w[:max(0, int((u % 1.1) * 12))]
+    d.text((120, 1000), txt + ("|" if int(u * 3) % 2 == 0 else ""), font=font(800, 34), fill=OL, anchor="lm")
+    return cam(img, 1 + .08 * ease(u / T), FW / 2, 700)
+
+
+def a_points(u, T):
+    img = new(); checker(img)
+    k = ease(clamp((u - .6) / 1.4))
+    mine = int(lerp(81, 60, k)); his = int(lerp(52, 73, k))
+    rating_card(img, 200, 600, "YOU", mine, (int(lerp(236, 170, k)), int(lerp(196, 60, k)), int(lerp(92, 60, k))), face_of(hero), s=1.3, pos="GK")
+    rating_card(img, 520, 600, "EINAR", his, (60, 180, 90) if k > .5 else (150, 150, 160), face_of(einar), s=1.3, pos="CB")
+    d = ImageDraw.Draw(img)
+    for j in range(5):
+        x = lerp(300, 420, (u * 1.5 + j / 5) % 1)
+        d.ellipse([x - 8, 592, x + 8, 608], fill=C_Y)
+    return img
+
+
+def a_vote(u, T):
+    img = still(sb13b.q24)
+    d = ImageDraw.Draw(img)
+    seq = ["GIVE + Dr. ", "KEEP"]
+    w = seq[0] if u < 2.6 else seq[1]
+    txt = w[:max(0, int(((u - 0.4) if u < 2.6 else (u - 2.8)) * 7))]
+    d.text((120, 1020), txt + ("|" if int(u * 3) % 2 == 0 else ""), font=font(800, 34), fill=OL, anchor="lm")
+    return cam(img, 1 + .05 * ease(u / T), FW / 2, 700)
+
+
+def a_mask(u, T):
+    img = still(sb13b.q20)
+    return cam(img, 1 + .35 * ease(u / T), FW / 2, 560)
+
+
+def a_jump(u, T):
+    cam_ = Cam((12.5, 34, 2.0), (0, 34, 0.6), fov=52)
+    if "jump_bg" not in _BG:
+        img = scene(cam_); goal(img, cam_, 0, 1)
+        put_sprite(img, cam_, salas(pose="ready"), 0.8, 33.4)
+        _BG["jump_bg"] = img
+    img = _BG["jump_bg"].copy()
+    f = math.sin(math.pi * clamp(u / T))
+    put_sprite(img, cam_, hero(view="back", pose="celebrate"), 6.8, 34.1, Z=1.3 * f)
+    put_sprite(img, cam_, benali(view="back", pose="celebrate"), 7.5, 32.8, Z=.5 * f)
+    put_sprite(img, cam_, ten(view="back", pose="celebrate"), 7.5, 35.4, Z=.45 * f)
+    ball_at(img, cam_, 6.3, 34.1, lerp(4.6, 3.4, clamp(u / T)), draw_ball)
+    return img
+
+
+SCENES = [
+    (0.0, 2.0, a_hook),
+    (2.0, 3.0, S(sb13b.q02, .1)),
+    (5.0, 2.5, S(sb13d.d03, .12, cy=700, rain=True)),
+    (7.5, 2.0, S(sb13c.c04, .1, cy=1000)),
+    (9.5, 2.5, a_corner_setup),
+    (12.0, 1.5, a_corner_kick),
+    (13.5, 3.0, a_eyes),
+    (16.5, 2.0, a_jump),
+    (18.5, 1.5, a_bicycle),
+    (20.0, 2.5, a_goal),
+    (22.5, 3.0, a_back),
+    (25.5, 3.0, a_cruz),
+    (28.5, 2.0, S(sb13c.c14, .15, rain=True)),
+    (30.5, 2.5, a_slide),
+    (33.0, 1.5, S(sb13c.c16, .1, hit=.2, flash_col=(255, 60, 60))),
+    (34.5, 3.0, S(sb13c.c17, .14, cy=1050, rain=True)),
+    (37.5, 2.5, S(sb13c.c18, .15, cy=700)),
+    (40.0, 2.0, S(sb13d.d19, .12, rain=True)),
+    (42.0, 4.5, a_mask),
+    (46.5, 3.5, a_doctor),
+    (50.0, 3.0, a_points),
+    (53.0, 3.0, S(sb13c.c23, .25, rain=True)),
+    (56.0, 5.0, a_vote),
+    (61.0, 3.0, a_outro),
+]
+if VOICE:
+    SCENES = [(warp(s0), warp(s0 + T) - warp(s0), fn) for s0, T, fn in SCENES]
+STARTS = [s for s, _, _ in SCENES]
+
+
 if __name__ == "__main__":
     ts = [float(x) for x in sys.argv[1].split(",")]
     ims = [frame(x).resize((240, 427)) for x in ts]
@@ -294,3 +507,5 @@ if __name__ == "__main__":
         out.paste(im, (240 * (k % 6), 427 * (k // 6)))
     out.save(sys.argv[2])
     print("TOTAL", round(TOTAL, 2))
+
+

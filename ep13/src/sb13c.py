@@ -145,7 +145,7 @@ def c15():   # frontal on the goal: Einar's slide on the line
 def c17():   # frontal: Block A on their knees
     img = night_stadium(vip=False)
     for x, fn in ((150, cruz), (360, benali), (570, ten)):
-        paste(img, fn(pose="sit", mouth="sad"), 11, x, 1200)
+        paste(img, fn(pose="hurt", mouth="sad"), 11, x, 1200)
     pill(img, "FULL TIME · 1–0", col=G_)
     return fin(img, "FINAL WHISTLE. BLOCK S WINS. BLOCK A GOES HOME.", {"WINS.", "HOME."}, G_)
 

@@ -24,7 +24,7 @@ def label(img, xy, text, col=YLW, size=24):
 
 
 def d03():   # broadcast camera high in the stand on the touchline side, looking at the box around X=0
-    cam = Cam((12, 6, 6), (5, 32, -0.5), fov=40)
+    cam = Cam((22, -9, 11), (5, 18, -1), fov=50)
     img = scene(cam)
     goal(img, cam, 0, 1)
     flag(img, cam, 0, 0)
@@ -33,8 +33,7 @@ def d03():   # broadcast camera high in the stand on the touchline side, looking
         put_sprite(img, cam, fn(view="back"), X, Y)
     put_sprite(img, cam, leo(), 0.6, 0.8)
     ball_at(img, cam, 0.9, 1.2, 0, draw_ball)
-    put_sprite(img, cam, hero(pose="run", phase=.3), 19, 30)
-    path3d(img, cam, [(21, 29, 0), (11, 32, 0)], col=(110, 222, 120), w=6)
+    put_sprite(img, cam, hero(pose="run", phase=.3), 18, 24)
     pill(img, "DRAW = BOTH BLOCKS OUT", col=R_)
     rain_heavy(img, 3, 50)
     return fin(img, "IF THIS CORNER FAILS, HIS WHOLE TEAM GOES HOME.", {"FAILS,", "HOME."}, R_)

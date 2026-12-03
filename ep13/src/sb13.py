@@ -227,7 +227,7 @@ def p14():   # impact on the knee, red flash
 def p15():   # final whistle: Block A on their knees
     img = night_stadium(vip=False)
     for x, fn in ((150, cruz), (330, benali), (520, ten)):
-        paste(img, fn(pose="sit", mouth="sad"), 9, x, 1150)
+        paste(img, fn(pose="hurt", mouth="sad"), 9, x, 1150)
     put(img, leo, 9, 640, 1150, 76, pose="celebrate")
     return fin(img, "FINAL WHISTLE. BLOCK S WINS. BLOCK A GOES HOME.", {"WINS.", "HOME."}, G_)
 
@@ -268,8 +268,7 @@ def p18b():   # the DOCTOR card — viewers name the doctor
     paste(img, einar(pose="hurt", mouth="sad"), 7, FW / 2, 820)
     d.text((FW / 2, 870), "Who can fix Einar's knee?", font=font(800, 30), fill=OL, anchor="mm")
     d.text((FW / 2, 920), "Most-liked doctor walks in next episode", font=font(700, 22), fill=(80, 80, 100), anchor="mm")
-    d.rounded_rectangle([90, 1040, FW - 90, 1120], 18, fill=(246, 246, 250), outline=OL, width=4)
-    d.text((120, 1080), "Dr. …|", font=font(800, 34), fill=OL, anchor="lm")
+    d.rounded_rectangle([90, 960, FW - 90, 1040], 18, fill=(246, 246, 250), outline=OL, width=4)
     return fin(img, "KNOW A DOCTOR WHO CAN FIX HIS KNEE? NAME HIM BELOW.", {"DOCTOR", "BELOW."}, BLUE)
 
 
@@ -307,9 +306,6 @@ def p21():
         d.text((x + 135, 870), t1, font=font(800, 40), fill=col, anchor="mm", stroke_width=4, stroke_fill=OL)
         d.text((x + 135, 912), t2, font=font(700, 20), fill=C_W, anchor="mm")
     d.rounded_rectangle([90, 980, FW - 90, 1060], 18, fill=(246, 246, 250))
-    d.text((120, 1020), "GIVE|", font=font(800, 34), fill=OL, anchor="lm")
-    d.rounded_rectangle([170, 1090, 550, 1140], 14, fill=(40, 120, 220))
-    d.text((FW / 2, 1115), "+ NAME THE DOCTOR 🩺".replace("🩺", ""), font=font(800, 26), fill=C_W, anchor="mm")
     return fin(img, "GIVE OR KEEP? AND NAME THE DOCTOR WHO SAVES EINAR.", {"GIVE", "KEEP?", "DOCTOR"})
 
 

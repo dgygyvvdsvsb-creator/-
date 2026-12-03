@@ -253,8 +253,8 @@ def q18():   # hero in the rain, the 81 floating big above his head
     sp = put(img, hero, 16, FW / 2, 1300, gloves=False)
     over_head(img, FW / 2, 1300 - sp.height, 81, GOLD, s=2.4)
     d = ImageDraw.Draw(img)
-    d.rounded_rectangle([FW / 2 - 90, 560, FW / 2 + 90, 600], 12, fill=(40, 150, 70))
-    d.text((FW / 2, 580), "TOP 50", font=font(800, 24), fill=C_W, anchor="mm")
+    d.rounded_rectangle([FW / 2 - 90, 440, FW / 2 + 90, 480], 12, fill=(40, 150, 70))
+    d.text((FW / 2, 460), "TOP 50", font=font(800, 24), fill=C_W, anchor="mm")
     rain_heavy(img, 18, 70)
     return fin(img, "YOUR RATING: EIGHTY-ONE. TOP FIFTY.", {"EIGHTY-ONE.", "TOP"})
 

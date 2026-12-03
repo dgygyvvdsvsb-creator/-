@@ -136,7 +136,7 @@ def flag(img, cam, X, Y):
     d.polygon([b, c, e], fill=(250, 200, 40), outline=OL)
 
 
-def put_sprite(img, cam, sprite, X, Y, Z=0.0, rot=0, shadow_on=True, height_m=2.05):
+def put_sprite(img, cam, sprite, X, Y, Z=0.0, rot=0, shadow_on=True, height_m=2.5):
     _, z = cam.p((X, Y, 0))
     S = cam.F * height_m / max(z, .3) / 34
     S = max(1, int(round(S)))
