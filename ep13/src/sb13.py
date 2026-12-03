@@ -239,6 +239,21 @@ def p18():
     return fin(img, "INJURED PLAYERS GO HOME. UNLESS SOMEONE GIVES HIM THEIR POINTS.", {"HOME.", "POINTS."}, R_)
 
 
+def p18b():   # the DOCTOR card — viewers name the doctor
+    img = new(); checker(img)
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle([70, 380, 650, 1000], 30, fill=(240, 244, 250), outline=OL, width=8)
+    d.rounded_rectangle([70, 380, 650, 470], 30, fill=(40, 120, 220))
+    d.text((FW / 2, 425), "WANTED: A DOCTOR", font=font(800, 40), fill=C_W, anchor="mm")
+    d.rectangle([310, 520, 410, 560], fill=(220, 40, 50)); d.rectangle([340, 490, 380, 590], fill=(220, 40, 50))  # red cross
+    paste(img, einar(pose="hurt", mouth="sad"), 7, FW / 2, 820)
+    d.text((FW / 2, 870), "Who can fix Einar's knee?", font=font(800, 30), fill=OL, anchor="mm")
+    d.text((FW / 2, 920), "Most-liked doctor walks in next episode", font=font(700, 22), fill=(80, 80, 100), anchor="mm")
+    d.rounded_rectangle([90, 1040, FW - 90, 1120], 18, fill=(246, 246, 250), outline=OL, width=4)
+    d.text((120, 1080), "Dr. …|", font=font(800, 34), fill=OL, anchor="lm")
+    return fin(img, "KNOW A DOCTOR WHO CAN FIX HIS KNEE? NAME HIM BELOW.", {"DOCTOR", "BELOW."}, BLUE)
+
+
 def p19():   # the trade: your card falls
     img = new(); checker(img)
     rating_card(img, 200, 640, "S0 · YOU", 60, (170, 60, 60), face_of(hero), s=1.3)
@@ -274,7 +289,9 @@ def p21():
         d.text((x + 135, 912), t2, font=font(700, 20), fill=C_W, anchor="mm")
     d.rounded_rectangle([90, 980, FW - 90, 1060], 18, fill=(246, 246, 250))
     d.text((120, 1020), "GIVE|", font=font(800, 34), fill=OL, anchor="lm")
-    return fin(img, "YOUR CHOICE. COMMENT BELOW.", {"CHOICE."})
+    d.rounded_rectangle([170, 1090, 550, 1140], 14, fill=(40, 120, 220))
+    d.text((FW / 2, 1115), "+ NAME THE DOCTOR 🩺".replace("🩺", ""), font=font(800, 26), fill=C_W, anchor="mm")
+    return fin(img, "GIVE OR KEEP? AND NAME THE DOCTOR WHO SAVES EINAR.", {"GIVE", "KEEP?", "DOCTOR"})
 
 
 PANELS = [
@@ -287,7 +304,7 @@ PANELS = [
     ("13", "31.5", "Einar в подкате на линии", p13), ("14", "34.0", "Удар в колено", p14),
     ("15", "36.0", "Свисток: Block A домой", p15), ("16", "39.5", "Рейтинг 81, TOP 50", p16),
     ("17", "42.5", "Einar не встаёт", p17), ("18", "45.0", "INJURED = OUT", p18),
-    ("19", "51.0", "Отдать очки: 81 → 60", p19), ("20", "55.0", "Или Einar уезжает", p20),
+    ("18b", "48.0", "КАРТОЧКА ВРАЧА: назови в комментах", p18b), ("19", "51.0", "Отдать очки: 81 → 60", p19), ("20", "55.0", "Или Einar уезжает", p20),
     ("21", "59.0", "Голосование GIVE / KEEP", p21),
 ]
 

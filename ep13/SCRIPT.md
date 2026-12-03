@@ -57,7 +57,7 @@ Final whistle. Block S wins. Block A goes home.
 Unless someone gives him their points.
 Give Einar your points… and drop to the bottom?
 Or keep them… and watch him leave?
-Your choice. Comment below.
+Give or keep? And name the doctor who saves Einar. Comment below.
 
 ---
 # v2 — two cuts (research: goalkeeper Shorts that blew up are 16–36 s)
@@ -94,4 +94,16 @@ Final whistle. Block S wins. Block A goes home.
 [cold] The screen: injured players go home. Unless someone gives him their points.
 Give Einar your points… and drop to the bottom?
 Or keep them… and watch him leave?
-Your choice. Comment below.
+Give or keep? And name the doctor who saves Einar. Comment below.
+
+---
+## v4 changes (creator, 2026-12-03)
+- No likes→money mechanic.
+- NEW viewer-power card "THE DOCTOR": after "But Einar doesn't get up" — a card
+  "KNOW A DOCTOR WHO CAN FIX HIS KNEE? 🩺 Name him in the comments — the most-liked doctor walks in next episode."
+  The top-comment doctor (a made-up name from viewers, never a real person/brand) appears in EP14.
+- Main vote stays GIVE / KEEP. End line becomes:
+  "Give or keep? And name the doctor who saves Einar. Comment below."
+- Applied from the teardown: vote bar in frame 0 (GO UP 64% · STAY 36%), HUD "DAY 13 · TOP 100", red/green flashes,
+  floating tags (FASTEST, NEVER PASSES), total silence on the bicycle kick, loop ending into frame 0.
+- Target: 30K+ views on TikTok.
