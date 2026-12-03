@@ -350,7 +350,7 @@ def a_cruz(u, T):           # tracking: Cruz closing in on the empty goal (later
     gp = goal(img, cam_, L, -1)
     if cam_.cam_xyz((L, Wd / 2, 0))[2] > 1:
         label(img, (gp[0], gp[1] - 10), "EMPTY", col=R_)
-    put_sprite(img, cam_, cruz(pose="run", phase=u * 3, mouth="open"), X, 30)
+    put_sprite(img, cam_, cruz(view="back", pose="run", phase=u * 3), X, 30)   # running away from us, toward the goal
     tap = (u * 3) % 1
     ball_at(img, cam_, X + 1.0 + .6 * ease_out(clamp(tap / .6)), 30.4, 0, draw_ball)
     tp = cam_.p((X, 30, 2.7))[0]
@@ -460,11 +460,13 @@ def a_jump(u, T):
         put_sprite(img, cam_, salas(pose="ready"), 0.8, 33.4)
         _BG["jump_bg"] = img
     img = _BG["jump_bg"].copy()
-    f = math.sin(math.pi * clamp(u / T))
-    put_sprite(img, cam_, hero(view="back", pose="celebrate"), 6.8, 34.1, Z=1.3 * f)
-    put_sprite(img, cam_, benali(view="back", pose="celebrate"), 7.5, 32.8, Z=.5 * f)
-    put_sprite(img, cam_, ten(view="back", pose="celebrate"), 7.5, 35.4, Z=.45 * f)
-    ball_at(img, cam_, 6.3, 34.1, lerp(4.6, 3.4, clamp(u / T)), draw_ball)
+    k = clamp(u / T)
+    f = math.sin(math.pi / 2 * min(1, k / .75))                  # rises and STAYS at the top: the kick happens up there
+    g = math.sin(math.pi * min(1, k / .9))                        # the defenders jump lower and drop back
+    put_sprite(img, cam_, hero(view="back", pose="celebrate"), 6.8, 34.1, Z=1.4 * f)
+    put_sprite(img, cam_, benali(view="back", pose="celebrate"), 7.5, 32.8, Z=.5 * g)
+    put_sprite(img, cam_, ten(view="back", pose="celebrate"), 7.5, 35.4, Z=.45 * g)
+    ball_at(img, cam_, 6.3, 34.1, lerp(5.2, 3.9, k), draw_ball)
     return img
 
 
