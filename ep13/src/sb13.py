@@ -51,8 +51,25 @@ def p01():   # hook: keeper sprinting away from his empty goal
     speed(img, FW / 2, 950, n=30, a=110, seed=1)
     rain_heavy(img, 1, 70)
     score_bar(img, 380, "S", "A", "0–0", "89:58")
-    plaque(img, 300 - 0, "YOU VOTED: GO UP · 64%") if False else plaque(img, 1190, "YOU VOTED: GO UP · 64%")
+    plaque(img, 1190, "NOW OR NEVER")
     return fin(img, "YOU VOTED: GO UP. A GOALKEEPER LEAVES HIS GOAL.", {"GO", "UP.", "GOAL."})
+
+
+def p01b():   # the viewer's comment that decided it (no name)
+    img = bg_ = night_stadium(vip=False).filter(ImageFilter.GaussianBlur(6))
+    tint(img, (0, 0, 0), 90)
+    d = ImageDraw.Draw(img)
+    d.text((FW / 2, 420), "YOU DECIDED", font=font(800, 36), fill=C_Y, anchor="mm", stroke_width=5, stroke_fill=OL)
+    d.rounded_rectangle([70, 500, 650, 760], 28, fill=(250, 250, 252), outline=OL, width=8)
+    d.ellipse([100, 540, 170, 610], fill=(180, 186, 200))
+    d.text((195, 575), "Go up, it's", font=font(800, 44), fill=OL, anchor="lm")
+    d.text((195, 640), "now or never", font=font(800, 44), fill=OL, anchor="lm")
+    d.text((610, 715), "♥ top comment", font=font(700, 22), fill=(220, 50, 70), anchor="rm")
+    d.rounded_rectangle([140, 830, 580, 900], 18, fill=(40, 40, 52))
+    d.rounded_rectangle([140, 830, 140 + 440 * .64, 900], 18, fill=C_Y)
+    d.text((160, 865), "GO UP 64%", font=font(800, 30), fill=OL, anchor="lm")
+    d.text((560, 865), "STAY 36%", font=font(800, 26), fill=C_W, anchor="rm")
+    return fin(img, "IT'S NOW OR NEVER.", {"NOW", "NEVER."})
 
 
 def p02():
@@ -295,7 +312,8 @@ def p21():
 
 
 PANELS = [
-    ("1", "0.0", "ХУК: вратарь бежит от пустых ворот, 64%", p01), ("2", "3.5", "0–0 = оба блока домой", p02),
+    ("1", "0.0", "ХУК: бежит от пустых ворот, NOW OR NEVER", p01), ("1b", "2.0", "Комментарий зрителя + GO UP 64%", p01b),
+    ("2", "3.5", "0–0 = оба блока домой", p02),
     ("3", "6.0", "Смеются; рейтинги над головами", p03), ("4", "8.5", "Leo у флажка", p04),
     ("5", "11.0", "Leo смотрит — и пасует", p05), ("6", "13.0", "Глаза: видит, куда упадёт", p06),
     ("7", "16.5", "Выпрыгивает выше всех", p07), ("8", "18.5", "ЭПИК: удар через себя", p08),
@@ -318,7 +336,7 @@ def sheets(src, out):
         rows = (len(grp) + C - 1) // C
         W = Image.new("RGB", (C * PW + (C + 1) * 12, 90 + rows * (PH + LH + 12)), (14, 16, 22))
         d = ImageDraw.Draw(W)
-        d.text((20, 45), f"EP13 «KEEPER GOES UP» (B, 65 s) · storyboard v1 · {gi + 1}/{len(groups)}", font=F(800, 30), fill=(250, 206, 40), anchor="lm")
+        d.text((20, 45), f"EP13 «KEEPER GOES UP» (B, 65 s) · storyboard v2 · {gi + 1}/{len(groups)}", font=F(800, 30), fill=(250, 206, 40), anchor="lm")
         for i, (sid, t, note, fn) in enumerate(grp):
             p = Image.open(f"{src}/{sid.zfill(2)}.png").resize((PW, PH), Image.LANCZOS)
             x = 12 + (i % C) * (PW + 12); y = 90 + (i // C) * (PH + LH + 12)
@@ -336,7 +354,7 @@ def sheets(src, out):
             lines.append(cur)
             for k, ln in enumerate(lines[:2]):
                 d.text((x + 12, y + PH + 70 + k * 30), ln, font=ImageFont.truetype(CY, 20), fill=(245, 245, 250))
-        W.save(f"{out}/EP13_storyboard_v1_{gi + 1}.png")
+        W.save(f"{out}/EP13_storyboard_v2_{gi + 1}.png")
 
 
 if __name__ == "__main__":

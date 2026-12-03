@@ -74,7 +74,8 @@ Everyone laughs.
 Full story: episode thirteen.
 
 ## B · Full episode (≈65 s) — v3
-[building tension] You voted: go up. A goalkeeper leaves his goal in the ninetieth minute.
+[building tension] You voted: go up. It's now or never.
+A goalkeeper leaves his goal in the ninetieth minute.
 If this corner fails, his whole team goes home.
 Everyone laughs. A keeper in the box?
 Leo takes it. Leo never passes.
@@ -107,3 +108,5 @@ Give or keep? And name the doctor who saves Einar. Comment below.
 - Applied from the teardown: vote bar in frame 0 (GO UP 64% · STAY 36%), HUD "DAY 13 · TOP 100", red/green flashes,
   floating tags (FASTEST, NEVER PASSES), total silence on the bicycle kick, loop ending into frame 0.
 - Target: 30K+ views on TikTok.
+
+- v5: viewer comment card (no name): "💬 Go up, it's now or never" + NOW OR NEVER as the hook title. The song itself is NOT used (copyright).
