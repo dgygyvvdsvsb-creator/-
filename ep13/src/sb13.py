@@ -47,7 +47,7 @@ def p01():   # hook: keeper sprinting away from his empty goal
     goal_front(img, FW / 2, 700, 300, 165, depth=30)
     d = ImageDraw.Draw(img)
     d.text((FW / 2, 580), "EMPTY", font=font(800, 30), fill=R_, anchor="mm", stroke_width=5, stroke_fill=OL)
-    put(img, hero, 13, FW / 2, 1160, 74, (60, 180, 90), pose="run", phase=.25, mouth="open")
+    put(img, hero, 13, FW / 2, 1160, pose="run", phase=.25, mouth="open")
     speed(img, FW / 2, 950, n=30, a=110, seed=1)
     rain_heavy(img, 1, 70)
     score_bar(img, 380, "S", "A", "0–0", "89:58")
@@ -64,7 +64,10 @@ def p01b():   # the viewer's comment that decided it (no name)
     d.ellipse([100, 540, 170, 610], fill=(180, 186, 200))
     d.text((195, 575), "Go up, it's", font=font(800, 44), fill=OL, anchor="lm")
     d.text((195, 640), "now or never", font=font(800, 44), fill=OL, anchor="lm")
-    d.text((610, 715), "♥ top comment", font=font(700, 22), fill=(220, 50, 70), anchor="rm")
+    d.text((610, 715), "top comment", font=font(700, 22), fill=(220, 50, 70), anchor="rm")
+    hx, hy = 452, 715
+    d.ellipse([hx - 14, hy - 10, hx, hy + 2], fill=(220, 50, 70)); d.ellipse([hx - 2, hy - 10, hx + 12, hy + 2], fill=(220, 50, 70))
+    d.polygon([(hx - 14, hy - 3), (hx + 12, hy - 3), (hx - 1, hy + 12)], fill=(220, 50, 70))
     d.rounded_rectangle([140, 830, 580, 900], 18, fill=(40, 40, 52))
     d.rounded_rectangle([140, 830, 140 + 440 * .64, 900], 18, fill=C_Y)
     d.text((160, 865), "GO UP 64%", font=font(800, 30), fill=OL, anchor="lm")
@@ -86,7 +89,6 @@ def p03():   # everyone laughs — ratings over heads
     img = night_stadium(vip=False)
     for x, fn, n in ((150, cruz, 84), (330, benali, 86), (520, ten, 80)):
         put(img, fn, 10, x, 1150, n, mouth="grin")
-    put(img, hero, 11, 600, 1420, 74, (60, 180, 90), view="back")
     rain_heavy(img, 3, 60)
     return fin(img, "EVERYONE LAUGHS. A KEEPER IN THE BOX?", {"LAUGHS.", "KEEPER"})
 
