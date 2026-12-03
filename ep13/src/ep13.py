@@ -290,42 +290,43 @@ def frame(t):
 import bicycle as _bk
 
 
+import bicycle2 as _bk2
+
+
 def a_bicycle(u, T):
-    if "bk_bg" not in _BG:
+    """side view: goal on the LEFT behind him; he faces right, falls back, the kicking leg goes up over him
+    and sends the ball back-left into the goal (real overhead kick)"""
+    if "bk_bg3" not in _BG:
         im = night_stadium(vip=False)
         d = ImageDraw.Draw(im)
-        d.line([(110, 560), (110, FH)], fill=(232, 238, 232), width=6)          # goal line (seen from the side)
-        d.line([(110, 1080), (FW, 1080)], fill=(232, 238, 232), width=5)       # edge of the 6-yard box
+        d.line([(110, 560), (110, FH)], fill=(232, 238, 232), width=6)
+        d.line([(110, 1080), (FW, 1080)], fill=(232, 238, 232), width=5)
         goal_side(im, 110, 1000, 300, 90, side="left")
-        paste(im, salas(pose="ready"), 6, 150, 1000)
-        _BG["bk_bg"] = im
-    img = _BG["bk_bg"].copy()
+        paste(im, salas(pose="ready"), 6, 160, 1000)
+        _BG["bk_bg3"] = im
+    img = _BG["bk_bg3"].copy()
     p = clamp(u / T)
-    S_ = 9
-    sp, foot, hip = _bk.bicycle_sprite(p)
-    # the body rises then falls: hips follow an arc
-    hx_s = 440
-    hy_s = 1010 - 330 * math.sin(math.pi * min(1, p / .9)) if p < .9 else 1010 - 330 * math.sin(math.pi * .9 / .9) * 0 + 0
-    hy_s = 1010 - 330 * math.sin(math.pi * min(1.0, p / 0.95)) if p < 0.95 else 1040
-    big_ = big(sp, S_)
-    x0, y0 = hx_s - hip[0] * S_, hy_s - hip[1] * S_
-    shadow(img, hx_s, 1040, 200, 30, 110)
-    contact = .70
+    contact, land = .58, .97
+    sp, foot, hip = _bk2.sprite(p)
+    S_ = 8
+    hx = lerp(470, 420, p)
+    hy = 900 - 260 * math.sin(math.pi * min(1, p / land)) if p < land else 960
+    x0, y0 = hx - hip[0] * S_, hy - hip[1] * S_
+    shadow(img, hx, 1020, 240, 34, 110)
+    img.alpha_composite(big(sp, S_), (int(x0), int(y0)))
     fx, fy = x0 + foot[0] * S_, y0 + foot[1] * S_
-    if p < contact:                                   # the cross arrives from the right, high, onto the foot
+    if p < contact:                                   # the cross drops in from the right onto his foot
         f = p / contact
-        cx, cy = _bk_cross = (lerp(FW + 60, fx, f), lerp(380, fy, f) - 120 * math.sin(math.pi * f))
-        ball(img, cx, cy - 30, 5)
+        ball(img, lerp(FW + 60, fx, f), lerp(300, fy, f) - 100 * math.sin(math.pi * f) - 34, 5)
     else:                                             # struck back over his head into the goal on the left
-        f = clamp((p - contact) / .2)
-        ball(img, lerp(fx, 90, f), lerp(fy, 820, f) - 30, 5)
-        speed(img, fx, fy, n=18, a=120, r0=60, r1=300, seed=int(u * 30))
-    img.alpha_composite(big_, (int(x0), int(y0)))
-    if contact <= p < contact + .04:
+        f = clamp((p - contact) / .22)
+        ball(img, lerp(fx, 80, f), lerp(fy - 34, 800, f), 5)
+        if p < contact + .25:
+            speed(img, fx, fy, n=18, a=120, r0=50, r1=300, seed=int(u * 30))
+    if contact <= p < contact + .05:
         img = flash(img, .45)
     rain_move(img, u * .3, 60)
     return cam(img, 1 + .08 * ease(p), 420, 760)
-
 
 
 # ================= QA fixes v2 =================
