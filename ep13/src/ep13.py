@@ -139,7 +139,7 @@ def a_cruz(u, T):
     return img
 
 
-def a_bicycle(u, T):
+def a_bicycle_old(u, T):
     img = still(sb13.p08)
     rot = lerp(-25, 25, ease(u / T))
     img = img.rotate(rot * .2, resample=Image.BICUBIC, center=(FW / 2, 640))
@@ -188,8 +188,8 @@ SCENES = [
     (9.5, 2.5, a_corner),
     (12.0, 1.5, S(sb13d.d06, .12, hit=.3)),
     (13.5, 3.0, S(sb13c.c07, .25, cy=760)),
-    (16.5, 2.0, a_jump),
-    (18.5, 1.5, a_bicycle),
+    (16.5, 1.3, a_jump),
+    (17.8, 2.2, a_bicycle_old),
     (20.0, 2.5, a_goal),
     (22.5, 3.0, S(sb13c.c12, .1, cy=900)),
     (25.5, 3.0, a_cruz),
@@ -284,6 +284,48 @@ def frame(t):
     if t < CAP_END:
         caption_at(img, t)
     return img.convert("RGB")
+
+
+# ================= the real bicycle kick (side view, like the reference) =================
+import bicycle as _bk
+
+
+def a_bicycle(u, T):
+    if "bk_bg" not in _BG:
+        im = night_stadium(vip=False)
+        d = ImageDraw.Draw(im)
+        d.line([(110, 560), (110, FH)], fill=(232, 238, 232), width=6)          # goal line (seen from the side)
+        d.line([(110, 1080), (FW, 1080)], fill=(232, 238, 232), width=5)       # edge of the 6-yard box
+        goal_side(im, 110, 1000, 300, 90, side="left")
+        paste(im, salas(pose="ready"), 6, 150, 1000)
+        _BG["bk_bg"] = im
+    img = _BG["bk_bg"].copy()
+    p = clamp(u / T)
+    S_ = 9
+    sp, foot, hip = _bk.bicycle_sprite(p)
+    # the body rises then falls: hips follow an arc
+    hx_s = 440
+    hy_s = 1010 - 330 * math.sin(math.pi * min(1, p / .9)) if p < .9 else 1010 - 330 * math.sin(math.pi * .9 / .9) * 0 + 0
+    hy_s = 1010 - 330 * math.sin(math.pi * min(1.0, p / 0.95)) if p < 0.95 else 1040
+    big_ = big(sp, S_)
+    x0, y0 = hx_s - hip[0] * S_, hy_s - hip[1] * S_
+    shadow(img, hx_s, 1040, 200, 30, 110)
+    contact = .70
+    fx, fy = x0 + foot[0] * S_, y0 + foot[1] * S_
+    if p < contact:                                   # the cross arrives from the right, high, onto the foot
+        f = p / contact
+        cx, cy = _bk_cross = (lerp(FW + 60, fx, f), lerp(380, fy, f) - 120 * math.sin(math.pi * f))
+        ball(img, cx, cy - 30, 5)
+    else:                                             # struck back over his head into the goal on the left
+        f = clamp((p - contact) / .2)
+        ball(img, lerp(fx, 90, f), lerp(fy, 820, f) - 30, 5)
+        speed(img, fx, fy, n=18, a=120, r0=60, r1=300, seed=int(u * 30))
+    img.alpha_composite(big_, (int(x0), int(y0)))
+    if contact <= p < contact + .04:
+        img = flash(img, .45)
+    rain_move(img, u * .3, 60)
+    return cam(img, 1 + .08 * ease(p), 420, 760)
+
 
 
 # ================= QA fixes v2 =================
@@ -478,8 +520,8 @@ SCENES = [
     (9.5, 2.5, a_corner_setup),
     (12.0, 1.5, a_corner_kick),
     (13.5, 3.0, a_eyes),
-    (16.5, 2.0, a_jump),
-    (18.5, 1.5, a_bicycle),
+    (16.5, 1.3, a_jump),
+    (17.8, 2.2, a_bicycle),
     (20.0, 2.5, a_goal),
     (22.5, 3.0, a_back),
     (25.5, 3.0, a_cruz),
@@ -499,6 +541,8 @@ SCENES = [
 if VOICE:
     SCENES = [(warp(s0), warp(s0 + T) - warp(s0), fn) for s0, T, fn in SCENES]
 STARTS = [s for s, _, _ in SCENES]
+
+
 
 
 if __name__ == "__main__":
