@@ -38,3 +38,16 @@ Plan to give it a real chance:
 5. Post on YouTube + TikTok + Instagram Reels at the same time (Reels is where the pixel competitor got 114K).
 6. First hour: pinned vote comment, reply to every comment, the creator shares it once in a football community/story.
 7. 48 h later: check retention; if the first 3 s drop is >40%, re-cut the opening and post the alt version as a new Short.
+
+## Competitor teardown (2026-12-03, vidIQ watch) → applied from EP13
+Watched: "He left his goal in the WC final" (572K, 36 s), "When a goalkeeper scored" (977K, 26 s),
+@lucaroad2pro Day 5 (666K, 66 s), @8bit.football THE KID Ep.3 (114K, 41 s).
+1. Vote bar in frame 0 with numbers ("GO UP 64% · STAY 36%", "THE CLOSEST VOTE YET") + "YOU DECIDE EVERY MOVE".
+2. Persistent HUD top-left: "DAY 13 · TOP 100 ▮▮▮▯▯" — long-term progress visible every episode.
+3. Likes = story power: an on-screen bar "1,000 LIKES = Einar gets a second scan" filling up; next episode shows the result.
+4. Red flash on danger / green flash on success; floating tags over players (ratings, "FASTEST", "NEVER PASSES").
+5. Total silence at the twist (crowd + music cut) — then one sound.
+6. Loop ending mid-sentence ("…all because") that runs back into the first line.
+7. Decision cards with + / − for each option and a live countdown "VOTE CLOSES IN 23:59:59".
+8. Rule of three beats (mistake/save #1 #2 #3 banners) to compress action.
+9. Inverted-morality hook for cut A: show the "stupid" act first (keeper leaves the goal, crowd laughs), the reason/payoff after.
