@@ -1,27 +1,28 @@
-# EP14 «The Doctor» — script v1 (vote EP13: KEEP 100%, doctor named by viewers: BASTIAN)
-No freeze frames: every shot is real animation (creator, 2026-12-04). Target ~20K views TT + Shorts. ~63 s.
+# EP14 «Game Two» — script v2 (vote EP13: KEEP 100%, doctor named by viewers: BASTIAN)
+Creator notes v2: no "named by you" plate, no Grandad/flashback (stay on football), medics carry Einar off,
+then the screen: BLOCK S → GAME 2 NOW, winner stays on ("king of the hill": two games in a row). No freeze frames. ~63 s.
 
 | # | Voice | Picture (all moving) |
 |---|---|---|
-| 1 | You kept your points. Now Einar has one chance. | HOOK, 3 cuts: Bastian sprints at the low camera with a medical bag / Einar on the wet grass holding his knee, hero kneeling / wide: Bastian crossing the pitch. Bar KEEP 100% |
-| 2 | A doctor sprints onto the pitch. Doctor Bastian. You named him. | Tracking shot of Bastian running; pill "DR. BASTIAN · YOU NAMED HIM" + comment pop "Dr. Bastian 🩺" |
-| 3 | He kneels. He touches the knee. Einar screams. | Bastian kneels, hands on the knee, red flash, shake |
-| 4 | "I can fix this knee. Give me one night." | Two faces side by side, Bastian talking, Einar hoping, rain |
-| 5 | Then the screen turns red. | Low angle: stadium screen glitches, the mask, red frame |
-| 6 | Einar Hall. Fifty-two points. Out. | Ranking: Einar's row, red strike, OUT stamp |
-| 7 | You keep eighty-one. Top fifty. Safe. | Hero in the rain, gold 81 pops over him, he looks down |
-| 8 | Two guards drag Einar to the black car. | Wide: two guards in black walk limping Einar to a black car behind the goal |
-| 9 | He looks back at you. Just once. | Behind them: Einar turns his head |
-| 10 | Leo walks past. "I passed to you. You kept everything." | Leo walks past the hero, shoulder bump, walks on |
-| 11 | Block S: two players left. Your rating drops. Seventy-eight. | Block S slots: Rafa ✗, Einar ✗ (now), Leo, You; card 81 → 78 red |
-| 12 | But the doctor doesn't leave. He's staring at your gloves. | Bastian walks up to the hero → close-up of the orange gloves |
-| 13 | "I've seen these gloves before. Forty years ago." | Bastian close-up |
-| 14 | "On a young keeper with a broken knee. I fixed it." | Sepia, "40 YEARS AGO": young keeper (orange gloves, red string = young Grandad) on the grass, young Bastian bandages the knee |
-| 15 | "And the man who paid for it… is behind that mask." | Camera tilts up from them to the lit VIP box: the masked man, red eyes (TWIST) |
-| 16 | Then the screen speaks. Tomorrow: two against four. | Mask screen + panel 2 vs 4 |
-| 17 | Unless you bring one player back from Block A. | Four Block A cards fly in, two light up: SALAS, CRUZ |
-| 18 | Salas. The best keeper here. But only one keeper plays. | Salas 88 vs YOU 78, one pair of gloves slides between them |
-| 19 | Or Cruz. The fastest. The boy who broke Einar's knee. | Cruz sprint tracking + red flash of the hit + Leo's angry face |
-| 20 | Salas or Cruz? Comment below. | Vote cards SALAS (risk: you lose the goal) / CRUZ (risk: Leo may quit) + typing comment box + countdown; FOLLOW card |
+| 1 | You kept your points. Now Einar has one chance. | HOOK, 3 cuts: Bastian sprints at the low camera with a medical bag / Einar on the wet grass, hero kneeling / wide run. Bar KEEP 100% |
+| 2 | A doctor sprints onto the pitch. Doctor Bastian. | Tracking shot of Bastian running, rain |
+| 3 | He touches the knee. Einar screams. | Bastian kneels, hands on the knee, red flash |
+| 4 | "I can fix it. But he can't play tonight." | Two faces side by side, Bastian talking |
+| 5 | Two medics carry Einar off on a stretcher. | Medics in green + stretcher, Bastian walking beside, toward the tunnel |
+| 6 | Leo walks past you. "I passed to you. You kept everything." | Leo walks past the hero, shoulder bump |
+| 7 | Then the screen flashes. Block S: two players left. | Stadium screen: BLOCK S slots, Einar crossed out |
+| 8 | Game two. Right now. Winner stays on. | Screen: GAME 2 · NOW · WINNER STAYS ON, countdown 3-2-1 |
+| 9 | Block D walks out. Four fresh players. You have two. | Four players in orange jog out of the tunnel; 2 vs 4 bar |
+| 10 | Kick-off. Leo goes alone. Three players on him. | Leo dribbles, three close him down, ball stolen |
+| 11 | Counter. Two on one. And the one is you. | Two attackers race at the hero's goal |
+| 12 | You come out. Save! | Hero rushes out, real block save |
+| 13 | Rebound. Save again! | Second dive, ball off the gloves |
+| 14 | Third shot… in. Zero–one. | Ball into the net, hero on the grass, 0–1 bar |
+| 15 | Your rating drops. Seventy-seven. | Card 81 → 77 red |
+| 16 | Leo stands at halfway. He doesn't even look back. | Leo's back, alone at halfway |
+| 17 | Then you see it. Their keeper is far off his line. Every time. | Green eyes; their keeper standing near the box edge |
+| 18 | One big kick from your own box… could score. | Yellow arc from the hero's goal to theirs |
+| 19 | But Leo is open. Waiting for the pass he never got. | Leo free, arm up |
+| 20 | Shoot from your goal… or pass to Leo? Two minutes left. Comment below. | Vote cards SHOOT (risk: miss = counter) / PASS TO LEO (risk: he keeps it) + typing comment, FOLLOW |
 
-Vote EP14: SALAS or CRUZ.
+Vote EP14: SHOOT or PASS.
