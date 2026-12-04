@@ -1,7 +1,7 @@
-# EP14 «Swap» — script v4 (vote EP13: KEEP 100%, doctor: BASTIAN)
+# EP14 «Swap» — script v5 (vote EP13: KEEP 100%, doctor: BASTIAN)
 Creator notes v4: 2 vs 2; first half our keeper in goal + Leo up front, at half-time they SWAP roles
 (to understand each other's job). Elimination-camp games in the spirit of the anime genre (our own names/terms).
-Opponents walk out, then the screen with their cards (max 84). Logic + action, no freeze frames, no Grandad. ~66 s.
+Opponents walk out, then the screen with their cards (max 84). v5: the ending is an ATTACK choice — shoot / dribble / pass (creator). Logic + action, no freeze frames, no Grandad. ~66 s.
 Score bar shows the match clock: 12' / 38' / 45' HT / 60' / 89'.
 
 Block D (black/orange): DANTE ROSSI "THE BULL" ST 84 (#11) · KAI LUND "THE SWEEPER" GK 79 (#1)
@@ -22,9 +22,9 @@ Block D (black/orange): DANTE ROSSI "THE BULL" ST 84 (#11) · KAI LUND "THE SWEE
 | 12 | Half-time. You swap. | 45' HT whistle; the two walk past each other |
 | 13 | You give Leo your gloves. He takes them. Without a word. | Hands: orange gloves pass from hero to Leo |
 | 14 | Second half. Now you're the striker. | 60' — hero in the green #0 up front, ball at his feet |
-| 15 | You shoot. Kai saves. Alone up front… now you know how Leo feels. | Shot → Kai catches; hero alone, nobody to pass to |
-| 16 | Then Dante steals it. And Leo has never kept goal. | 89' — Dante breaks toward Leo in goal |
-| 17 | One minute left. | Clock 89:00, red |
-| 18 | Run back and help Leo… and give up the chance to score? | Arrow back to Leo |
-| 19 | Or stay up front… and trust the boy you didn't trust? | Hero up front, Leo alone vs Dante |
-| 20 | Back or stay? Comment below. | Vote cards BACK (risk: no goal = 0–1 = out) / STAY (risk: Leo vs Dante 84 alone) + typing comment, FOLLOW |
+| 15 | You shoot. Kai saves. Alone up front… now you know how Leo felt. | Shot → Kai catches; hero alone, nobody to pass to |
+| 16 | Eighty-ninth minute. Still zero–one. | Score bar 0–1 89', red |
+| 17 | You get the ball. Dante in front of you. Kai off his line. | Over-the-shoulder: Dante blocking, Kai far out of his goal |
+| 18 | Then you hear it. Leo has left his goal. He's running up. Just like you did. | Leo sprinting up from his empty goal (mirror of EP13) |
+| 19 | Shoot from distance? Take Dante on? Or pass to Leo? | Three yellow paths drawn from the ball: SHOOT / DRIBBLE / PASS |
+| 20 | Shoot, dribble or pass? Comment below. | Three vote cards: SHOOT (far, Kai can get back) / DRIBBLE (Dante 84, best tackler) / PASS (lose it = empty goal behind) + typing comment, FOLLOW |
