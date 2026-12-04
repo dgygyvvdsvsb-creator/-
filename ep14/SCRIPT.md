@@ -28,3 +28,19 @@ Block D (black/orange): DANTE ROSSI "THE BULL" ST 84 (#11) · KAI LUND "THE SWEE
 | 18 | Then you hear it. Leo has left his goal. He's running up. Just like you did. | Leo sprinting up from his empty goal (mirror of EP13) |
 | 19 | Shoot from distance? Take Dante on? Or pass to Leo? | Three yellow paths drawn from the ball: SHOOT / DRIBBLE / PASS |
 | 20 | Shoot, dribble or pass? Comment below. | Three vote cards: SHOOT (far, Kai can get back) / DRIBBLE (Dante 84, best tackler) / PASS (lose it = empty goal behind) + typing comment, FOLLOW |
+
+
+## v6 (creator 2026-12-04): FIRST HALF ONLY — the second half is the next part
+Fixes: profile (side) sprites for every sideways runner/walker; Dante scores FIRST TIME (no rebound); ball clearly in front of Dante in over-the-shoulder shots.
+
+| # | Voice | Picture |
+|---|---|---|
+| 1–10 | as v5 | as v5 |
+| 11 | Dante again. Low and hard. You dive… too late. Zero–one. | 38' — first-time low shot past the glove, net bulges, card 81 → 77 |
+| 12 | Leo shrugs. "Your goal, keeper." | Two faces, Leo shrugs |
+| 13 | Forty-fourth minute. One minute to half-time. | Clock 43:54 → 44:00 |
+| 14 | Dante shoots again. You catch it. Clean. | Over Dante's shoulder, the hero catches at the chest |
+| 15 | Ball down. You look up. Dante in front. Kai off his line. | Over the keeper's shoulder: Dante 84 in front, Kai far off his line, Leo left |
+| 16 | And Leo… for the first time… he's running. Calling for it. | Side tracking: Leo sprints, "HERE!" |
+| 17 | Shoot it long? Take Dante on? Or pass to Leo? | Board, our goal at the bottom: SHOOT / DRIBBLE / PASS |
+| 18 | Shoot, dribble or pass? Comment below. | Cards: SHOOT (40 m, Kai gets back?) / DRIBBLE (Dante 84, lose it = goal) / PASS (Leo never passed to you) |

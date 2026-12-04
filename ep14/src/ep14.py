@@ -24,19 +24,17 @@ LINES = [
     (24.0, 26.8, "ONE MORE RULE. / AT HALF-TIME, / YOU SWAP.", {"SWAP."}, BLUE),
     (26.8, 29.8, "DANTE FLIES / PAST LEO. / LEO DOESN'T / EVEN TRY.", {"DOESN'T", "TRY."}, R_),
     (29.8, 32.6, "ONE ON ONE. / YOU SPREAD BIG. / SAVE!", {"SAVE!"}, G_),
-    (32.6, 35.8, "DANTE AGAIN. / SAVE… / REBOUND. / GOAL. / ZERO–ONE.", {"REBOUND.", "ZERO–ONE."}, R_),
-    (35.8, 37.6, "HALF-TIME. / YOU SWAP.", {"SWAP."}, BLUE),
-    (37.6, 40.6, "YOU GIVE LEO / YOUR GLOVES. / WITHOUT / A WORD.", {"GLOVES."}, C_O),
-    (40.6, 43.0, "SECOND HALF. / NOW YOU'RE / THE STRIKER.", {"STRIKER."}, G_),
-    (43.0, 47.6, "YOU SHOOT. / KAI SAVES. / ALONE UP FRONT… / NOW YOU KNOW / HOW LEO FELT.", {"SAVES.", "ALONE", "LEO"}, BLUE),
-    (47.6, 50.0, "EIGHTY-NINTH / MINUTE. / STILL ZERO–ONE.", {"EIGHTY-NINTH", "ZERO–ONE."}, R_),
-    (50.0, 53.6, "YOU GET THE BALL. / DANTE AHEAD. / KAI / OFF HIS LINE.", {"DANTE", "OFF"}, YLW),
-    (53.6, 57.6, "THEN LEO / LEAVES HIS GOAL. / HE'S RUNNING UP. / LIKE YOU DID.", {"LEAVES", "RUNNING"}, G_),
-    (57.6, 61.2, "SHOOT / FROM DISTANCE? / TAKE DANTE ON? / OR PASS TO LEO?", {"SHOOT", "TAKE", "PASS"}, YLW),
-    (61.2, 64.0, "SHOOT, DRIBBLE / OR PASS? / COMMENT BELOW.", {"SHOOT,", "DRIBBLE", "PASS?"}, YLW),
+    (32.6, 35.8, "DANTE AGAIN. / LOW AND HARD. / YOU DIVE… / TOO LATE. / ZERO–ONE.", {"HARD.", "LATE.", "ZERO–ONE."}, R_),
+    (35.8, 38.6, "LEO SHRUGS. / \"YOUR GOAL, / KEEPER.\"", {"SHRUGS.", "KEEPER.\""}, R_),
+    (38.6, 41.0, "FORTY-FOURTH MINUTE. / ONE MINUTE / TO HALF-TIME.", {"FORTY-FOURTH", "HALF-TIME."}, YLW),
+    (41.0, 44.0, "DANTE SHOOTS AGAIN. / YOU CATCH IT. / CLEAN.", {"CATCH", "CLEAN."}, G_),
+    (44.0, 47.6, "BALL DOWN. / YOU LOOK UP. / DANTE IN FRONT. / KAI / OFF HIS LINE.", {"DANTE", "OFF"}, YLW),
+    (47.6, 51.4, "AND LEO… / FOR THE FIRST TIME… / HE'S RUNNING. / CALLING FOR IT.", {"FIRST", "RUNNING."}, G_),
+    (51.4, 55.0, "SHOOT IT LONG? / TAKE DANTE ON? / OR PASS TO LEO?", {"SHOOT", "TAKE", "PASS"}, YLW),
+    (55.0, 58.0, "SHOOT, DRIBBLE / OR PASS? / COMMENT BELOW.", {"SHOOT,", "DRIBBLE", "PASS?"}, YLW),
 ]
-PLAN_END = 64.0
-TOTAL = 67.0
+PLAN_END = 58.0
+TOTAL = 61.0
 
 _BG = {}
 
@@ -274,7 +272,7 @@ def s01_hook(u, T):
         P2(img, einar_lying(), 540, 662, sh=False)
         P2(img, hero(pose="kneel"), 600, 668)
         x, y = lerp(140, 420, v / tt), lerp(980, 820, v / tt)
-        P2(img, bastian(pose="run", phase=u * 3.4), x, y)
+        P2(img, bastian(view="side", pose="run", phase=u * 3.4), x, y)
         rainfx(img, u)
     vote_bar(img, u)
     return img
@@ -286,7 +284,7 @@ def s02_doctor(u, T):
         off = u * 900
         img = stadium_pan(off)
         touch_lines(img, off)
-        P2(img, bastian(pose="run", phase=u * 3.6, mouth="flat"), 360, 1190)
+        P2(img, bastian(view="side", pose="run", phase=u * 3.6, mouth="flat"), 360, 1190)
         speed(img, 140, 1000, n=14, a=80, r0=60, r1=300, seed=14)
         rainfx(img, u)
         return img
@@ -326,7 +324,7 @@ def s03_fix(u, T):
     img = goal_bg(600, gy)
     P2(img, hero(pose="stand", gloves=True, mouth="sad", look=-1), 620, 960)                 # watching, by the goal
     x = lerp(560, 160, v / (T - 1.9))
-    P2(img, bastian(pose="walk", phase=v * 1.8), x - 150, 1030)                                # leading the way
+    P2(img, bastian(view="sideL", pose="walk", phase=v * 1.8), x - 150, 1030)                                # leading the way
     stretcher2(img, x, 1120, v)
     rainfx(img, u)
     return img
@@ -335,13 +333,13 @@ def s03_fix(u, T):
 def stretcher2(img, x, by, v):
     s = sc(by)
     half = 18 * s
-    P2(img, medic(dark=False, pose="carryR", phase=v * 1.8), x + half + 4 * s, by)          # back medic (right)
+    P2(img, medic(dark=False, view="sideL", pose="carry", phase=v * 1.8), x + half + 2 * s, by)          # back medic (right)
     y = by - 16 * s
     d = ImageDraw.Draw(img)
     d.rectangle([x - half, y - 2 * s, x + half, y + s], fill=OL)
     d.rectangle([x - half + s, y - s, x + half - s, y], fill=(220, 90, 70))
     spr(img, einar_lying("sad"), s * .72, x, y + 3 * s)
-    P2(img, medic(dark=True, pose="carryL", phase=v * 1.8 + .5), x - half - 4 * s, by)      # front medic (left)
+    P2(img, medic(dark=True, view="sideL", pose="carry", phase=v * 1.8 + .5), x - half - 2 * s, by)      # front medic (left)
 
 
 def s04_leo(u, T):
@@ -353,7 +351,7 @@ def s04_leo(u, T):
         lx = lerp(700, 500, u / bump)
     else:
         lx = 500 - (u - bump) * 300
-    P2(img, leo_angry(pose="walk", phase=u * 1.8), lx, 1140)                                   # a step behind him
+    P2(img, leo_angry(view="sideL", pose="walk", phase=u * 1.8), lx, 1140)                                   # a step behind him
     P2(img, hero(pose="stand", gloves=True, mouth="sad", look=1 if u < bump else -1), hx, 1200)
     rainfx(img, u)
     dx, dy = shake(u, bump, .2, 8)
@@ -462,7 +460,7 @@ def s09_past_leo(u, T):
     lx = 1000 - u * 330                          # Leo stands still -> slides through the frame with the pitch
     P2(img, leo(pose="stand", look=-1 if lx < 300 else 1), lx, 1150)
     tap = (u * 2.6) % 1
-    P2(img, dante(pose="run", phase=u * 3.2, mouth="open"), 330, 1200)
+    P2(img, dante(view="side", pose="run", phase=u * 3.2, mouth="open"), 330, 1200)
     ball2(img, 330 + 70 + 50 * ease_out(clamp(tap / .6)), 1200)
     speed(img, 120, 1000, n=12, a=80, r0=60, r1=300, seed=9)
     rainfx(img, u, 50)
@@ -480,18 +478,18 @@ def s10_save1(u, T):
     dy_ = lerp(0, 40, clamp(u / shot))
     if u < shot:
         tap = (u * 2.6) % 1
-        ball2(img, 470, 1262 - dy_ * .5 - 26 * ease_out(clamp(tap / .6)))
+        ball2(img, 440, 1222 - dy_ * .5 - 22 * ease_out(clamp(tap / .6)))
     else:
         v = u - shot
         if v < .16:
-            gy = lerp(1262 - dy_ * .5, ky, v / .16); x = lerp(470, FW / 2 + 10, v / .16)
+            gy = lerp(1222 - dy_ * .5, ky, v / .16); x = lerp(440, FW / 2 + 10, v / .16)
             ball2(img, x, gy, z=lerp(0, 70, v / .16))
         else:
             w = v - .16
             ball2(img, FW / 2 + 10 - 900 * w, ky + 40 * w, z=70 + 500 * w - 900 * w * w)
         if .16 <= v < .45:
             glow_ring(img, FW / 2 + 10, ky - 80, 40 + 300 * (v - .16), .8 * (1 - (v - .16) / .29), (255, 255, 210))
-    spr(img, dante(view="back", pose="run" if u < shot - .2 else "kick", phase=u * 3 if u < shot - .2 else clamp((u - shot + .2) / .4)), 16, 300, 1450 - dy_)
+    spr(img, dante(view="back", pose="run" if u < shot - .2 else "kick", phase=u * 3 if u < shot - .2 else clamp((u - shot + .2) / .4)), sc(1262), 250, 1262 - dy_ * .5)
     rainfx(img, u, 50)
     scorebug(img, "0–0", "24'")
     if u > shot + .2:
@@ -503,164 +501,80 @@ def s10_save1(u, T):
 
 
 def s11_goal(u, T):
-    """(EP13 c15 / EP11 low dive) frontal on our goal: low shot, the hero dives and parries,
-    Dante taps the rebound in, the ball in the net -> 0-1, card 81 -> 77"""
+    """frontal on our goal: Dante hits it low and hard first time, the hero dives — the ball beats his glove
+    into the bottom corner, the net bulges -> 0-1, card 81 -> 77"""
     gy = 980
     img = goal_bg(FW / 2, gy)
-    s1, parry, tap, net = .35, .62, 1.5, 1.75
     s = sc(gy)
-    def keeper():
-      if u < s1:
-        P2(img, hero(pose="ready", gloves=True), FW / 2, gy)
-      else:
-          k = clamp((u - s1) / (parry - s1))
-          x = lerp(FW / 2, FW / 2 + 170, ease_out(k))
-          land = parry + .18
-          if u < land:                                     # take-off -> fully stretched, flying to his left (screen right)
-              f = clamp((u - s1) / (land - s1))
-              cxb = lerp(FW / 2, FW / 2 + 150, ease_out(f))
-              lift = .3 * F_ / d_of(gy) * math.sin(math.pi * f)           # low shot: 0.3 m at the top of the dive
-              ang = lerp(-20, -88, ease_out(clamp(f * 1.6)))
-              sp = hero(pose="reach", gloves=True, mouth="open").rotate(ang, resample=Image.NEAREST, expand=True)
-              shadow(img, cxb, gy - 2, 34 * s, 5 * s, 110)
-              spr(img, sp, s, cxb, gy + 2 * s - lift)
-          else:                                            # landed on his side, on the grass
-              sp = hero(pose="reach", gloves=True, mouth="sad").rotate(-90, resample=Image.NEAREST, expand=True)
-              shadow(img, FW / 2 + 150, gy + 4 * s, 34 * s, 5 * s, 110)
-              spr(img, sp, s, FW / 2 + 150, gy + 8 * s)
-    # Dante: runs in from the bottom left, then taps in
-    if u < tap:
-        dx_, dy_ = lerp(170, 300, clamp(u / tap)), lerp(1240, 1120, clamp(u / tap))
-    else:
-        dx_, dy_ = 300, 1120
-    # ball
-    if u < s1:
-        bx, bgy, z = 250, 1200, 0
-    elif u < parry:
-        w = (u - s1) / (parry - s1); bx, bgy, z = lerp(250, FW / 2 + 300, w), lerp(1200, gy, w), 40 * w
-    elif u < tap:
-        w = (u - parry) / (tap - parry); bx, bgy, z = lerp(FW / 2 + 300, 330, w), lerp(gy, 1080, w), 120 * 4 * w * (1 - w)
+    kick, line, net = .45, .78, .95
+    post = FW / 2 + 300
+    # ball path: Dante's foot -> just past the glove on the goal line -> back of the net
+    if u < kick:
+        bx, bgy, z = 330, 1165, 0
+    elif u < line:
+        w = (u - kick) / (line - kick); bx, bgy, z = lerp(330, post, w), lerp(1165, gy + 4, w), 26 * math.sin(math.pi * w * .8)
     elif u < net:
-        w = (u - tap) / (net - tap); bx, bgy, z = lerp(330, FW / 2 - 30, w), lerp(1080, gy - 40, w), 260 * w
+        w = (u - line) / (net - line); bx, bgy, z = lerp(post, post + 14, w), lerp(gy + 4, gy - 30, w), 14 * (1 - w)
     else:
-        bx, bgy, z = FW / 2 - 30, gy - 40, max(170, 260 - 400 * (u - net))
-    if u >= net:
-        bul = 14 * math.exp(-(u - net) * 5) * abs(math.sin((u - net) * 18))
+        bx, bgy, z = post + 14, gy - 30, 0
+    inside = u >= line
+    if inside:
+        bul = 10 * math.exp(-(u - net) * 5) * abs(math.sin((u - net) * 18)) if u >= net else 0
         ball2(img, bx, bgy - bul, z)
-        goal2(img, FW / 2, gy)                       # net drawn over the ball once it is in
-    elif bgy < dy_ - 4:
-        ball2(img, bx, bgy, z)                       # ball further away than Dante -> behind him
-    keeper()
-    P2(img, dante(view="back", pose="run" if u < tap else "kick", phase=u * 3 if u < tap else .7), dx_ - 60, dy_)
-    if u < net and bgy >= dy_ - 4:
+        goal2(img, FW / 2, gy)                              # net over the ball once it has crossed the line
+    # keeper: ready -> dive to his left (screen right) -> on the grass, the ball past him
+    take = kick + .08
+    land = line + .2
+    if u < take:
+        P2(img, hero(pose="ready", gloves=True, mouth="flat"), FW / 2, gy)
+    elif u < land:
+        f = clamp((u - take) / (land - take))
+        cxb = lerp(FW / 2, FW / 2 + 150, ease_out(f))
+        lift = .3 * F_ / d_of(gy) * math.sin(math.pi * f)
+        ang = lerp(-20, -88, ease_out(clamp(f * 1.6)))
+        sp = hero(pose="reach", gloves=True, mouth="open").rotate(ang, resample=Image.NEAREST, expand=True)
+        shadow(img, cxb, gy - 2, 34 * s, 5 * s, 110)
+        spr(img, sp, s, cxb, gy + 2 * s - lift)
+    else:
+        sp = hero(pose="reach", gloves=True, mouth="sad").rotate(-90, resample=Image.NEAREST, expand=True)
+        shadow(img, FW / 2 + 150, gy + 4 * s, 34 * s, 5 * s, 110)
+        spr(img, sp, s, FW / 2 + 150, gy + 8 * s)
+    if not inside:
         ball2(img, bx, bgy, z)
-    if parry <= u < parry + .25:
-        glow_ring(img, FW / 2 + 300, gy - 60, 40 + 260 * (u - parry), .7, (255, 255, 210))
+    # Dante, from behind, bottom left: run-up, strike, then arms up
+    dpose = "run" if u < kick - .15 else ("kick" if u < net + .3 else "celebrate")
+    P2(img, dante(view="back", pose=dpose, phase=u * 3 if dpose == "run" else clamp((u - kick + .15) / .4)),
+       lerp(120, 185, clamp(u / kick)), lerp(1260, 1215, clamp(u / kick)))
+    if kick <= u < kick + .1:
+        glow_ring(img, 330, 1150, 30 + 300 * (u - kick), .7, (255, 255, 210))
     rainfx(img, u, 50)
     scorebug(img, "0–1" if u >= net else "0–0", "38'")
-    if u >= net and u < net + .1:
+    if net <= u < net + .1:
         img = flash(img, .3, (255, 60, 60))
-    k = spring(u - net - .5, 14, 7) if u > net + .5 else 0
+    k = spring(u - net - .6, 14, 7) if u > net + .6 else 0
     if k > .05:
-        rating_card(img, FW - 150, lerp(1500, 640, clamp(k, 0, 1.1)), "YOU", 81 if u < net + 1.0 else 77,
-                    (170, 60, 60) if u > net + 1.0 else GOLD, face_of(hero), s=1.0)
+        rating_card(img, 150, lerp(1500, 640, clamp(k, 0, 1.1)), "YOU", 81 if u < net + 1.2 else 77,
+                    (170, 60, 60) if u > net + 1.2 else GOLD, face_of(hero), s=1.0)
     ddx, ddy = shake(u, net, .3, 16)
-    return cam(img, 1.0, dx=ddx, dy=ddy)
+    return cam(img, 1.0 + .03 * u / T, FW / 2, 1000, dx=ddx, dy=ddy)
 
 
-def s12_ht(u, T):
-    """(EP13 c03) elevated wide at halfway: the hero walks up the pitch (away, smaller), Leo walks back toward us (bigger)"""
+def s12_shrug(u, T):
+    """(EP13 c04) two faces: Leo talks (shrugs), the hero listens"""
     img = stadium()
-    D = d_of(760)
-    gline(img, [(-60, D), (60, D)])
-    gline(img, [(9.15 * math.cos(a), D + 9.15 * math.sin(a)) for a in [i / 48 * math.tau for i in range(49)] if D + 9.15 * math.sin(a) > .8])
-    k = u / T
-    hy, ly = lerp(980, 820, k), lerp(820, 980, k)
-    for y, sp, x in sorted(((hy, hero(view="back", pose="walk", phase=u * 1.8, gloves=True), lerp(240, 330, k)),
-                            (ly, leo(pose="walk", phase=u * 1.8 + .5, mouth="flat"), lerp(480, 390, k))), key=lambda t: t[0]):
-        P2(img, sp, x, y)
-    rainfx(img, u, 50)
-    scorebug(img, "0–1", "", ht=True, col=(40, 110, 200))
-    return img
-
-
-def s13_gloves(u, T):
-    """close two-shot: the hero holds out the orange gloves, Leo takes them (hands meet), no words"""
-    img = stadium()
-    gline(img, [(-40, 9.0), (40, 9.0)])
-    gline(img, [(9.15 * math.cos(t), 9.0 + 9.15 * math.sin(t)) for t in [i / 48 * math.tau for i in range(49)]
-                if 9.0 + 9.15 * math.sin(t) > 1.0])
-    S = 11
-    give, take, back = .5, 1.3, 2.0
-    hero_pose = "carryL" if give <= u < back else "stand"
-    leo_pose = "carryR" if take - .4 <= u < back + .4 else "stand"
-    spr(img, hero(pose=hero_pose, gloves=False, mouth="sad"), S, 223, 1290)
-    spr(img, leo(pose=leo_pose, gloves=u >= back + .4, look=-1 if u < back else 0), S, 497, 1290)
-    if give <= u < back + .4:
-        hx = 223 + 12 * S if u < take else 497 - 13 * S
-        paste(img, glove_sprite(), 4, hx, 1290 - 20 * S + 52)
+    for i, (fn, x) in enumerate(((leo_angry, 200), (hero, 520))):
+        talking = i == 0
+        mouth = ("open" if int(u * 7) % 2 else "smile") if talking else "sad"
+        kw = {"gloves": True} if fn is hero else {}
+        sp = fn(mouth=mouth, blink=(int(u * 3 + i) % 7 == 0), **kw)
+        lift = int(10 * math.sin(clamp((u - .3) / .5) * math.pi)) if talking else 0     # the shrug
+        spr(img, sp, 14, x, 1260 + int(2 * math.sin(u * 3 + i)) - lift)
     rainfx(img, u, 60)
-    return cam(img, 1 + .05 * u / T, FW / 2, 1000)
+    scorebug(img, "0–1", "39'")
+    return cam(img, 1 + .05 * u / T, FW / 2, 900)
 
 
-# ---- second half (hero up front, Leo in goal)
-def s14_striker(u, T):
-    """(EP13 c13) side-on tracking: the hero, no gloves, runs with the ball — now a striker"""
-    off = -u * 800
-    img = stadium_pan(off)
-    touch_lines(img, off)
-    tap = (u * 2.6) % 1
-    P2(img, hero(pose="run", phase=u * 3.2, gloves=False, mouth="open"), 380, 1200)
-    ball2(img, 380 - 70 - 50 * ease_out(clamp(tap / .6)), 1200)
-    speed(img, 600, 1000, n=12, a=80, r0=60, r1=300, seed=14)
-    rainfx(img, u, 50)
-    scorebug(img, "0–1", "60'")
-    return img
-
-
-def pitch_ahead2():
-    return goal_bg(FW / 2, 640)
-
-
-def s15_kai(u, T):
-    """(EP13 c05/c08) over the hero's shoulder: he shoots, Kai dives and holds it; then wide: the hero alone"""
-    if u < 2.0:
-        img = pitch_ahead2()
-        kick = .55
-        kx, ky = FW / 2, 648
-        dv = clamp((u - kick - .25) / .35)
-        if u < kick + .25:
-            P2(img, kai(pose="ready"), kx, ky)
-        elif dv < 1:
-            P2(img, kai(pose="reach"), lerp(kx, kx - 60, dv), ky - 30 * math.sin(math.pi * dv), rot=60 * dv)
-        else:
-            P2(img, kai(pose="catch"), kx - 60, ky)
-        if u < kick:
-            ball2(img, 420, 1210)
-        elif u < kick + .6:
-            w = (u - kick) / .6
-            ball2(img, lerp(420, kx - 70, w), lerp(1210, ky, w), z=lerp(0, 40, w) + 260 * 4 * w * (1 - w))
-        if kick + .6 <= u < kick + .85:
-            glow_ring(img, kx - 60, ky - 40, 20 + 160 * (u - kick - .6), .7, (255, 255, 210))
-        spr(img, hero(view="back", pose="kick" if u < kick + .3 else "stand", phase=clamp(u / kick), gloves=False), 16, 300, 1450)
-        rainfx(img, u, 50)
-        scorebug(img, "0–1", "71'")
-        return img
-    v = u - 2.0                                       # wide: alone up front — a yellow ring, nobody near
-    img = goal_bg(FW / 2, 640)
-    P2(img, kai(pose="stand"), FW / 2, 650)
-    P2(img, dante(pose="ready"), 250, 780)
-    P2(img, hero(pose="stand", gloves=False, mouth="sad"), 420, 860)
-    dd = ImageDraw.Draw(img, "RGBA")
-    r = 150 + 10 * math.sin(v * 4)
-    dd.ellipse([420 - r, 860 - r * .35, 420 + r, 860 + r * .35], outline=(250, 206, 40, 220), width=5)
-    label(img, (560, 760), "ALONE", col=BLUE)
-    rainfx(img, u, 50)
-    scorebug(img, "0–1", "78'")
-    return cam(img, 1 + .05 * v / (T - 2), 420, 800)
-
-
-def s16_clock(u, T):
+def s13_clock(u, T):
     img = stadium().filter(ImageFilter.GaussianBlur(4))
     d = ImageDraw.Draw(img)
     k = spring(u, 15, 7)
@@ -670,46 +584,80 @@ def s16_clock(u, T):
         d.text((FW / 2 - 130, 590), "S", font=font(800, 56), fill=(160, 160, 175), anchor="mm")
         d.text((FW / 2, 590), "0–1", font=font(800, 80), fill=C_W, anchor="mm")
         d.text((FW / 2 + 130, 590), "D", font=font(800, 56), fill=ORANGE, anchor="mm")
-        sec = 56 + int(u * 3)
-        mm, ss = (88, sec) if sec < 60 else (89, sec - 60)
+        sec = 54 + int(u * 3)
+        mm, ss = (43, sec) if sec < 60 else (44, sec - 60)
         d.rounded_rectangle([FW / 2 - 110, 650, FW / 2 + 110, 720], 14, fill=(200, 40, 50))
         d.text((FW / 2, 686), f"{mm}:{ss:02d}", font=font(800, 44), fill=C_W, anchor="mm")
     rainfx(img, u, 50)
     return cam(img, 1 + .08 * u / T, FW / 2, 640)
 
 
-def s17_ots(u, T):
-    """(EP13 c12) over the hero's shoulder, ball at his feet: Dante in front shadowing him, Kai far off his line"""
-    img = pitch_ahead2()
-    d = ImageDraw.Draw(img)
-    ky_ = 790 + 30 * ease(u / T)
-    P2(img, kai(pose="ready"), FW / 2 + 130, ky_)                          # well out of his goal (goal line at 640)
-    dxp = 300 + 40 * math.sin(u * 2.2)
-    P2(img, dante(pose="ready", mouth="flat"), dxp, 940)
-    over_head(img, dxp, 940 - 30 * sc(940), 84, s=1.0)
-    label(img, (FW / 2 + 130, ky_ - 40 * sc(ky_) - 16), "OFF HIS LINE", col=R_)
-    label(img, (FW / 2 - 90, 590), "EMPTY GOAL", col=YLW, size=22)
-    tap = (u * 2.2) % 1
-    spr(img, hero(view="back", pose="run", phase=u * 2.2, gloves=False), 16, 300, 1470)
-    ball2(img, 480, 1262 - 26 * ease_out(clamp(tap / .6)))
+def s14_catch(u, T):
+    """(EP13 c12) over Dante's shoulder: he shoots again, the hero catches it clean at the chest"""
+    img = goal_bg(FW / 2, 640)
+    shot, arrive = .9, 1.3
+    kx, ky = FW / 2 + 10, 700
+    caught = u >= arrive
+    P2(img, hero(pose="catch" if u > shot + .15 else "ready", gloves=True, mouth="flat" if not caught else "smile"), kx, ky)
+    s = sc(ky)
+    chest = ky - 22 * s
+    if u < shot:
+        tap = (u * 2.6) % 1
+        ball2(img, 440, 1222 - 22 * ease_out(clamp(tap / .6)))
+    elif not caught:
+        w = (u - shot) / (arrive - shot)
+        bx = lerp(440, kx, w); gy_ = lerp(1222, ky, w)
+        z = lerp(0, ky - chest, w) + 60 * math.sin(math.pi * w)
+        ball2(img, bx, gy_, z)
+    else:
+        ball2(img, kx, ky, ky - chest, k=1.0)
+    if arrive <= u < arrive + .3:
+        glow_ring(img, kx, chest, 20 + 200 * (u - arrive), .7, (255, 255, 210))
+    spr(img, dante(view="back", pose="run" if u < shot - .2 else "kick", phase=u * 3 if u < shot - .2 else clamp((u - shot + .2) / .4)), sc(1262), 250, 1262)
     rainfx(img, u, 50)
-    scorebug(img, "0–1", "89'")
-    return cam(img, 1 + .05 * u / T, FW / 2, 900)
+    scorebug(img, "0–1", "44'")
+    dx, dy = shake(u, arrive, .15, 6)
+    return cam(img, 1 + .05 * u / T, FW / 2, 900, dx=dx, dy=dy)
 
 
-def s18_leo_up(u, T):
-    """(EP13 c01, mirrored story) frontal: Leo in the orange gloves leaves his EMPTY goal and sprints at us"""
-    img = goal_bg(FW / 2, 700)
-    label(img, (FW / 2, 520), "EMPTY", col=R_)
-    y = lerp(720, 1180, ease_in_out(u / T) * .6 + .4 * u / T)
-    P2(img, leo(pose="run", phase=u * 3.4, gloves=True, mouth="open"), FW / 2, y)
-    rainfx(img, u, 60)
-    scorebug(img, "0–1", "89'")
+def s15_lookup(u, T):
+    """over the KEEPER's shoulder, ball in his gloves: Dante a few metres ahead, Leo out left, Kai far out of his goal"""
+    gy = 612                                       # their goal ~36 m away (2 v 2 pitch)
+    img = goal_bg(FW / 2, gy, spot=False)
+    kai_y = lerp(640, 652, ease(u / T))
+    P2(img, kai(pose="ready"), FW / 2 + 40, kai_y)
+    label(img, (FW / 2 + 40, kai_y - 70), "OFF HIS LINE", col=R_, size=22)
+    ly = 690
+    P2(img, leo(pose="stand", mouth="flat"), 150, ly)
+    dxp = 430 + 30 * math.sin(u * 2.4)
+    P2(img, dante(pose="ready", mouth="flat"), dxp, 900)
+    over_head(img, dxp, 900 - 30 * sc(900), 84, s=1.0)
+    hero_sp = hero(view="back", pose="stand", gloves=True)
+    spr(img, hero_sp, 16, 300, 1470 + int(3 * math.sin(u * 2)))
+    ball2(img, 300 + 160, 1262, 0, k=1.0)            # ball at his feet: he has put it down, ready to go
+    rainfx(img, u, 50)
+    scorebug(img, "0–1", "44'")
+    return cam(img, 1 + .06 * u / T, FW / 2, 800)
+
+
+def s16_leo_run(u, T):
+    """(EP13 c13) side-on tracking: Leo sprints up the pitch for the first time, calling for the ball"""
+    off = u * 820
+    img = stadium_pan(off)
+    touch_lines(img, off)
+    P2(img, leo(view="side", pose="run", phase=u * 3.4, mouth="open" if int(u * 5) % 2 else "flat"), 360, 1190)
+    speed(img, 140, 1000, n=14, a=80, r0=60, r1=300, seed=16)
+    if u > .9:
+        k = spring(u - .9, 14, 7)
+        d = ImageDraw.Draw(img)
+        d.text((560, 760), "HERE!", font=font(800, max(10, int(64 * min(k, 1.2)))), fill=YLW, anchor="mm", stroke_width=7, stroke_fill=OL)
+    rainfx(img, u, 50)
+    scorebug(img, "0–1", "44'")
     return img
 
 
-def s19_tactic(u, T):
-    """top-down tactical board on the navy: three options drawn one after another"""
+def s17_tactic(u, T):
+    """top-down board: our goal at the BOTTOM, the hero holds it; three options drawn one after another"""
     img = new(); checker(img)
     d = ImageDraw.Draw(img)
     x0, y0, x1, y1 = 70, 330, FW - 70, 1060
@@ -717,47 +665,51 @@ def s19_tactic(u, T):
     for i in range(8):
         if i % 2:
             d.rectangle([x0 + 6, y0 + 6 + i * (y1 - y0) / 8, x1 - 6, y0 + (i + 1) * (y1 - y0) / 8], fill=(40, 124, 68))
-    W = lambda X, Y: (lerp(x0 + 20, x1 - 20, Y / 68), lerp(y0 + 20, y1 - 20, X / 60))   # X 0..60 top->bottom
-    gx0, gy0 = W(0, 28.5); gx1, _ = W(0, 39.5)
-    d.rectangle([gx0, y0 - 8, gx1, y0 + 6], fill=C_W)                                      # their goal at the top
-    a, b = W(16.5, 14), W(0, 54)
-    d.rectangle([a[0], y0 + 6, b[0], a[1]], outline=C_W, width=3)
-    d.line([(x0 + 6, W(52.5, 0)[1]), (x1 - 6, W(52.5, 0)[1])], fill=C_W, width=3)
+    L_ = 40.0
+    W = lambda X, Y: (lerp(x0 + 20, x1 - 20, Y / 30), lerp(y0 + 20, y1 - 20, X / L_))   # X 0 (their goal) .. 40 (ours)
+    for X in (0, L_):
+        a, b = W(X, 12), W(X, 18)
+        yy = y0 - 2 if X == 0 else y1 - 6
+        d.rectangle([a[0], yy, b[0], yy + 8], fill=C_W)
+    for X0, X1 in ((0, 7), (L_ - 7, L_)):
+        a, b = W(X0, 7), W(X1, 23)
+        d.rectangle([a[0], a[1], b[0], b[1]], outline=C_W, width=3)
+    mid = W(L_ / 2, 0)[1]
+    d.line([(x0 + 6, mid), (x1 - 6, mid)], fill=C_W, width=3)
+    d.ellipse([FW / 2 - 70, mid - 70, FW / 2 + 70, mid + 70], outline=C_W, width=3)
+
     def dot(X, Y, col, n, ring=None):
         p = W(X, Y)
         d.ellipse([p[0] - 22, p[1] - 22, p[0] + 22, p[1] + 22], fill=col, outline=OL, width=4)
         d.text(p, str(n), font=font(800, 20), fill=OL if sum(col) > 400 else C_W, anchor="mm")
         if ring:
-            d.ellipse([p[0] - 32, p[1] - 32, p[0] + 32, p[1] + 32], outline=ring, width=4)
-    leoX = lerp(58, 44, clamp(u / T))
-    dot(13, 34, (150, 100, 210), 1)
-    dot(21, 33 + 2 * math.sin(u * 3), (30, 30, 38), 11)
-    dot(27, 34, (40, 168, 74), 0, ring=YLW)
-    dot(leoX, 20, (128, 128, 140), 9)
-    hp = W(27, 34)
+            r = 32 + 4 * math.sin(u * 6)
+            d.ellipse([p[0] - r, p[1] - r, p[0] + r, p[1] + r], outline=ring, width=4)
+    leoX = lerp(24, 16, clamp(u / T))
+    dot(9, 15, (150, 100, 210), 1)                            # Kai, off his line
+    dot(32, 15 + 1.5 * math.sin(u * 3), (30, 30, 38), 11)     # Dante pressing
+    dot(38, 15, (40, 168, 74), 0, ring=YLW)                   # you, ball in hand
+    dot(leoX, 5, (128, 128, 140), 9)                          # Leo running up the left
     for i, (t0, lab, col) in enumerate(((.2, "SHOOT", YLW), (1.0, "DRIBBLE", TEAL), (1.8, "PASS", (250, 140, 60)))):
         k = clamp((u - t0) / .6)
         if k <= 0:
             continue
+        js = [j / 24 for j in range(int(24 * k) + 1)]
         if lab == "SHOOT":
-            pts = [W(lerp(27, 0, s), lerp(34, 33, s)) for s in [j / 20 for j in range(int(20 * k) + 1)]]
-            pts = [(x + 60 * math.sin(math.pi * j / 20), y) for j, (x, y) in enumerate(pts)]
+            pts = [W(lerp(38, 0, s), 15 + 5 * math.sin(math.pi * s)) for s in js]
         elif lab == "DRIBBLE":
-            pts = [W(lerp(27, 15, s), 34 - 9 * math.sin(math.pi * s)) for s in [j / 20 for j in range(int(20 * k) + 1)]]
+            pts = [W(lerp(38, 26, s), 15 + 7 * math.sin(math.pi * s)) for s in js]
         else:
-            pts = [W(lerp(27, leoX - 6, s), lerp(34, 20, s)) for s in [j / 20 for j in range(int(20 * k) + 1)]]
+            pts = [W(lerp(38, leoX - 4, s), lerp(15, 5, s)) for s in js]
         if len(pts) > 1:
             d.line(pts, fill=OL, width=14); d.line(pts, fill=col, width=8)
             ex, ey = pts[-1]
-            ox_, oy_ = {"SHOOT": (0, -34), "DRIBBLE": (-110, 0), "PASS": (-70, 30)}[lab]
+            ox_, oy_ = {"SHOOT": (0, -34), "DRIBBLE": (70, 0), "PASS": (0, -36)}[lab]
             d.text((ex + ox_, ey + oy_), lab, font=font(800, 30), fill=col, anchor="mm", stroke_width=5, stroke_fill=OL)
-    if u > 2.4:
-        p = hp; r = 34 + 8 * math.sin(u * 6)
-        d.ellipse([p[0] - r, p[1] - r, p[0] + r, p[1] + r], outline=YLW, width=4)
     return cam(img, 1 + .06 * u / T, FW / 2, 700)
 
 
-def s20_vote(u, T):
+def s18_vote(u, T):
     img = new(); checker(img)
     d = ImageDraw.Draw(img)
     d.rounded_rectangle([70, 330, FW - 70, 396], 30, fill=(12, 16, 40), outline=(230, 232, 245), width=4)
@@ -766,7 +718,8 @@ def s20_vote(u, T):
     word = words[wi]
     n = int(len(word) * clamp((u % 1.1) / .5))
     d.text((104, 363), word[:n] + ("|" if int(u * 4) % 2 else ""), font=font(800, 30), fill=YLW, anchor="lm")
-    for i, (x, lab, col, sub) in enumerate(((130, "SHOOT", YLW, ("KAI MAY", "GET BACK")), (360, "DRIBBLE", TEAL, ("DANTE", "IS 84")), (590, "PASS", (250, 140, 60), ("LOSE IT =", "EMPTY GOAL")))):
+    for i, (x, lab, col, sub) in enumerate(((130, "SHOOT", YLW, ("40 M OUT.", "KAI GETS BACK?")), (360, "DRIBBLE", TEAL, ("DANTE IS 84.", "LOSE IT = GOAL")),
+                                            (590, "PASS", (250, 140, 60), ("LEO NEVER", "PASSED TO YOU")))):
         k = spring(u - i * .12, 13, 7) if u > i * .12 else 0
         if k < .05:
             continue
@@ -774,13 +727,13 @@ def s20_vote(u, T):
         y = 640 + 8 * math.sin(u * 3 + i * 2)
         d.rounded_rectangle([x - w / 2, y - h / 2, x + w / 2, y + h / 2], 18, fill=(14, 20, 50), outline=col, width=6)
         if k > .7:
-            mini = {"SHOOT": hero(view="back", pose="kick", phase=.6, gloves=False), "DRIBBLE": hero(pose="run", phase=.25, gloves=False),
-                    "PASS": leo(pose="run", phase=.3, gloves=True)}[lab]
+            mini = {"SHOOT": hero(pose="kick", phase=.7, gloves=True), "DRIBBLE": hero(view="side", pose="run", phase=.25, gloves=True),
+                    "PASS": leo(view="side", pose="run", phase=.3)}[lab]
             paste(img, mini, 5, x, y + 60)
             d = ImageDraw.Draw(img)
             d.text((x, y + 110), lab, font=font(800, 34), fill=col, anchor="mm", stroke_width=3, stroke_fill=OL)
             for j, ln in enumerate(sub):
-                d.text((x, y + 160 + 28 * j), ln, font=font(800, 22), fill=C_W, anchor="mm", stroke_width=3, stroke_fill=OL)
+                d.text((x, y + 152 + 28 * j), ln, font=font(800, 20), fill=C_W, anchor="mm", stroke_width=3, stroke_fill=OL)
     secs = 59 - int(u)
     d.rounded_rectangle([FW / 2 - 190, 890, FW / 2 + 190, 940], 12, fill=(200, 40, 50))
     d.text((FW / 2, 915), f"VOTE CLOSES IN 23:59:{secs:02d}", font=font(800, 22), fill=C_W, anchor="mm")
@@ -803,7 +756,7 @@ def s_outro(u, T):
 
 
 SCENE_FNS = [s01_hook, s02_doctor, s03_fix, s04_leo, s05_tunnel, s06_cards, s07_vs, s08_rule, s09_past_leo, s10_save1,
-             s11_goal, s12_ht, s13_gloves, s14_striker, s15_kai, s16_clock, s17_ots, s18_leo_up, s19_tactic, s20_vote]
+             s11_goal, s12_shrug, s13_clock, s14_catch, s15_lookup, s16_leo_run, s17_tactic, s18_vote]
 SCENES = [(LINES[i][0], LINES[i][1] - LINES[i][0], f) for i, f in enumerate(SCENE_FNS)] + [(PLAN_END, TOTAL - PLAN_END, s_outro)]
 
 _VO = os.path.join(HERE, "vo", "lines.json")
@@ -887,7 +840,7 @@ def storyboard(out):
     picks = []
     for i, (s0, T, fn) in enumerate(SCENES[:-1]):
         fr = [.5]
-        if fn in (s01_hook, s02_doctor, s03_fix, s15_kai, s11_goal, s13_gloves):
+        if fn in (s01_hook, s02_doctor, s03_fix, s14_catch, s11_goal, s15_lookup, s04_leo, s09_past_leo):
             fr = [.2, .8] if fn is not s01_hook else [.05, .5, .9]
         for f in fr:
             picks.append((i + 1, s0 + T * f, LINES[i][2].replace(" / ", " ").replace("/", " ")))

@@ -90,6 +90,9 @@ def person(kit=None, skin="light", hair="dark", style="short", pose="stand", vie
            blink=False, mouth="flat", look=0, gloves=False, bracelet=False, extra=None, trousers=False):
     """returns an RGBA sprite (W=24 x H=34 incl. 3px margin) with outline. extra: list of callables(d)"""
     W, H = 24, 39
+    if view in ("side", "sideL"):
+        im = _side_person(kit, skin, hair, style, pose, phase, blink, mouth, gloves, bracelet, extra, trousers)
+        return im.transpose(Image.FLIP_LEFT_RIGHT) if view == "sideL" else im
     im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
     sk, skd = SKIN[skin]
@@ -335,6 +338,101 @@ def person(kit=None, skin="light", hair="dark", style="short", pose="stand", vie
     if pose in ("dive", "lying"):
         im = im.rotate(-90 if pose == "lying" else -70, resample=Image.NEAREST, expand=True)
     return im
+
+
+def _side_person(kit, skin, hair, style, pose, phase, blink, mouth, gloves, bracelet, extra, trousers):
+    """profile sprite facing screen-RIGHT (run / walk / carry). Near side = his LEFT side."""
+    W, H = 24, 39
+    im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    sk, skd = SKIN[skin]
+    hc = HAIR[hair]
+    kit = kit or Kit((60, 120, 200), (30, 34, 50), (60, 120, 200))
+    ox, oy = 3, 10
+    legc = kit.shorts if trousers else sk
+    R = lambda x0, y0, x1, y1, c: d.rectangle([ox + min(x0, x1), oy + min(y0, y1), ox + max(x0, x1), oy + max(y0, y1)], fill=c)
+    P = lambda x, y, c: d.point((ox + x, oy + y), fill=c)
+    amp = 1.0 if pose == "run" else .55
+    lean = 1 if pose == "run" else 0
+
+    def seg(x0, y0, x1, y1, c, w=2):
+        n = max(abs(x1 - x0), abs(y1 - y0), 1)
+        for i in range(int(n) + 1):
+            x = round(lerp(x0, x1, i / n)); y = round(lerp(y0, y1, i / n))
+            R(x, y, x + w - 1, y, c)
+
+    def leg(sv, far):
+        tone = (lambda c: shade(c, .78)) if far else (lambda c: c)
+        sv *= amp
+        hx, hy = 7, 18
+        if sv >= 0:                                   # swinging forward: knee up and ahead, shin reaching out
+            kx, ky = hx + 3 * sv, 21 - 1.5 * sv
+            fx, fy = kx + 1 + 2 * sv, 26 - 1 * sv
+        else:                                         # pushing back: heel kicks up behind
+            kx, ky = hx + 1.5 * sv, 21
+            fx, fy = kx - 3 * (-sv), 26 + 3.5 * sv
+        seg(hx, hy, kx, ky, tone(legc))
+        seg(kx, ky, fx, fy, tone(kit.socks))
+        R(fx, fy, fx + 3, fy + 1, OL); R(fx + 1, fy, fx + 3, fy, (70, 70, 80))
+
+    def arm(sv, far):
+        sv *= amp
+        tone = (lambda c: shade(c, .78)) if far else (lambda c: c)
+        sx, sy = 8 + lean, 9
+        if pose in ("carry",):
+            hx, hy = 10 + lean, 15
+        else:
+            hx, hy = sx + 4 * sv, 13 - 2 * abs(sv) * (1 if sv > 0 else 0)
+        ex, ey = (sx + hx) / 2 - (1 if sv > 0 else -1) * (1 if pose == "run" else 0), (sy + hy) / 2 + 1
+        seg(sx, sy, ex, ey, tone(kit.sleeve))
+        seg(ex, ey, hx, hy, tone(sk))
+        if gloves:
+            R(hx - 1, hy - 1, hx + 1, hy + 1, tone((252, 140, 27)))
+        if bracelet and far:
+            bx, by = round(lerp(ex, hx, .6)), round(lerp(ey, hy, .6))
+            R(bx, by, bx + 1, by, (225, 30, 40))
+
+    t = phase * math.tau
+    s1 = math.sin(t)
+    arm(s1, True); leg(-s1, True)                     # far side (darker)
+    R(4, 15, 10, 18, kit.shorts); R(4, 15, 5, 18, shade(kit.shorts))
+    R(4 + lean, 8, 10 + lean, 15, kit.shirt); R(4 + lean, 8, 5 + lean, 15, shade(kit.shirt))
+    leg(s1, False)
+    # head
+    hx0 = 4 + lean
+    R(hx0, 0, hx0 + 8, 7, sk); P(hx0 + 9, 4, sk); R(hx0, 5, hx0 + 2, 7, skd)
+    if style == "flat":
+        R(hx0 - 1, -2, hx0 + 8, 1, hc); R(hx0 - 1, 2, hx0 + 2, 5, hc)
+    elif style in ("bob", "bob2", "pony"):
+        R(hx0 - 1, -1, hx0 + 8, 1, hc); R(hx0 - 1, 2, hx0 + 3, 7, hc)
+    elif style == "bald":
+        R(hx0 - 1, 2, hx0 + 2, 5, hc)
+    elif style == "none":
+        pass
+    elif style == "curly":
+        R(hx0 - 1, -2, hx0 + 8, 1, hc); R(hx0 - 2, 1, hx0 + 2, 5, hc)
+        for x in range(hx0 - 1, hx0 + 9, 2):
+            P(x, -3, hc)
+    else:
+        R(hx0 - 1, -1, hx0 + 8, 1, hc); R(hx0 - 1, 2, hx0 + 2, 5, hc); P(hx0 + 8, 2, hc)
+    P(hx0 + 4, 4, skd)                                 # ear
+    if blink:
+        P(hx0 + 7, 4, OL)
+    else:
+        P(hx0 + 7, 3, EYE_TOP[0]); P(hx0 + 7, 4, OL)
+    R(hx0 + 5, 2, hx0 + 7, 2, shade(hc, .8))           # brow
+    if mouth == "open":
+        R(hx0 + 7, 6, hx0 + 8, 7, (150, 40, 50))
+    else:
+        P(hx0 + 8, 6, (170, 80, 80))
+    arm(-s1, False)                                    # near arm in front of the body
+    if extra:
+        for fn in extra:
+            try:
+                fn(d, ox + lean, oy, "side")
+            except TypeError:
+                pass
+    return outline(im)
 
 
 def grandad(pose="sit", blink=False, mouth="smile", tube=False, look=0):

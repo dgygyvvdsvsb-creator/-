@@ -11,6 +11,40 @@ from pitch3d import *
 from cast10 import P as _P, _hair
 import cast10
 
+_old_hair = cast10._hair
+
+
+def _hair_side(kind, hc, hl=None):
+    """cast10 hair + a profile version (view 'side': face to screen-right, head spans x 4..12)"""
+    front = _old_hair(kind, hc, hl)
+
+    def fn(d, ox, oy, view="front"):
+        if view != "side":
+            return front(d, ox, oy, view)
+        R = lambda x0, y0, x1, y1, c: d.rectangle([ox + x0, oy + y0, ox + x1, oy + y1], fill=c)
+        P = lambda x, y, c: d.point((ox + x, oy + y), fill=c)
+        if kind == "hero":
+            R(3, -1, 12, 1, hc); R(3, 2, 6, 4, hc)
+            for i, x in enumerate(range(3, 13, 2)):
+                R(x, -3 + (i % 2), x, -2, hc)
+        elif kind == "long":
+            R(3, -2, 12, 1, hc); R(3, -1, 7, 7, hc)
+        elif kind == "buzz":
+            R(4, -1, 12, 0, hc)
+        elif kind == "flat":
+            R(3, -3, 12, 0, hc); R(3, 1, 5, 3, hc)
+        elif kind in ("bob", "bob2"):
+            R(3, -2, 12, 1, hc); R(3, 2, 7, 6, hc)
+            if kind == "bob":
+                R(3, 0, 12, 0, (222, 40, 44))
+        else:
+            R(3, -1, 12, 1, hc); R(3, 2, 6, 4, hc)
+    return fn
+
+
+cast10._hair = _hair_side
+_hair = _hair_side
+
 ORANGE = (250, 132, 30)
 COAT = (236, 238, 244)
 MEDIC = (240, 196, 40)
@@ -30,6 +64,11 @@ def _bastian_details(young=False, kneel=False):
             return
         R = lambda x0, y0, x1, y1, c: d.rectangle([ox + x0, oy + y0, ox + x1, oy + y1], fill=c)
         Pt = lambda x, y, c: d.point((ox + x, oy + y), fill=c)
+        if view == "side":                                                   # profile: coat over the body
+            R(4, 8, 10, 20, COAT); R(4, 8, 5, 20, (210, 212, 222)); R(10, 9, 10, 12, (70, 80, 110))
+            R(8, 12, 10, 12, (220, 40, 50)); Pt(9, 11, (220, 40, 50)); Pt(9, 13, (220, 40, 50))
+            R(11, 6, 12, 6, (120, 120, 128))                                 # moustache
+            return
         if view != "front":
             R(4, 15, 13, 20, COAT); R(11, 15, 13, 20, (210, 212, 222))      # coat tails from behind
             return
@@ -47,6 +86,12 @@ def _bastian_details(young=False, kneel=False):
 def _bag(pose, phase):
     """black medical bag in his left hand (screen-right in front view), moves with the hand"""
     def fn(d, ox, oy, view="front"):
+        R = lambda x0, y0, x1, y1, c: d.rectangle([ox + x0, oy + y0, ox + x1, oy + y1], fill=c)
+        if view == "side":                                                   # bag swinging in the near hand
+            hy = 14 + int(round(math.sin(phase * math.tau) * 1))
+            hx = 9 - int(round(math.sin(phase * math.tau) * 3))
+            R(hx - 2, hy + 1, hx + 3, hy + 5, (40, 30, 28)); R(hx, hy + 2, hx + 1, hy + 4, (220, 40, 50)); R(hx - 1, hy + 3, hx + 2, hy + 3, (220, 40, 50))
+            return
         if view != "front" or pose.startswith("kneel"):
             return
         hy = 15
@@ -73,6 +118,8 @@ def medic(dark=True, **kw):
 
     def det(d, ox, oy, view="front"):
         R = lambda x0, y0, x1, y1, c: d.rectangle([ox + x0, oy + y0, ox + x1, oy + y1], fill=c)
+        if view == "side":
+            R(4, 12, 10, 12, (90, 90, 100)); return
         R(3, 12, 14, 12, (90, 90, 100))                                   # reflective stripe
         if view == "front":
             R(8, 9, 8, 11, (220, 40, 50)); R(7, 10, 9, 10, (220, 40, 50))
@@ -81,6 +128,8 @@ def medic(dark=True, **kw):
 
 
 def _angry(d, ox, oy, view="front"):
+    if view == "side":
+        d.point((ox + 10, oy + 2), fill=OL); d.point((ox + 11, oy + 3), fill=OL); return
     if view != "front":
         return
     Pt = lambda x, y, c: d.point((ox + x, oy + y), fill=c)
