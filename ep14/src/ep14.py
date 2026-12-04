@@ -190,8 +190,14 @@ def stadium_pan(off):
     return img
 
 
-def touch_lines(img, off):
-    pass
+def touch_lines(img, off, X0=6.0, py=1200):
+    """side tracking from the near touchline: the halfway line (runs away from us, converges to the horizon)
+    and the centre circle slide past with the camera. off = screen shift at the runner's depth (py)."""
+    camX = off * d_of(py) / F_
+    Xl = X0 - camX
+    gline(img, [(Xl, dm) for dm in (1.2, 2, 4, 8, 16, 32, 70)])
+    pts = [(Xl + 9.15 * math.cos(t), 34 + 9.15 * math.sin(t)) for t in [i / 40 * math.tau for i in range(41)]]
+    gline(img, pts, w=.16)
 
 
 def ease(x):
@@ -279,7 +285,7 @@ def s02_doctor(u, T):
     if u < 1.6:
         off = u * 900
         img = stadium_pan(off)
-        touch_lines(img, off * 1.6)
+        touch_lines(img, off)
         P2(img, bastian(pose="run", phase=u * 3.6, mouth="flat"), 360, 1190)
         speed(img, 140, 1000, n=14, a=80, r0=60, r1=300, seed=14)
         rainfx(img, u)
@@ -450,7 +456,7 @@ def s09_past_leo(u, T):
     """(EP13 c13) side-on tracking: Dante dribbles past Leo, who just stands there"""
     off = u * 700
     img = stadium_pan(off)
-    touch_lines(img, off * 1.6)
+    touch_lines(img, off)
     lx = 1000 - u * 330                          # Leo stands still -> slides through the frame with the pitch
     P2(img, leo(pose="stand", look=-1 if lx < 300 else 1), lx, 1150)
     tap = (u * 2.6) % 1
@@ -507,11 +513,19 @@ def s11_goal(u, T):
     else:
         k = clamp((u - s1) / (parry - s1))
         x = lerp(FW / 2, FW / 2 + 170, ease_out(k))
-        if u < 1.0:
-            ld = lowdive.hero_lowdive()
-            spr(img, ld, s * .95, x + 40, gy + 4 - 30 * math.sin(math.pi * min(1, k)))
-        else:
-            P2(img, lying_of(hero, gloves=True, mouth="sad"), x + 20, gy + 6, sh=False)
+        land = parry + .18
+        if u < land:                                     # take-off -> fully stretched, flying to his left (screen right)
+            f = clamp((u - s1) / (land - s1))
+            cxb = lerp(FW / 2, FW / 2 + 150, ease_out(f))
+            lift = .3 * F_ / d_of(gy) * math.sin(math.pi * f)           # low shot: 0.3 m at the top of the dive
+            ang = lerp(-20, -88, ease_out(clamp(f * 1.6)))
+            sp = hero(pose="reach", gloves=True, mouth="open").rotate(ang, resample=Image.NEAREST, expand=True)
+            shadow(img, cxb, gy - 2, 34 * s, 5 * s, 110)
+            spr(img, sp, s, cxb, gy + 2 * s - lift)
+        else:                                            # landed on his side, on the grass
+            sp = hero(pose="reach", gloves=True, mouth="sad").rotate(-90, resample=Image.NEAREST, expand=True)
+            shadow(img, FW / 2 + 150, gy - 2, 34 * s, 5 * s, 110)
+            spr(img, sp, s, FW / 2 + 150, gy + 2 * s)
     # Dante: runs in from the bottom left, then taps in
     if u < tap:
         dx_, dy_ = lerp(170, 300, clamp(u / tap)), lerp(1240, 1120, clamp(u / tap))
@@ -521,9 +535,9 @@ def s11_goal(u, T):
     if u < s1:
         bx, bgy, z = 250, 1200, 0
     elif u < parry:
-        w = (u - s1) / (parry - s1); bx, bgy, z = lerp(250, FW / 2 + 230, w), lerp(1200, gy, w), 20 * w
+        w = (u - s1) / (parry - s1); bx, bgy, z = lerp(250, FW / 2 + 300, w), lerp(1200, gy, w), 40 * w
     elif u < tap:
-        w = (u - parry) / (tap - parry); bx, bgy, z = lerp(FW / 2 + 230, 330, w), lerp(gy, 1080, w), 120 * 4 * w * (1 - w)
+        w = (u - parry) / (tap - parry); bx, bgy, z = lerp(FW / 2 + 300, 330, w), lerp(gy, 1080, w), 120 * 4 * w * (1 - w)
     elif u < net:
         w = (u - tap) / (net - tap); bx, bgy, z = lerp(330, FW / 2 - 80, w), lerp(1080, gy - 40, w), 60 * w
     else:
@@ -535,7 +549,7 @@ def s11_goal(u, T):
     if u < net:
         ball2(img, bx, bgy, z)
     if parry <= u < parry + .25:
-        glow_ring(img, FW / 2 + 220, gy - 30, 40 + 260 * (u - parry), .7, (255, 255, 210))
+        glow_ring(img, FW / 2 + 300, gy - 60, 40 + 260 * (u - parry), .7, (255, 255, 210))
     rainfx(img, u, 50)
     scorebug(img, "0–1" if u >= net else "0–0", "38'")
     if u >= net and u < net + .1:
@@ -567,6 +581,9 @@ def s12_ht(u, T):
 def s13_gloves(u, T):
     """close two-shot: the hero holds out the orange gloves, Leo takes them (hands meet), no words"""
     img = stadium()
+    gline(img, [(-40, 9.0), (40, 9.0)])
+    gline(img, [(9.15 * math.cos(t), 9.0 + 9.15 * math.sin(t)) for t in [i / 48 * math.tau for i in range(49)]
+                if 9.0 + 9.15 * math.sin(t) > 1.0])
     S = 11
     give, take, back = .5, 1.3, 2.0
     hero_pose = "carryL" if give <= u < back else "stand"
@@ -585,7 +602,7 @@ def s14_striker(u, T):
     """(EP13 c13) side-on tracking: the hero, no gloves, runs with the ball — now a striker"""
     off = -u * 800
     img = stadium_pan(off)
-    touch_lines(img, off * 1.6)
+    touch_lines(img, off)
     tap = (u * 2.6) % 1
     P2(img, hero(pose="run", phase=u * 3.2, gloves=False, mouth="open"), 380, 1200)
     ball2(img, 380 - 70 - 50 * ease_out(clamp(tap / .6)), 1200)
