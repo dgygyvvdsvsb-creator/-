@@ -472,7 +472,7 @@ def s10_save1(u, T):
     """(EP13 c12) over Dante's shoulder: our goal ahead, the hero rushes out and spreads big — SAVE"""
     img = goal_bg(FW / 2, 640)
     d = ImageDraw.Draw(img)
-    shot = 1.3
+    shot = 2.05                                       # SAVE! lands on the word
     ky = lerp(648, 760, ease(u / shot))                # he comes off his line toward us
     P2(img, hero(pose="run" if u < shot - .25 else "spread", phase=u * 3, gloves=True, mouth="open" if u > shot else "flat"), FW / 2 + 10, ky)
     dy_ = lerp(0, 40, clamp(u / shot))
@@ -506,7 +506,7 @@ def s11_goal(u, T):
     gy = 980
     img = goal_bg(FW / 2, gy)
     s = sc(gy)
-    kick, line, net = .45, .78, .95
+    kick, line, net = 2.15, 2.75, 2.95                    # timed to the voice: 'you dive… too late. zero-one'
     post = FW / 2 + 300
     # ball path: Dante's foot -> just past the glove on the goal line -> back of the net
     if u < kick:
@@ -553,8 +553,8 @@ def s11_goal(u, T):
         img = flash(img, .3, (255, 60, 60))
     k = spring(u - net - .6, 14, 7) if u > net + .6 else 0
     if k > .05:
-        rating_card(img, 150, lerp(1500, 640, clamp(k, 0, 1.1)), "YOU", 81 if u < net + 1.2 else 77,
-                    (170, 60, 60) if u > net + 1.2 else GOLD, face_of(hero), s=1.0)
+        rating_card(img, 150, lerp(1500, 640, clamp(k, 0, 1.1)), "YOU", 81 if u < net + 1.05 else 77,
+                    (170, 60, 60) if u > net + 1.05 else GOLD, face_of(hero), s=1.0)
     ddx, ddy = shake(u, net, .3, 16)
     return cam(img, 1.0 + .03 * u / T, FW / 2, 1000, dx=ddx, dy=ddy)
 
