@@ -13,7 +13,7 @@ import cast10
 
 ORANGE = (250, 132, 30)
 COAT = (236, 238, 244)
-MEDIC = (44, 150, 112)
+MEDIC = (240, 196, 40)
 PURPLE = (130, 70, 200)
 
 
@@ -73,10 +73,10 @@ def medic(dark=True, **kw):
 
     def det(d, ox, oy, view="front"):
         R = lambda x0, y0, x1, y1, c: d.rectangle([ox + x0, oy + y0, ox + x1, oy + y1], fill=c)
-        R(3, 12, 14, 12, (230, 230, 120))                                   # reflective stripe
+        R(3, 12, 14, 12, (90, 90, 100))                                   # reflective stripe
         if view == "front":
-            R(8, 9, 8, 11, (250, 250, 250)); R(7, 10, 9, 10, (250, 250, 250))
-    return style.person(Kit(MEDIC, (36, 110, 84), (30, 30, 36)), skin="dark" if dark else "light",
+            R(8, 9, 8, 11, (220, 40, 50)); R(7, 10, 9, 10, (220, 40, 50))
+    return style.person(Kit(MEDIC, (200, 150, 30), (30, 30, 36)), skin="dark" if dark else "light",
                         hair="black" if dark else "brown", style="short", extra=[det], **kw)
 
 
