@@ -7,7 +7,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageChops
 
 FW, FH, FPS = 720, 1280, 30
 import os as _os
-FONTDIR = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "fonts") + "/"
+FONTDIR = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "ep10", "src", "fonts") + "/"
 OL = (22, 18, 28)
 EYE_TOP = [OL]
 
