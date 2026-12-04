@@ -44,9 +44,27 @@ def _bastian_details(young=False, kneel=False):
     return fn
 
 
-def bastian(**kw):
+def _bag(pose, phase):
+    """black medical bag in his left hand (screen-right in front view), moves with the hand"""
+    def fn(d, ox, oy, view="front"):
+        if view != "front" or pose.startswith("kneel"):
+            return
+        hy = 15
+        if pose == "run":
+            hy = 13 - int(math.sin(phase * math.tau) * 2)
+        elif pose == "walk":
+            hy = 15 + int(round(math.sin(phase * math.tau)))
+        R = lambda x0, y0, x1, y1, c: d.rectangle([ox + x0, oy + y0, ox + x1, oy + y1], fill=c)
+        R(14, hy + 1, 19, hy + 5, (40, 30, 28)); R(16, hy, 17, hy, (40, 30, 28))
+        R(16, hy + 2, 17, hy + 4, (220, 40, 50)); R(15, hy + 3, 18, hy + 3, (220, 40, 50))
+    return fn
+
+
+def bastian(bag=True, **kw):
     kw.setdefault("trousers", True)
     ex = [_bastian_details(kneel=kw.get("pose", "").startswith("kneel"))]
+    if bag:
+        ex.append(_bag(kw.get("pose", "stand"), kw.get("phase", 0.0)))
     return style.person(Kit(COAT, (56, 62, 80), (36, 36, 44)), skin="brown", hair="grey", style="short", extra=ex, **kw)
 
 
