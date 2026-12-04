@@ -280,6 +280,18 @@ def person(kit=None, skin="light", hair="dark", style="short", pose="stand", vie
                 P(x, 1, shade(hc, 1.35)); P(x - 1, 4, shade(hc, 1.35))
         if style == "bald":
             R(5, -1, 12, 3, sk)
+        if look:   # body faces away, head turned over the shoulder: cheek, one eye and nose show on that side
+            sgn = 1 if look > 0 else -1
+            if sgn > 0:
+                R(10, 2, 12, 7, sk); R(13, 3, 13, 4, sk)              # cheek + nose tip past the head edge
+                R(11, 3, 12, 4, (250, 250, 250)); R(12, 3, 12, 4, (24, 20, 28))   # eye looking right
+                R(10, 1, 12, 1, shade(hc, 0.55))                       # brow
+                R(8, 3, 8, 4, skd)                                     # ear moved toward the back
+            else:
+                R(5, 2, 7, 7, sk); R(4, 3, 4, 4, sk)
+                R(5, 3, 6, 4, (250, 250, 250)); R(5, 3, 5, 4, (24, 20, 28))
+                R(5, 1, 7, 1, shade(hc, 0.55))
+                R(9, 3, 9, 4, skd)
     if extra:
         for fn in extra:
             fn(d, ox, oy)

@@ -1221,10 +1221,11 @@ def s_1v1_v2(t, u, T):
     rz = lerp(6.0, 12.2, ease_in_out(clamp(u / shot_t)))
     rx = lerp(1.4, 0.6, clamp(u / shot_t))
     # chasing defenders (beaten)
-    for X, Z0, n in ((3.4, 5.2, 4), (-2.6, 5.6, 5)):
-        Z = lerp(Z0, Z0 + 5.0, clamp(u / 0.7))
+    for dX, dZ, n in ((1.7, -1.4, 4), (-1.9, -2.6, 5)):    # beaten, chasing just behind the attacker (no stacking)
+        X, Z = rx + dX, rz + dZ + 0.8 * clamp((u - shot_t) / 0.4)
         ground_shadow(img, c, X, Z, 0.35)
-        sprite_at(img, c, ours(n, pose="run", phase=t * 2.6), X, Z, height_m=1.55)
+        # running back toward our goal: body away from camera, head turned to the attacker with the ball
+        sprite_at(img, c, ours(n, view="back", pose="run", phase=t * 2.6, look=-1 if X > rx else 1), X, Z, height_m=1.55)
     # you: rush out from the line, then spread big
     kz = lerp(GZ, 13.6, ease_out(clamp(u / shot_t)))
     spread = u > shot_t - 0.08
