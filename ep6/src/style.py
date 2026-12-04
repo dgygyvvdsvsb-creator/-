@@ -160,7 +160,7 @@ def person(kit=None, skin="light", hair="dark", style="short", pose="stand", vie
     R(7, 8, 10, 8, shade(kit.shirt, 0.6))  # collar
     if view == "back" and kit.number is not None:
         _num(d, ox + 9 - 2 * len(str(kit.number)), oy + 9, kit.number, kit.num_col)
-    elif view == "front" and kit.number is not None and not (gloves or kit.number == 0):   # keepers: number on the back only
+    elif False:   # user rule: shirt numbers ONLY on the back (every player)
         _num(d, ox + 6, oy + 10, kit.number, kit.num_col) if False else None
         # small number on the chest
         g = str(kit.number)
