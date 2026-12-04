@@ -85,6 +85,7 @@ Copy the remi_sport examples in style_refs/ 1:1. Read STYLE_GUIDE.md before ever
 - Original royalty-free tracks only (e.g. generated with vidiq_generate_music, instrumental, length = episode),
   mixed low under the voice (about −18 to −22 dB under the narration), ducked further on key lines, silent on the quietest beats.
 - Schedule 2026-12-03: EP13 → TikTok 2026-12-04 22:00 Berlin (scheduled in vidIQ), YouTube 2026-12-05 22:00 (LathNYxELdY, private until then).
+- Schedule 2026-12-04: EP14 → TikTok 2026-12-04 22:00 Berlin (scheduled in vidIQ), YouTube 2026-12-04 22:00 (YvQhSed-15w, private until then). Vote: SHOOT / PASS.
   vidIQ account is now kurim3712@… (connected: YouTube @keeperzerro + TikTok @keeperzerro "keeperzero"). Voice/music downloads from vidIQ work.
 
 ## No secrets (creator decision 2026-12-04, permanent)
