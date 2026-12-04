@@ -30,8 +30,8 @@ LINES = [
     (41.0, 44.0, "DANTE SHOOTS AGAIN. / YOU CATCH IT. / CLEAN.", {"CATCH", "CLEAN."}, G_),
     (44.0, 47.6, "BALL DOWN. / YOU LOOK UP. / DANTE IN FRONT. / KAI / OFF HIS LINE.", {"DANTE", "OFF"}, YLW),
     (47.6, 51.4, "AND LEO… / FOR THE FIRST TIME… / HE'S RUNNING. / CALLING FOR IT.", {"FIRST", "RUNNING."}, G_),
-    (51.4, 55.0, "SHOOT IT LONG? / TAKE DANTE ON? / OR PASS TO LEO?", {"SHOOT", "TAKE", "PASS"}, YLW),
-    (55.0, 58.0, "SHOOT, DRIBBLE / OR PASS? / COMMENT BELOW.", {"SHOOT,", "DRIBBLE", "PASS?"}, YLW),
+    (51.4, 55.0, "SHOOT IT LONG? / OR PASS TO LEO?", {"SHOOT", "PASS"}, YLW),
+    (55.0, 58.0, "SHOOT / OR PASS? / COMMENT BELOW.", {"SHOOT", "PASS?"}, YLW),
 ]
 PLAN_END = 58.0
 TOTAL = 61.0
@@ -633,8 +633,8 @@ def s15_lookup(u, T):
     P2(img, dante(pose="ready", mouth="flat"), dxp, 900)
     over_head(img, dxp, 900 - 30 * sc(900), 84, s=1.0)
     hero_sp = hero(view="back", pose="stand", gloves=True)
-    spr(img, hero_sp, 16, 300, 1470 + int(3 * math.sin(u * 2)))
-    ball2(img, 300 + 160, 1262, 0, k=1.0)            # ball at his feet: he has put it down, ready to go
+    ball2(img, 440, 1225, 0, k=1.0)                  # ball on the grass just in front of his right foot
+    spr(img, hero_sp, sc(1262), 260, 1262)
     rainfx(img, u, 50)
     scorebug(img, "0–1", "44'")
     return cam(img, 1 + .06 * u / T, FW / 2, 800)
@@ -690,7 +690,7 @@ def s17_tactic(u, T):
     dot(32, 15 + 1.5 * math.sin(u * 3), (30, 30, 38), 11)     # Dante pressing
     dot(38, 15, (40, 168, 74), 0, ring=YLW)                   # you, ball in hand
     dot(leoX, 5, (128, 128, 140), 9)                          # Leo running up the left
-    for i, (t0, lab, col) in enumerate(((.2, "SHOOT", YLW), (1.0, "DRIBBLE", TEAL), (1.8, "PASS", (250, 140, 60)))):
+    for i, (t0, lab, col) in enumerate(((.2, "SHOOT", YLW), (1.2, "PASS", (250, 140, 60)))):
         k = clamp((u - t0) / .6)
         if k <= 0:
             continue
@@ -713,27 +713,27 @@ def s18_vote(u, T):
     img = new(); checker(img)
     d = ImageDraw.Draw(img)
     d.rounded_rectangle([70, 330, FW - 70, 396], 30, fill=(12, 16, 40), outline=(230, 232, 245), width=4)
-    words = ["SHOOT", "DRIBBLE", "PASS"]
-    wi = int(u / 1.1) % 3
+    words = ["SHOOT", "PASS"]
+    wi = int(u / 1.1) % 2
     word = words[wi]
     n = int(len(word) * clamp((u % 1.1) / .5))
     d.text((104, 363), word[:n] + ("|" if int(u * 4) % 2 else ""), font=font(800, 30), fill=YLW, anchor="lm")
-    for i, (x, lab, col, sub) in enumerate(((130, "SHOOT", YLW, ("40 M OUT.", "KAI GETS BACK?")), (360, "DRIBBLE", TEAL, ("DANTE IS 84.", "LOSE IT = GOAL")),
-                                            (590, "PASS", (250, 140, 60), ("LEO NEVER", "PASSED TO YOU")))):
+    for i, (x, lab, col, sub) in enumerate(((200, "SHOOT", YLW, ("40 M OUT.", "KAI GETS BACK?")),
+                                            (520, "PASS", (250, 140, 60), ("LEO NEVER", "PASSED TO YOU")))):
         k = spring(u - i * .12, 13, 7) if u > i * .12 else 0
         if k < .05:
             continue
-        w, h = 210 * k, 350 * k
+        w, h = 270 * k, 380 * k
         y = 640 + 8 * math.sin(u * 3 + i * 2)
         d.rounded_rectangle([x - w / 2, y - h / 2, x + w / 2, y + h / 2], 18, fill=(14, 20, 50), outline=col, width=6)
         if k > .7:
             mini = {"SHOOT": hero(pose="kick", phase=.7, gloves=True), "DRIBBLE": hero(view="side", pose="run", phase=.25, gloves=True),
                     "PASS": leo(view="side", pose="run", phase=.3)}[lab]
-            paste(img, mini, 5, x, y + 60)
+            paste(img, mini, 5, x, y + 30)
             d = ImageDraw.Draw(img)
-            d.text((x, y + 110), lab, font=font(800, 34), fill=col, anchor="mm", stroke_width=3, stroke_fill=OL)
+            d.text((x, y + 90), lab, font=font(800, 34), fill=col, anchor="mm", stroke_width=3, stroke_fill=OL)
             for j, ln in enumerate(sub):
-                d.text((x, y + 152 + 28 * j), ln, font=font(800, 20), fill=C_W, anchor="mm", stroke_width=3, stroke_fill=OL)
+                d.text((x, y + 132 + 28 * j), ln, font=font(800, 20), fill=C_W, anchor="mm", stroke_width=3, stroke_fill=OL)
     secs = 59 - int(u)
     d.rounded_rectangle([FW / 2 - 190, 890, FW / 2 + 190, 940], 12, fill=(200, 40, 50))
     d.text((FW / 2, 915), f"VOTE CLOSES IN 23:59:{secs:02d}", font=font(800, 22), fill=C_W, anchor="mm")
