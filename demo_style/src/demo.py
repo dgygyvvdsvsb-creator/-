@@ -22,7 +22,7 @@ DOF = np.clip((0.58 - yy) / 0.16, 0, 1)[..., None].astype(np.float32) * np.ones(
 # top shade for caption headroom (reference: darker sky under the text)
 TOPSH = (1 - 0.22 * np.clip((0.30 - yy) / 0.30, 0, 1))[..., None].astype(np.float32)
 RNG = np.random.default_rng(7)
-GRAIN = [RNG.normal(0, 3.2, (H, W, 1)).astype(np.float32) for _ in range(6)]
+GRAIN = [RNG.normal(0, 1.6, (H, W, 1)).astype(np.float32) for _ in range(6)]
 
 
 def pitch_top(a):
@@ -35,7 +35,7 @@ def pitch_top(a):
 
 def post(img, t, ui):
     a = np.asarray(img.convert("RGB"), np.float32)
-    if not ui:
+    if False:   # depth blur removed (user: picture looked soft)
         y0 = pitch_top(a)
         if y0 is not None and y0 > 260:
             m = np.clip((y0 - 6 - np.arange(H)) / 40.0, 0, 1)[:, None, None].astype(np.float32)
@@ -50,7 +50,7 @@ def post(img, t, ui):
     # bloom on highlights
     hi = np.clip((a - 200) * 2.5, 0, 255).astype(np.uint8)
     bl = np.asarray(Image.fromarray(hi).filter(ImageFilter.GaussianBlur(14)), np.float32)
-    a = a + bl * 0.22
+    a = a + bl * 0.0
     a = a * VIG * TOPSH
     a = a + GRAIN[int(t * 30) % len(GRAIN)]
     return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
@@ -64,6 +64,45 @@ def push(img, u, seed):
     x0 = (W - nw) / 2 + dx
     y0 = (H - nh) * 0.55
     return img.transform((W, H), Image.EXTENT, (x0, y0, x0 + nw, y0 + nh), Image.BICUBIC)
+
+
+OW, OH = 1080, 1920      # output: full HD
+
+
+def push_hd(img, u, seed, still=False):
+    """camera push done on a 3x NEAREST-upscaled copy, then area-downsampled to 1080x1920: crisp pixel edges, no smear"""
+    big = img.resize((W * 3, H * 3), Image.NEAREST)
+    z = 1.0 if still else 1.0 + 0.045 * ease_in_out(u)
+    dx = 0 if still else math.sin(seed * 1.7) * 14 * u * 3
+    nw, nh = W * 3 / z, H * 3 / z
+    x0 = min(max(0.0, (W * 3 - nw) / 2 + dx), W * 3 - nw)
+    y0 = (H * 3 - nh) * 0.55
+    return big.resize((OW, OH), Image.BOX, box=(x0, y0, x0 + nw, y0 + nh))
+
+
+def frame_hd(t):
+    i = ep6.line_at(t)
+    T = ep6.STARTS[i]
+    end = ep6.STARTS[i + 1] if i + 1 < len(ep6.STARTS) else ep6.TOTAL
+    u = clamp((t - T) / max(0.1, end - T))
+    ep6.DEFER.clear()
+    name = ep6.SCENES[i].__name__
+    img = ep6.SCENES[i](t, u, T).convert("RGB")
+    img = ep6.grade(img)
+    ui = name in UI_SCENES
+    img = post(img, t, ui)
+    img = push_hd(img, u, i, still=ui)
+    # UI + captions on a transparent 720 layer, upscaled smoothly (no camera move on text)
+    lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    for fn in ep6.DEFER:
+        fn(lay)
+    ep6.overlay(lay, t, i)
+    lay = lay.resize((OW, OH), Image.LANCZOS)
+    img = img.convert("RGBA")
+    img.alpha_composite(lay)
+    if i > 0 and t - T < 0.07 and ep6.SCENES[i] is not ep6.SCENES[i - 1]:
+        img = Image.blend(img, Image.new("RGBA", img.size, (255, 255, 255, 255)), 0.3)
+    return img.convert("RGB")
 
 
 def frame(t):
@@ -99,4 +138,4 @@ def timeline():
 if __name__ == "__main__":
     ts = [float(x) for x in sys.argv[1].split(",")]
     for x in ts:
-        frame(x).save(f"{sys.argv[2]}_{x:.2f}.png")
+        frame_hd(x).save(f"{sys.argv[2]}_{x:.2f}.png")
