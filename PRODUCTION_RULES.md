@@ -86,3 +86,6 @@ Copy the remi_sport examples in style_refs/ 1:1. Read STYLE_GUIDE.md before ever
   mixed low under the voice (about −18 to −22 dB under the narration), ducked further on key lines, silent on the quietest beats.
 - Schedule 2026-12-03: EP13 → TikTok 2026-12-04 22:00 Berlin (scheduled in vidIQ), YouTube 2026-12-05 22:00 (LathNYxELdY, private until then).
   vidIQ account is now kurim3712@… (connected: YouTube @keeperzerro + TikTok @keeperzerro "keeperzero"). Voice/music downloads from vidIQ work.
+
+## No secrets (creator decision 2026-12-04, permanent)
+- Show the creator the FULL script and story outcomes before building. Nothing is hidden from the creator.
