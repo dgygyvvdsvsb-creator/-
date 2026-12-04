@@ -54,8 +54,27 @@ import lowdive
 #   sprite scale  s(y) = (y - 560) / 45   (a player whose feet are at y)
 #   goal height   = 1.2 x keeper height = 37 * s ;  goal width = 2 x height
 #   ball diameter = 0.3 * s * 13 px
+F_, HC = 900.0, 2.18          # focal length (px) and camera height (m): one camera model for every pitch shot
+H = 560.0                      # horizon line on screen
+GOAL_W, GOAL_H = 3.6, 1.8      # youth goal: height = 1.2 x a keeper (1.5 m), width = 2 x height
+BOARDS_BEHIND = 4.0            # metres from the goal line to the advertising boards
+
+
+def y_of(dm):
+    return H + F_ * HC / dm
+
+
+def d_of(y):
+    return F_ * HC / max(1.0, y - H)
+
+
+def x_of(X, dm, cx=FW / 2):
+    return cx + F_ * X / dm
+
+
 def sc(y):
-    return max(1.0, (y - 560) / 45.0)
+    """sprite scale for a player whose feet are at screen y (1.5 m kid = 31 art px)"""
+    return max(.6, (y - H) * 1.5 / (31 * HC))
 
 
 def spr(img, sp, s, x, by, rot=0, alpha=1.0):
@@ -78,48 +97,109 @@ def P2(img, sp, x, by, k=1.0, sh=True, rot=0):
 
 
 def ball2(img, x, gy, z=0.0, k=1.0):
-    """ball on the ground line gy (depth), lifted z px; shadow shrinks with height"""
-    s = .3 * sc(gy) * k
+    """ball (0.22 m) on the ground at depth gy, lifted z px; shadow shrinks with height"""
+    s = 0.22 * F_ / d_of(gy) / 13 * k
     shadow(img, x, gy, 12 * s * max(.3, 1 - z / 400), 3 * s, 90)
     draw_ball(img, x, gy - z, s)
 
 
-def goal2(img, cx, by, k=1.0, **kw):
-    s = sc(by) * k
-    h = 37 * s
-    goal_front(img, cx, by, 2 * h, h, depth=max(10, h * .18), **kw)
+def goal2(img, cx, by, **kw):
+    """goal standing on the goal line at screen y = by, real size for its depth"""
+    dm = d_of(by)
+    h, w = GOAL_H * F_ / dm, GOAL_W * F_ / dm
+    goal_front(img, cx, by, w, h, depth=max(8, h * .2), **kw)
     return h
+
+
+def gline(img, pts, cx=FW / 2, w=0.12):
+    """a white line on the grass through world points (X lateral m, distance m)"""
+    d = ImageDraw.Draw(img)
+    sp = [(x_of(X, dm, cx), y_of(dm)) for X, dm in pts if dm > .4]
+    for (p0, p1), (X, dm) in zip(zip(sp, sp[1:]), pts[1:]):
+        d.line([p0, p1], fill=W_, width=max(2, int(F_ * w / max(dm, .6))))
 
 
 _WIDE = {}
 
 
-def stadium():
+def stadium(boards=566):
     """the creator's reference pitch (style_refs, remi_sport): navy top, tiers of big colourful pixel fans,
-    red/white ad band, then saturated striped grass that widens toward us"""
-    if "st" not in _WIDE:
+    red/white ad band at `boards`, then saturated striped grass that widens toward us"""
+    boards = int(boards)
+    key = ("st", boards)
+    if key not in _WIDE:
         sys.path.append(os.path.join(HERE, "..", "..", "ep6", "src"))
         import persp
-        img = persp.backdrop(hor=566, stadium=True).convert("RGBA")
+        img = persp.backdrop(hor=boards, stadium=True).convert("RGBA")
         d = ImageDraw.Draw(img)
-        y, h, i = 566, 22.0, 0
-        while y < FH:
-            d.rectangle([0, int(y), FW, int(y + h) + 1], fill=(42, 150, 72) if i % 2 else (36, 132, 60))
-            y += h; h *= 1.16; i += 1
-        d.rectangle([0, 562, FW, 568], fill=W_)
-        _WIDE["st"] = img
-    return _WIDE["st"].copy()
+        dm, i = d_of(boards + 2), 0                  # mowing stripes 3 m deep, true perspective
+        while True:
+            y0, y1 = y_of(dm), y_of(max(.5, dm - 3))
+            d.rectangle([0, int(y0), FW, int(y1) + 1], fill=(42, 150, 72) if i % 2 else (36, 132, 60))
+            if y1 >= FH:
+                break
+            dm -= 3; i += 1
+            if dm <= .5:
+                break
+        d.rectangle([0, boards - 4, FW, boards + 2], fill=W_)
+        _WIDE[key] = img
+    return _WIDE[key].copy()
+
+
+def goal_bg(cx, gy, box=True, spot=True):
+    """background for any shot with a goal: boards 4 m behind the goal line, goal line, 5.5 m box, 16.5 m box"""
+    D = d_of(gy)
+    img = stadium(y_of(D + BOARDS_BEHIND))
+    hw = GOAL_W / 2
+    gline(img, [(-60, D), (60, D)], cx)
+    if box:
+        for depth, ext in ((5.5, 5.5), (16.5, 16.5)):
+            if D - depth > .5:
+                gline(img, [(-hw - ext, D), (-hw - ext, D - depth), (hw + ext, D - depth), (hw + ext, D)], cx)
+            else:
+                for sgn in (-1, 1):
+                    gline(img, [(sgn * (hw + ext), D), (sgn * (hw + ext), .6)], cx)
+        if spot and D - 11 > 4:
+            x, y = x_of(0, D - 11, cx), y_of(D - 11)
+            r = max(2, F_ * .11 / (D - 11))
+            ImageDraw.Draw(img).ellipse([x - r * 2, y - r, x + r * 2, y + r], fill=W_)
+    goal2(img, cx, gy)
+    return img
 
 
 def stadium_pan(off):
-    """a 2x wide stadium (mirrored copy) for side tracking shots; off in px, wraps"""
-    if "wide" not in _WIDE:
-        a = stadium()
+    """side tracking shot: same reference pitch (horizontal mowing stripes); the crowd strip scrolls
+    with the camera (parallax), small grass marks slide past faster near us"""
+    if "pan" not in _WIDE:
+        a = stadium(566)
         w = Image.new("RGBA", (FW * 2, FH))
         w.paste(a, (0, 0)); w.paste(a.transpose(Image.FLIP_LEFT_RIGHT), (FW, 0))
-        _WIDE["wide"] = w
-    o = int(off) % FW
-    return _WIDE["wide"].crop((o, 0, o + FW, FH))
+        _WIDE["pan"] = w
+    o = int(off * .5) % FW
+    img = _WIDE["pan"].crop((o, 0, o + FW, FH))
+    top = _WIDE["pan"].crop((0, 566, FW, FH))           # grass stays put (stripes run along the pitch)
+    img.paste(top, (0, 566))
+    d = ImageDraw.Draw(img)
+    rr = random.Random(3)
+    for _ in range(70):                                  # grass marks at random depths, speed ~ 1/distance
+        y = rr.uniform(600, FH)
+        k = (y - H) / (FH - H)
+        x = (rr.uniform(0, 3000) - off * 1.8 * k) % (FW + 200) - 100
+        w = 10 + 30 * k
+        d.rectangle([x, y, x + w, y + 3 + 4 * k], fill=(30, 118, 52))
+    return img
+
+
+def touch_lines(img, off):
+    pass
+
+
+def ease(x):
+    return ease_in_out(clamp(x))
+
+
+def einar_lying(mouth="sad"):
+    return lying_of(einar, mouth=mouth)
 
 
 def stadium_vip():
@@ -147,30 +227,6 @@ def scorebug(img, score="0–0", clock="12'", ht=False, col=None):
     d.text((x + 335, y + 25), "HALF-TIME" if ht else clock, font=font(800, 18 if ht else 22), fill=C_W, anchor="mm")
 
 
-def lines_halfway(img, off=0):
-    """side-on tracking markings (EP13 c13): halfway line + centre circle sliding with the camera"""
-    d = ImageDraw.Draw(img)
-    x = 300 - off
-    d.line([(x, 560), (x - 260, FH)], fill=W_, width=6)
-    d.ellipse([x - 420, 760, x + 40, 1040], outline=W_, width=6)
-
-
-def touch_lines(img, off):
-    """moving pitch marks for side tracking: short white stripes in the grass going by"""
-    d = ImageDraw.Draw(img)
-    for k in range(-1, 4):
-        x = (k * 420 - off) % (FW + 420) - 200
-        d.line([(x, 560), (x - 260, FH)], fill=W_, width=6)
-
-
-def ease(x):
-    return ease_in_out(clamp(x))
-
-
-def einar_lying(mouth="sad"):
-    return lying_of(einar, mouth=mouth)
-
-
 def vote_bar(img, u):
     d = ImageDraw.Draw(img)
     y = 300
@@ -183,11 +239,8 @@ def vote_bar(img, u):
 
 def by_goal(u, mouth_e="sad", hero_mouth="sad", bastian_pose=None, bx=360, v=0.0):
     """EP13 c19: in front of our goal — Einar on the goal line, the hero kneeling next to him (+ Bastian)"""
-    img = stadium()
     gy = 1000
-    goal2(img, FW / 2, gy, k=.95)
-    d = ImageDraw.Draw(img)
-    d.rectangle([0, gy, FW, gy + 8], fill=W_)
+    img = goal_bg(FW / 2, gy)
     P2(img, einar_lying(mouth_e), 300, 1100, sh=False)
     shadow(img, 300, 1098, 300, 40, 110)
     if bastian_pose:
@@ -202,8 +255,7 @@ def s01_hook(u, T):
     """3 cuts — (EP13 c01) Bastian sprints at us / (c19) Einar + hero by the goal / (c03) wide broadcast"""
     k = min(2, int(u / (T / 3))); v = u - k * T / 3; tt = T / 3
     if k == 0:                                         # sprinting at the camera: feet 760 -> 1180, grows
-        img = stadium()
-        goal2(img, FW / 2 + 120, 690, k=.95)
+        img = goal_bg(FW / 2 + 120, 700)
         y = lerp(930, 1230, v / tt)
         P2(img, bastian(pose="run", phase=u * 3.4, mouth="open"), FW / 2 - 20, y)
         rainfx(img, u)
@@ -212,11 +264,7 @@ def s01_hook(u, T):
         rainfx(img, u)
         img = cam(img, 1 + .06 * v / tt, FW / 2, 1000)
     else:                                              # elevated wide: he crosses the pitch toward the goal (top right)
-        img = stadium()
-        d = ImageDraw.Draw(img)
-        d.line([(0, 860), (FW, 860)], fill=W_, width=5)
-        goal2(img, 560, 640)
-        d.line([(340, 640), (720, 640)], fill=W_, width=4)
+        img = goal_bg(560, 640)
         P2(img, einar_lying(), 540, 662, sh=False)
         P2(img, hero(pose="kneel"), 600, 668)
         x, y = lerp(140, 420, v / tt), lerp(980, 820, v / tt)
@@ -266,11 +314,8 @@ def s03_fix(u, T):
     if u < 1.9:
         return cam(two_faces(u, bastian, einar), 1 + .04 * u, FW / 2, 900)
     v = u - 1.9
-    img = stadium()
     gy = 900
-    goal2(img, 600, gy)
-    d = ImageDraw.Draw(img)
-    d.rectangle([300, gy, FW, gy + 6], fill=W_)
+    img = goal_bg(600, gy)
     P2(img, hero(pose="stand", gloves=True, mouth="sad", look=-1), 620, 960)                 # watching, by the goal
     x = lerp(560, 160, v / (T - 1.9))
     P2(img, bastian(pose="walk", phase=v * 1.8), x - 150, 1030)                                # leading the way
@@ -293,8 +338,7 @@ def stretcher2(img, x, by, v):
 
 def s04_leo(u, T):
     """(EP13 c04 framing) frontal: Leo walks in from the right, bumps the hero's shoulder, walks on out of frame left"""
-    img = stadium()
-    goal2(img, FW / 2, 780)
+    img = goal_bg(FW / 2, 780)
     bump = T * .5
     hx = 290 + (16 * math.sin(clamp((u - bump) / .25) * math.pi) * -1 if bump <= u < bump + .25 else 0)
     if u < bump:
@@ -420,10 +464,8 @@ def s09_past_leo(u, T):
 
 def s10_save1(u, T):
     """(EP13 c12) over Dante's shoulder: our goal ahead, the hero rushes out and spreads big — SAVE"""
-    img = stadium()
+    img = goal_bg(FW / 2, 640)
     d = ImageDraw.Draw(img)
-    d.polygon([(60, 640), (660, 640), (760, 900), (-40, 900)], outline=W_, width=5)
-    goal2(img, FW / 2, 640, k=1.0)
     shot = 1.3
     ky = lerp(648, 760, ease(u / shot))                # he comes off his line toward us
     P2(img, hero(pose="run" if u < shot - .25 else "spread", phase=u * 3, gloves=True, mouth="open" if u > shot else "flat"), FW / 2 + 10, ky)
@@ -455,11 +497,8 @@ def s10_save1(u, T):
 def s11_goal(u, T):
     """(EP13 c15 / EP11 low dive) frontal on our goal: low shot, the hero dives and parries,
     Dante taps the rebound in, the ball in the net -> 0-1, card 81 -> 77"""
-    img = stadium()
     gy = 980
-    goal2(img, FW / 2, gy)
-    d = ImageDraw.Draw(img)
-    d.rectangle([0, gy, FW, gy + 8], fill=W_)
+    img = goal_bg(FW / 2, gy)
     s1, parry, tap, net = .35, .62, 1.5, 1.75
     s = sc(gy)
     # keeper
@@ -512,9 +551,9 @@ def s11_goal(u, T):
 def s12_ht(u, T):
     """(EP13 c03) elevated wide at halfway: the hero walks up the pitch (away, smaller), Leo walks back toward us (bigger)"""
     img = stadium()
-    d = ImageDraw.Draw(img)
-    d.line([(0, 860), (FW, 860)], fill=W_, width=5)
-    d.ellipse([FW / 2 - 140, 800, FW / 2 + 140, 920], outline=W_, width=5)
+    D = d_of(760)
+    gline(img, [(-60, D), (60, D)])
+    gline(img, [(9.15 * math.cos(a), D + 9.15 * math.sin(a)) for a in [i / 48 * math.tau for i in range(49)] if D + 9.15 * math.sin(a) > .8])
     k = u / T
     hy, ly = lerp(980, 820, k), lerp(820, 980, k)
     for y, sp, x in sorted(((hy, hero(view="back", pose="walk", phase=u * 1.8, gloves=True), lerp(240, 330, k)),
@@ -557,12 +596,7 @@ def s14_striker(u, T):
 
 
 def pitch_ahead2():
-    img = stadium()
-    d = ImageDraw.Draw(img)
-    d.polygon([(60, 640), (660, 640), (760, 900), (-40, 900)], outline=W_, width=5)
-    d.polygon([(250, 640), (470, 640), (490, 700), (230, 700)], outline=W_, width=4)
-    goal2(img, FW / 2, 640)
-    return img
+    return goal_bg(FW / 2, 640)
 
 
 def s15_kai(u, T):
@@ -590,10 +624,7 @@ def s15_kai(u, T):
         scorebug(img, "0–1", "71'")
         return img
     v = u - 2.0                                       # wide: alone up front — a yellow ring, nobody near
-    img = stadium()
-    d = ImageDraw.Draw(img)
-    d.line([(0, 1000), (FW, 1000)], fill=W_, width=5)
-    goal2(img, FW / 2, 640)
+    img = goal_bg(FW / 2, 640)
     P2(img, kai(pose="stand"), FW / 2, 650)
     P2(img, dante(pose="ready"), 250, 780)
     P2(img, hero(pose="stand", gloves=False, mouth="sad"), 420, 860)
@@ -644,8 +675,7 @@ def s17_ots(u, T):
 
 def s18_leo_up(u, T):
     """(EP13 c01, mirrored story) frontal: Leo in the orange gloves leaves his EMPTY goal and sprints at us"""
-    img = stadium()
-    goal2(img, FW / 2, 700)
+    img = goal_bg(FW / 2, 700)
     label(img, (FW / 2, 520), "EMPTY", col=R_)
     y = lerp(720, 1180, ease_in_out(u / T) * .6 + .4 * u / T)
     P2(img, leo(pose="run", phase=u * 3.4, gloves=True, mouth="open"), FW / 2, y)
