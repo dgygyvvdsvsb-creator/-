@@ -600,7 +600,7 @@ def s14_catch(u, T):
     caught = u >= arrive
     P2(img, hero(pose="catch" if u > shot + .15 else "ready", gloves=True, mouth="flat" if not caught else "smile"), kx, ky)
     s = sc(ky)
-    chest = ky - 22 * s
+    chest = ky - 10 * s                              # gloves at belly height (catch pose hands at art row 22)
     if u < shot:
         tap = (u * 2.6) % 1
         ball2(img, 440, 1222 - 22 * ease_out(clamp(tap / .6)))
