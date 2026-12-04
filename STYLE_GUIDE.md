@@ -1,70 +1,53 @@
-# Стайл-гайд: «From Zero to Legend» (по образцу @remi_sport «De zéro à champion du monde»)
+# From Zero to Legend — STYLE GUIDE (copy the remi_sport examples 1:1)
 
-Разобрано: 9 оригиналов (эп. 2–10) + наш EP.4 (две загрузки — одно и то же видео).
+Reference videos: `style_refs/example_1..8.mp4` (+ `*_sheet.png` = one frame every 2 s, `key_frames.png`).
+Every new episode must look like these. Read this file before starting any episode.
 
-## 1. Формат
-- Вертикаль 9:16. Оригиналы 576×1024, 30 fps, AAC 44.1 kHz. Мы рендерим 1080×1920 / 30 fps (лучше качество, то же соотношение).
-- Длина 64–87 с (среднее ~75 с). Наш EP.4 — 64 с, это нормально.
-- Громкость: оригинал mean −20 dB, пик 0 dB. Наш −24 dB / −1.4 dB, то есть **на 4 dB тише**. Нормализовать к −14 LUFS.
+## Canvas, pixels, colours
+- Vertical 9:16, everything is chunky pixel art with ONE uniform pixel grid (crisp, no blur, no smoothing).
+- Characters: small sprites with a 1-px dark outline and one shadow tone. Mid shots: body ~1/5–1/4 of frame height.
+  Foreground "over-the-shoulder" player: huge back view at the bottom (number on the back), cut by the frame edge.
+- Grass: saturated mid green with mowing stripes, approx (36,132,60) / (42,150,72). White lines, perspective boxes.
+- Backgrounds: stadium = dense pixel crowd in many colours + ad boards; training = trees (round canopies) + fence.
+- UI / info scenes: deep navy background (5,9,24) → (29,60,118) with a subtle diagonal diamond/checker pattern and a soft
+  centre glow. Used for tables, phone screens, contracts, cards, maps, stats, the final choice.
 
-## 2. Структура эпизода (одна и та же каждый раз)
-1. **0–3 с, хук:** начинаем с кульминации прошлого выбора (удар, решение) прямо в действии, без вступления.
-2. **Итог голосования:** две карточки с % голосов (у нас это уже есть: GRANDAD 41% / TRIAL 59%).
-3. **История 40–60 с:** 15–20 сцен, **смена картинки каждые 2–4 с**. Чередуем «мир» (поле, дом, раздевалка) и «инфографику» (таблица, карточка, телефон, контракт, табло).
-4. **Кульминация:** табло 0–0 / 80', «IL FAUT GAGNER», замедление, мяч в воздухе.
-5. **Клиффхэнгер + выбор:** две карточки-варианта (цвет A = жёлтый/оранжевый, цвет B = бирюзовый/синий), над ними поле ввода комментария, где **печатается ответ** («RETOURNÉE|»).
-6. **«POUR L'ÉPISODE ONZE.»** → финальный экран-заставка (лого + ник) ~2 с.
+## Text
+- Top banner, small: `EP. N · FROM ZERO TO LEGEND` (LEGEND in yellow), ~5% from the top.
+- Caption under it: big white bold (Poppins ExtraBold), 1–2 lines, karaoke: unspoken words grey, spoken words white,
+  key words coloured (yellow / teal-green / red / blue). Thin dark edge only — no fat outline boxes.
+- Lower-third info bar: dark rounded box, yellow border, yellow title + small white line under it
+  (e.g. "MARCH · VS METZ" / "1 GOAL, 2 ASSISTS").
+- Never put speech bubbles or name tags over players (series rule). Dialogue = captions only.
 
-## 3. Постановка кадра
-- **Главный герой почти всегда в нижней трети**, часто **со спины** (номер на спине крупно) и смотрит на ворота/поле. Это главная фирменная композиция.
-- Верхние ~20% кадра **всегда свободны под текст**. Фон там: небо, трибуна или тёмный градиент.
-- Планы: общий (поле сверху, тактическая схема с иконками-игроками), средний (2–3 персонажа в полный рост), **крупный** (лицо или мяч на весь кадр, с размытием фона).
-- **Глубина:** передний план крупный и размытый, задний мелкий и тоже размытый (имитация DOF). У нас всё в одной плоскости, и это главное отличие.
-- Камера **никогда не стоит на месте:** медленный zoom-in 2–5% за сцену, лёгкий пан, на ударах тряска 4–8 px. Переходы: жёсткие склейки + whip/zoom-blur на действиях.
-- Ракурс поля: перспектива 3/4 сзади (ворота вдали, разметка сходится), а не плоский вид сбоку.
+## Shots that make the look (use them in every episode)
+1. Hook = the most dramatic action frame of the episode, full colour on frame 0 (no flash, no black).
+2. Over-the-shoulder: our player's back big in the foreground, the play in perspective behind.
+3. Close-ups: pixel ball filling the frame, the net/top corner, a face reacting.
+4. Data screens on navy: league table with coloured rows + "TOP 4" tag, scoreboard with crests + minute in red,
+   player card (rating, position, age), big counters (0 → 124), phone incoming call / social post with likes,
+   contract / envelope / letter, map, calendar, trophy bracket.
+5. Life scenes between football: bedroom at night with window, kitchen table with family, locker room,
+   a training drill (rope, pool, cones) with a day counter ("DAY 20").
+6. Match beats: broadcast angle with pass lines (dashed) and a yellow curved shot arc, glow ring at contact,
+   impact lines, slow motion, then the score bar update.
+7. Pace: new shot every 1.5–3 s; caption chunk every ~1 s.
 
-## 4. Пиксель-арт
-- Персонажи: голова ~40% роста, **без явных черт кроме глаз/рта/бровей**, обводка 1 px тёмная (не чёрная, #1a1a2e), 2–3 тона на материал (свет/тень).
-- Пиксель «крупный», но **фон детальнее персонажей**: трибуны из сотен микро-болельщиков, деревья, забор, рекламные щиты.
-- На пиксель-арт накладывается **«не-пиксельный» пост**: блюр, glow, виньетка, мягкие тени, лучи. Именно это даёт «дорогой» вид.
+## Ending (always the same structure)
+- Navy screen, two option cards side by side: pixel image inside, coloured border (yellow / teal), label under it,
+  tiny explanatory line under the label; a comment field above that types the answer; caption
+  "WRITE X OR Y IN THE COMMENTS" → "FOR PART N." Keep it ~5 s, then FOLLOW / SUBSCRIBE card.
 
-## 5. Цвета (сняты с кадров)
-| Роль | HEX |
-|---|---|
-| Фон инфографики, верх (почти чёрный) | `#05081A` |
-| Фон инфографики, низ (синий) | `#19255A` |
-| Шахматка на фоне (две клетки, едва различимы) | `#2F3A64` / `#313C66` |
-| Небо: верх / у горизонта | `#162641` / `#43648E` |
-| Трава (две полосы стрижки) | ~`#2E9E4A` / `#279043`, в тени до `#174E2E` |
-| Акцент «жёлтый» (ключевое слово) | ~`#F5C431` |
-| Акцент «зелёный» | `#48CC90` |
-| Акцент «красный» | ~`#F0525A` |
-| Акцент «голубой» | ~`#5AA8F0` |
-| Шапка: «ÉP. 10 · DE ZÉRO À» белая + «CHAMPION DU MONDE» золотая | `#CEB04E` |
+## Audio
+- One narrator (George, ElevenLabs eleven_v4), second person, short sentences. No music. SFX: crowd, kicks, net, whistle,
+  heartbeat for tension; near-silence before the decisive moment.
 
-Тон всего видео **холодный и тёмный**: даже дневные сцены слегка приглушены, плюс виньетка 25–35%. У нас светлые плоские цвета (светло-серая палата, ярко-зелёное поле без затемнения), поэтому выглядит «дешевле».
+## Implementation notes (ep6/src)
+- `persp.backdrop(stadium=True)`: night-navy top band, tiers of big pixel fans (6-px pixels, red/white/navy shirts),
+  red/white ad band, then the pitch. `stadium=False`: clear blue sky, round pixel trees, fence (training).
+- Pixel pass `ep6.grade()` → labels/score bars are drawn after it (DEFER) so text stays crisp.
+- UI screens: `ep6.navy_bg()`; lower thirds: `ep6.lower_third()`; ending: `ep6.s_end()`.
 
-## 6. Типографика и субтитры
-- Шапка-серия: маленький пиксельный шрифт, капс, по центру, y ≈ 11% высоты, всегда на экране.
-- Субтитры: **жирный геометрический sans** (Poppins/Montserrat ExtraBold/Black), КАПС, белые, мягкая тень, y ≈ 17%. Max 2–3 строки, до ~18 символов в строке.
-- **Пословная анимация (karaoke):** слово появляется в момент, когда его произносят. Ещё не сказанные слова бледные (alpha ~30%) либо их нет.
-- **1–2 ключевых слова на фразу окрашены** акцентами (жёлтый, зелёный, красный, голубой), остальные белые.
-- Плашки-подписи (`AVRIL · CONTRE GUINGAMP / 3 BUTS`): тёмная полупрозрачная плашка, скругление ~10 px, обводка 2 px акцентом, текст белый + акцент.
-- Цифры (счёт, рейтинг) крупные, золотые/зелёные, с bounce при появлении.
-
-## 7. UI-элементы (повторяются из эпизода в эпизод)
-Турнирная таблица с подсветкой своего клуба и бейджем TOP 4 · табло стадиона (0–0, минута красным) · телефон (входящий звонок / пост в соцсети с лайками / комменты) · бумажный контракт или письмо · карточка FIFA-стиля · календарь · карта · схема с пунктирной траекторией · две карточки выбора + поле комментария.
-
-## 8. Звук
-- Озвучка: один рассказчик, **второе лицо («ты»)**, короткие рубленые фразы, паузы-точки. Темп быстрый, около 3 слов/с.
-- SFX на каждое действие: удар, свисток, гул трибун, «вжух» на переходах, клик/тик при печати текста.
-- Голос всегда на переднем плане, остальное ducking −12 dB.
-
-## 9. Разница между нашим EP.4 и оригиналом: что исправить
-1. Нет глубины и поста. Добавить blur фона, виньетку, glow, лёгкое зерно.
-2. Камера статична. Добавить zoom/pan в каждую сцену и shake на ударах.
-3. Слишком светлая плоская палитра. Сдвинуть в холодный тёмный тон (таблица выше).
-4. Персонажи крупные и «квадратные». Уменьшить их, детализировать фон (трибуны, деревья).
-5. Мало инфографики. Минимум 3–4 UI-вставки на эпизод.
-6. Тише оригинала на ~4 dB. Нормализовать.
-7. Нет финальной заставки после «POUR L'ÉPISODE…». Добавить свою (своё лого/ник, не TikTok/@remi_sport).
+## Character sheets
+`characters/chars_1_hero.png`, `chars_2_family.png`, `chars_3_squad.png`, `chars_4_faces.png` — the approved look of every
+character (generated by `ep6/src/charsheet.py`). Keep them identical in every episode.
