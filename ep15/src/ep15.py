@@ -463,48 +463,59 @@ def s05_flight(u, T):
 
 
 def s06_chest(u, T):
-    """manga-panel hero shot: Leo airborne kills the ball dead on his instep -> over Leo's shoulder: Kai sprints out"""
+    """manga-panel framing with our sprite: Leo airborne kills the ball on his boot -> over Leo's shoulder: Kai sprints out"""
     if u < 1.5:
-        """MANGA-PANEL HERO SHOT in full colour: Leo airborne, kills the 40-m ball dead on his instep"""
-        import action_art as AA
-        hit = .55
-        p = lerp(0, 1, ease_in_out(clamp(u / hit))) if u < hit else lerp(1, 2, ease_out(clamp((u - hit) / .45)))
-        S = 6
-        art, tip = AA.pose(p)
-        art = art.transpose(Image.FLIP_LEFT_RIGHT).resize((AA.W * S, AA.H * S), Image.NEAREST)
-        x0 = FW / 2 - art.width / 2 + 40
-        y0 = 330 + 40 * math.sin(clamp(u / 1.5) * math.pi) - 30 * u     # the jump: up, hang, start to fall
-        tx, ty = x0 + (AA.W - tip[0]) * S, y0 + tip[1] * S
+        """manga-panel framing with OUR sprite: Leo big and airborne, arm out, knee up — the ball dies on his boot"""
+        hit, land = .5, 1.05
+        S = 16
+        if u < hit:
+            ph = lerp(.55, .85, clamp(u / hit))
+        else:
+            ph = .85
+        air = 70 * math.sin(clamp(u / land) * math.pi)            # jump: up, hang, down
+        pose_ = "strikeF" if u < land else "stand"
+        sp = leo(view="front", pose=pose_, phase=ph, mouth="open")
+        lx, ground = FW / 2 + 20, 1210
+        x0, y0 = lx - sp.width * S / 2, ground - sp.height * S - air
+        foot = (x0 + 14.5 * S, y0 + 30 * S)                       # the raised boot (art px 14.5, 30)
         img = stadium_pan(900)
-        img = Image.blend(img, new((10, 16, 44)), .55)
-        d = ImageDraw.Draw(img, "RGBA")
-        for k in range(0, FH, 64):                               # navy reference diagonals
-            d.line([(0, k), (FW, k - FW * .6)], fill=(60, 90, 170, 40), width=2)
-        R = 5 * 6.5
-        if u < hit:                                               # the ball drops out of the sky from the top-left
-            w = clamp(u / hit) ** 1.6
-            bx, by = lerp(-60, tx, w), lerp(-80, ty - R, w)
+        img = Image.blend(img, new((10, 16, 44)), .35)
+        R = 6.5 * 6.5
+        shadow(img, lx, ground + 4, 170, 26, 90)
+        if u < hit:                                               # ball drops from the sky, top-left
+            w = clamp(u / hit) ** 1.5
+            bx, by = lerp(-40, foot[0], w), lerp(-60, foot[1] - R + 8, w)
+            d = ImageDraw.Draw(img, "RGBA")
             for i in range(1, 7):
                 w2 = max(0., w - i * .045)
-                qx, qy = lerp(-60, tx, w2), lerp(-80, ty - R, w2)
+                qx, qy = lerp(-40, foot[0], w2), lerp(-60, foot[1] - R + 8, w2)
                 d.ellipse([qx - R + i * 3, qy - R + i * 3, qx + R - i * 3, qy + R - i * 3], fill=(255, 255, 255, 110 - 15 * i))
-            manga_speed(img, tx, ty, u, n=22, a=70)
-        else:                                                     # dead: rides the boot down, one tiny pop
+            manga_speed(img, foot[0], foot[1], u, n=22, a=70)
+        elif u < land:                                            # dead on the boot: one tiny pop, stays there
             v = u - hit
-            bx = tx + 4
-            by = ty - R - 26 * math.sin(clamp(v / .35) * math.pi) * (1 if v < .35 else 0)
-        img.alpha_composite(art, (int(x0), int(y0)))
-        draw_ball(img, bx, by + R, 5)
+            bx = foot[0]
+            by = foot[1] - R + 8 - 22 * math.sin(clamp(v / .3) * math.pi) * (v < .3)
+        else:                                                     # he lands, the ball drops at his feet
+            v = clamp((u - land) / .25)
+            bx = foot[0] + 20 * v
+            by = lerp(foot[1] - R + 8, ground + 30 - R, v * v)
+        spr(img, sp, S, lx, ground - air)
+        shadow(img, bx, ground + 30, 60, 12, 70) if u >= land else None
+        draw_ball(img, bx, by + R, 6.5)
         if hit <= u < hit + .35:
             k = (u - hit) / .35
-            glow_ring(img, tx, ty - 10, 40 + 260 * k, 1 - k, (255, 255, 210))
-            AA.contact_marks(ImageDraw.Draw(img, "RGBA"), tx, ty - R, 40, int(255 * (1 - k)))
+            glow_ring(img, bx, by, 40 + 260 * k, 1 - k, (255, 255, 210))
+            dd = ImageDraw.Draw(img, "RGBA")
+            for ang in (-160, -125, -55, -20, 200):               # little ink ticks round the contact
+                a_ = math.radians(ang)
+                dd.line([(bx + math.cos(a_) * 48, by + math.sin(a_) * 48), (bx + math.cos(a_) * 84, by + math.sin(a_) * 84)],
+                        fill=(255, 255, 255, int(255 * (1 - k))), width=6)
         rainfx(img, u, 60)
         scorebug(img, "0–1", "44'")
         if hit <= u < hit + .05:
             img = flash(img, .55)
         dx, dy = shake(u, hit, .18, 8)
-        return cam(img, 1.0 + .06 * u, tx, ty, dx=dx, dy=dy)
+        return cam(img, 1.0 + .05 * u, FW / 2, 900, dx=dx, dy=dy)
     v = u - 1.5
     img = goal_bg(FW / 2, 640)
     ky = lerp(652, 820, ease(v / (T - 1.5)))
