@@ -411,9 +411,15 @@ def s04_hit(u, T):
     if u < .07:
         return flash(full, .85)
     a = new((24, 30, 60)); checker(a)                  # panel 1: boot through the ball, huge
-    spr(a, hero(view="back", pose="kick", phase=.62, gloves=True), 26, 330, 560)
-    draw_ball(a, 520, 300, 7)
-    manga_speed(a, 520, 260, u, n=30)
+    w = ease_out(clamp(u * 2.5))                           # whole player readable: back view, boot through the ball
+    manga_speed(a, 560, 250, u, n=26, a=110)
+    spr(a, hero(view="back", pose="kick", phase=.62, gloves=True), 6.5, 190, 425)
+    bx_, by_ = lerp(250, 590, w), lerp(400, 250, w)
+    dd = ImageDraw.Draw(a, "RGBA")
+    for i in range(1, 6):
+        r_ = 20 - 3 * i
+        dd.ellipse([bx_ - 45 * i * w - r_, by_ + 20 * i * w - r_, bx_ - 45 * i * w + r_, by_ + 20 * i * w + r_], fill=(255, 255, 255, 80 - 14 * i))
+    draw_ball(a, bx_, by_ + 26, 4)
     b = new((250, 250, 250))                           # panel 2: the ball leaving, speed lines on white
     manga_speed(b, 360, 640, u, n=60, col=(20, 20, 30), a=230, seed=8)
     draw_ball(b, 360, 700, 9)
