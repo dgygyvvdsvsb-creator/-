@@ -405,29 +405,31 @@ def s03_lanes(u, T):
 
 
 def s04_hit(u, T):
-    """IMPACT: 3 inverted frames, then three manga panels — boot / ball / eye"""
-    full = lookup_set(0.0, kick=.6)
-    full = cam(full, 1.5, 300, 1150)
-    if u < .07:
-        return flash(full, .85)
-    a = new((24, 30, 60)); checker(a)                  # panel 1: boot through the ball, huge
-    w = ease_out(clamp(u * 2.5))                           # whole player readable: back view, boot through the ball
-    manga_speed(a, 560, 250, u, n=26, a=110)
-    spr(a, hero(view="back", pose="kick", phase=.62, gloves=True), 6.5, 190, 425)
-    bx_, by_ = lerp(250, 590, w), lerp(400, 250, w)
-    dd = ImageDraw.Draw(a, "RGBA")
-    for i in range(1, 6):
-        r_ = 20 - 3 * i
-        dd.ellipse([bx_ - 45 * i * w - r_, by_ + 20 * i * w - r_, bx_ - 45 * i * w + r_, by_ + 20 * i * w + r_], fill=(255, 255, 255, 80 - 14 * i))
-    draw_ball(a, bx_, by_ + 26, 4)
-    b = new((250, 250, 250))                           # panel 2: the ball leaving, speed lines on white
-    manga_speed(b, 360, 640, u, n=60, col=(20, 20, 30), a=230, seed=8)
-    draw_ball(b, 360, 700, 9)
-    c = new(NAVY); checker(c)                          # panel 3: the eye
-    c = eye_closeup(c, u, s=40, cy=1500)
-    img = panels([a, b, c], u)
-    if .1 <= u < .16:
-        img = flash(img, .5)
+    """the strike in normal colour (no manga panels, no inverted/white frames): over the shoulder, boot through the
+    ball, glow ring + impact lines at contact, short shake; camera eases back as the ball climbs the gold lane"""
+    hit = .22
+    kick = lerp(.35, .55, clamp(u / hit)) if u < hit else lerp(.55, .9, clamp((u - hit) / .5))
+    img = lookup_set(u, kick=kick)
+    _, _, long_ = lookup_pts()
+    if u >= hit:
+        v = clamp((u - hit) / (T - hit))
+        upto = .05 + .35 * ease_out(v)
+        lane(img, long_, GOLD_L, upto=upto, w=6)
+        i = int(upto * (len(long_) - 1))
+        bx, by = long_[i]
+        d = ImageDraw.Draw(img, "RGBA")
+        for k in range(1, 6):
+            j = max(0, i - 2 * k); qx, qy = long_[j]; r = 16 - 2 * k
+            d.ellipse([qx - r, qy - r, qx + r, qy + r], fill=(255, 255, 255, 90 - 15 * k))
+        draw_ball(img, bx, by, lerp(2.2, 1.6, v))
+    if hit <= u < hit + .3:
+        k = (u - hit) / .3
+        glow_ring(img, BALL0[0], BALL0[1] - 12, 30 + 240 * k, 1 - k, (255, 255, 210))
+        speed(img, BALL0[0], BALL0[1] - 12, n=16, a=int(150 * (1 - k)), r0=70, r1=260, seed=4)
+    dx, dy = shake(u, hit, .15, 7)
+    z = lerp(1.45, 1.1, ease_in_out(clamp((u - hit) / (T - hit)))) if u >= hit else 1.45
+    img = cam(img, z, lerp(380, FW / 2, clamp((u - hit) / (T - hit))), lerp(1140, 950, clamp((u - hit) / (T - hit))), dx=dx, dy=dy)
+    scorebug(img, "0–1", "44'")                         # after the camera: the bar never moves
     return img
 
 
