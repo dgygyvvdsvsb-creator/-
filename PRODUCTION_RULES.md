@@ -51,3 +51,45 @@ Reference: remi_sport "De zéro à champion du monde" EP7 (85 s).
 
 ## STYLE = STYLE_GUIDE.md (user decision, permanent)
 Copy the remi_sport examples in style_refs/ 1:1. Read STYLE_GUIDE.md before every episode.
+
+## Creator feedback log
+- EP9 "Proyecto Guardian" (2026-11-30): see ep9/README.md. Liked overall (+-), but the HOOK is weak (4 s static talking screen). EP10 must open with a stronger hook:
+  frame 0 = the most epic action shot of the episode, full colour, sound hit at 0.0 s, a new shot every <=0.55 s,
+  a direct stake/question in the caption, never reveal the outcome. Ask the creator what exactly did not work in the EP9 hook before scripting EP10.
+
+## Channel management (from 2026-12-01, the creator handed the channel to Claude)
+- YouTube @keeperzerro (channel UCM-zh3PWINaqIEnLYQu-mxA, "stories Football") is published through vidIQ:
+  vidiq_video_upload (localFile) → vidiq_social_post_draft_create (YOUTUBE, public, publishAt 22:00 Europe/Berlin) →
+  show the draft to the creator → vidiq_social_post_publish after their yes. Free vidIQ plan: 3 YouTube uploads a day.
+- Titles: always "EP. N <emoji> <hook line> #shorts"; description = recap line + the two numbered vote options + hashtags.
+- TikTok: the connected TikTok account IS @keeperzerro (display name still "FUTURAMA GANG 🔥" — the creator should rename it).
+  Publishing there needs the creator's own choices for privacy / comments / music confirmation.
+- YouTube state 2026-12-01: EP1–5, EP7, EP8, EP10 public; EP9 scheduled 2026-12-01 22:00 Berlin; EP6 drafted for 2026-12-02 22:00.
+  EP10 and EP7 titles fixed. Views collapsed after the 25–28 Nov upload gap: post daily without gaps.
+
+## Endings / votes (creator feedback 2026-12-01, permanent)
+- EP11's ending (TELL GRANDAD / ASK THE MASK) is too dull. From EP12 on: NO soft "talk to someone" choices.
+- Give viewers REAL power: the vote decides an action with a big, visible, irreversible consequence
+  (who plays / who goes home / which shot / betray or protect / take a risk with the hero's place or body),
+  shown on screen right away next episode. Stakes, a deadline, and both options must hurt in a different way.
+
+## From EP13 on (creator decision 2026-12-02)
+- Length 60–70 s (EP12 was 82 s — too long).
+- First 3 s must make sense to a NEW viewer with no backstory: plain football stakes, e.g.
+  "Lowest-rated keeper in the camp. One mistake = home." No lore words (Guardian, blocks, mask) in the first line.
+- Football tone, never horror ("the mask wants blood" was wrong). Stakes = places, ratings, going home, injuries.
+- Rating card change shown every episode; cover text = the rating jump (e.g. "59 → 74").
+- TikTok caption = hook line + question + hashtags (never hashtags only); pin "1️⃣ … / 2️⃣ …"; reply to the first 10 comments.
+- Voice via vidIQ (George JBFqnCBsd6RMkjVDRZzb) when ElevenLabs credits run out; tighten pauses + atempo ≈1.15.
+
+## Music (creator decision 2026-12-02 — replaces "NO MUSIC")
+- Claude may choose and add background music when it helps (EP13 on, all platforms).
+- Original royalty-free tracks only (e.g. generated with vidiq_generate_music, instrumental, length = episode),
+  mixed low under the voice (about −18 to −22 dB under the narration), ducked further on key lines, silent on the quietest beats.
+- Schedule 2026-12-03: EP13 → TikTok 2026-12-04 22:00 Berlin (scheduled in vidIQ), YouTube 2026-12-05 22:00 (LathNYxELdY, private until then).
+- Schedule 2026-12-04: EP14 → TikTok + YouTube (YvQhSed-15w) public 2026-12-04 22:00 Berlin. EP13 YouTube (LathNYxELdY) made public early, 2026-12-04 22:36, to keep the order. Vote: SHOOT / PASS.
+- Rule: before scheduling an episode on YouTube, check the previous episode is already public (or goes public first).
+  vidIQ account is now kurim3712@… (connected: YouTube @keeperzerro + TikTok @keeperzerro "keeperzero"). Voice/music downloads from vidIQ work.
+
+## No secrets (creator decision 2026-12-04, permanent)
+- Show the creator the FULL script and story outcomes before building. Nothing is hidden from the creator.
