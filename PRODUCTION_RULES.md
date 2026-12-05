@@ -93,3 +93,4 @@ Copy the remi_sport examples in style_refs/ 1:1. Read STYLE_GUIDE.md before ever
 
 ## No secrets (creator decision 2026-12-04, permanent)
 - Show the creator the FULL script and story outcomes before building. Nothing is hidden from the creator.
+- Schedule 2026-12-05: EP15 → TikTok + YouTube published immediately (21:30 Berlin) via vidIQ at the creator's request. Vote: EGO / TEAM.
