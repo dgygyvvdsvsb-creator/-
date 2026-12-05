@@ -120,8 +120,14 @@ def glow_eyes(sp, eye=(40, 160, 70), to=(170, 255, 180)):
         for xx in range(sp.width):
             r, g, b, a = px[xx, yy]
             if a and (r, g, b) == eye:
-                px[xx, yy] = to + (255,); pts.append((xx, yy))
-    return sp, pts
+                pts.append((xx, yy))
+    out = []
+    for (xx, yy) in pts:                                   # the eye is 1x2: light top + dark bottom pixel
+        px[xx, yy] = to + (255,)
+        if yy + 1 < sp.height and px[xx, yy + 1][3]:
+            px[xx, yy + 1] = (90, 220, 120, 255)
+        out.append((xx, yy + .5))                          # glow centre = middle of the whole eye
+    return sp, out
 
 
 def eye_closeup(img, t, s=34, cy=1150, burn=1.0):
