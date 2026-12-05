@@ -55,6 +55,20 @@ def set_attack(Zg=30, camH=2.0, hor=450, camX=0.0):
     return img, c
 
 
+YOUC, KAIC, LEOC, DANC = (90, 230, 120), (200, 150, 255), (90, 230, 120), (200, 150, 255)
+
+
+def tag(img, c, X, Z, text, col, Y=1.8):
+    """small name pill over a player's head (team colour outline) — who is who, at a glance"""
+    x, y = c.p(X, Z, 0.0)
+    y = y - 1.22 * c.k(Z) - 52                     # just above the visible head (sprite canvas has empty top rows)
+    d = ImageDraw.Draw(img)
+    fo = font(800, 18)
+    w = d.textlength(text, font=fo)
+    d.rounded_rectangle([x - w / 2 - 9, y - 14, x + w / 2 + 9, y + 14], 8, fill=(14, 18, 40), outline=col, width=2)
+    d.text((x, y), text, font=fo, fill=col, anchor="mm")
+
+
 def put(img, c, sp, X, Z, Y=0.0, h=1.6, sh=.42):
     ground_shadow(img, c, X, Z, sh)
     sprite_at(img, c, sp, X, Z, Y=Y, height_m=h)
@@ -215,6 +229,9 @@ def s07_52(t, u, T):
     put(img, c, hero_st(view="back", pose="kick" if shot - .1 < u < shot + .25 else "run",
                         phase=clamp((u - shot + .1) / .3) if shot - .1 < u < shot + .25 else t * 2.6), hx, hz)
     s_path = arc((hx + .3, hz + .4, 0.1), (1.6, 16.7, 1.0), apex=0.3)
+    if u < shot + .3:
+        tag(img, c, hx, hz, "YOU", YOUC)
+        tag(img, c, kx if u < beat else kx + .3, kz if u < beat else kz - .4 * (u - beat), "KAI", KAIC)
     if u < shot:
         ball_at(img, c, hx + .35, hz + .5, 0.11)
     else:
@@ -243,6 +260,10 @@ def s08_58(t, u, T):
     put(img, c, kai_st(view="back", pose="kick" if shot - .1 < u < shot + .25 else "run",
                        phase=clamp((u - shot + .1) / .3) if shot - .1 < u < shot + .25 else t * 2.6), kx, kz)
     s_path = arc((kx - .2, kz + .4, 0.1), (-1.6, 16.7, 0.9), apex=0.3)
+    if u < shot + .3:
+        tag(img, c, kx, kz, "KAI", KAIC)
+        tag(img, c, 0.0 if u < beat else -.9, 8.0 if u < beat else 8.0 + .8 * (u - beat), "YOU", YOUC)
+    tag(img, c, 0.0, 16.6, "LEO", LEOC)
     if u < shot:
         ball_at(img, c, kx - .3, kz + .5, 0.11)
     else:
@@ -356,6 +377,8 @@ def s09_66(t, u, T):
                 grass_spray(img, c, kx, kz, t, 1 - w * .6)
         else:
             place_wide(img, c, slide_sprite(kai_st, mouth="flat"), kx, kz)
+    if u < drop:
+        tag(img, c, -0.4, hz, "YOU", YOUC); tag(img, c, kx, kz, "KAI", KAIC)
     # the ball: at your feet, then the slide takes it — pops away to the left
     if u < contact:
         ball_at(img, c, -0.15, hz - .35, 0.11)
@@ -386,7 +409,11 @@ def s10_73(t, u, T):
     spread = u > shot - .1
     put(img, c, leo_gk(pose="ready" if spread else "run", phase=t * 2.6, mouth="open" if spread else "flat"), 0.0, lz,
         h=1.6 * (1.08 if spread else 1.0), sh=.55)
-    put(img, c, hero_st(view="back", pose="run", phase=t * 2.6, look=1), rx - 1.8, rz - 2.2)   # chasing: head turned RIGHT to Kai
+    put(img, c, hero_st(view="back", pose="run", phase=t * 2.6, look=1), rx - 1.2, rz - 3.2)   # chasing a step behind
+    if u < hit + .3:
+        tag(img, c, rx - 1.2, rz - 3.2, "YOU", YOUC)
+        tag(img, c, rx, rz, "KAI", KAIC)
+    tag(img, c, 0.0, lz, "LEO", LEOC)
     put(img, c, kai_st(view="back", pose="kick" if shot - .05 < u < shot + .2 else "run",
                        phase=clamp((u - shot + .05) / .2) if shot - .05 < u < shot + .2 else t * 2.6), rx, rz)
     if u < shot:
@@ -447,6 +474,7 @@ def s12_87(t, u, T):
     put(img, c, kai_st(view="back", pose="kick" if shot - .1 < u < shot + .25 else "stand",
                        phase=clamp((u - shot + .1) / .3)), 0.6, 8.0)
     path = arc((0.4, 8.4, 0.1), (2.45, 24.0, 1.1), apex=1.0)
+    tag(img, c, 0.6, 8.0, "KAI", KAIC); tag(img, c, -1.8, 10.5, "YOU", YOUC)
     if u < shot:
         ball_at(img, c, 0.4, 8.4, 0.11)
     elif u < post:
@@ -480,27 +508,30 @@ def s13_89(t, u, T):
 
 
 def s14_win(t, u, T):
-    """side mid shot: you nick the ball off Kai"""
+    """side mid shot: Kai dribbles at you, you step in and poke the ball off his foot, he stumbles, you turn away with it"""
     c = Cam(camX=0.0, camH=2.2, hor=450)
     img = backdrop(450, stadium=True)
     pitch_persp(img, c, Zgoal=None, centre=12)
     tk = 1.1
-    kx = lerp(-2.4, -0.3, clamp(u / tk))
-    hx = lerp(2.0, 0.4, clamp(u / tk))
+    kx = lerp(-2.6, -0.5, clamp(u / tk))
     if u < tk:
-        put(img, c, kai_st(pose="run", phase=t * 2.6, view="front"), kx, 7.6)
-        put(img, c, hero_st(pose="run", phase=t * 2.6), hx, 7.9)
-        ball_at(img, c, kx + .45, 7.5, 0.11)
+        hx = lerp(1.6, 0.5, clamp(u / tk))
+        put(img, c, kai_st(pose="run", phase=t * 2.6, view="front", mouth="flat"), kx, 7.6)
+        put(img, c, hero_st(pose="kick" if u > tk - .3 else "ready", phase=clamp((u - tk + .3) / .3), mouth="flat"), hx, 7.7)
+        ball_at(img, c, kx + .5, 7.5, 0.11)
+        tag(img, c, kx, 7.6, "KAI", KAIC); tag(img, c, hx, 7.7, "YOU", YOUC)
     else:
-        w = clamp((u - tk) / 1.0)
-        put(img, c, kai_st(pose="stand", mouth="open"), -0.3 - .2 * w, 7.6)
-        put(img, c, hero_st(pose="run", phase=t * 2.6, mouth="open"), 0.4 + 2.2 * w, 7.9)
-        ball_at(img, c, 0.9 + 2.2 * w, 7.8, 0.11)
+        w = clamp((u - tk) / 1.2)
+        put(img, c, kai_st(pose="hurt", mouth="open"), -0.5 - .3 * w, 7.6, sh=.5)
+        hx, hz = 0.5 + 1.6 * w, 7.7 + 2.5 * w
+        put(img, c, hero_st(view="back", pose="run", phase=t * 2.6), hx, hz)
+        ball_at(img, c, hx + .35, hz + .5, 0.11)
+        tag(img, c, hx, hz, "YOU", YOUC)
         if u - tk < .3:
             x, y = c.p(0.1, 7.6, 0.2)
             glow_ring(img, x, y, 40 + 160 * (u - tk) / .3, .9 * (1 - (u - tk) / .3), (255, 255, 210))
             impact_lines(img, x, y, T + tk, t, 10)
-    lower("89' · BALL WON", "YOU", spring(u - tk - .2, 13, 7))
+    lower("89' · BALL WON", "YOU STEAL IT FROM KAI", spring(u - tk - .2, 13, 7))
     return cam(img, 1.15, FW / 2, 900)
 
 

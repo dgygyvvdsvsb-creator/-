@@ -48,11 +48,11 @@ PLAN_END, TOTAL = 61.0, 64.0
 
 # ------------------------------------------------------------------ cast (EP6 sprite family, numbers on the back only)
 def leo(**kw):
-    return person(Kit(GREY, BLK, GREY, 9), skin="tan", hair="black", style="curly", **kw)
+    return person(Kit(GREEN, (245, 245, 250), GREEN, 9), skin="tan", hair="black", style="curly", **kw)
 
 
 def dante(**kw):
-    return person(Kit(BLK, BLK, ORANGE, 11, num_col=ORANGE), skin="tan", hair="black", style="short", **kw)
+    return person(Kit(PURPLE, BLK, PURPLE, 11), skin="tan", hair="black", style="short", **kw)
 
 
 def kai(**kw):
@@ -69,7 +69,7 @@ def opp(n, **kw):
 
 
 def leo_gk(**kw):
-    return person(Kit(GREY, BLK, GREY, 9), skin="tan", hair="black", style="curly", **{"gloves": True, **kw})
+    return person(Kit(GREEN, (245, 245, 250), GREEN, 9), skin="tan", hair="black", style="curly", **{"gloves": True, **kw})
 
 
 # ------------------------------------------------------------------ overlay helpers (drawn on the crisp UI layer)
