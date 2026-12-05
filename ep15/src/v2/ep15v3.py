@@ -61,7 +61,7 @@ YOUC, KAIC, LEOC, DANC = (90, 230, 120), (200, 150, 255), (90, 230, 120), (200, 
 def tag(img, c, X, Z, text, col, Y=1.8):
     """small name pill over a player's head (team colour outline) — who is who, at a glance"""
     x, y = c.p(X, Z, 0.0)
-    y = y - 1.22 * c.k(Z) - 52                     # just above the visible head (sprite canvas has empty top rows)
+    y = y - 1.5 * c.k(Z) - 24                     # just above the visible head (sprite canvas has empty top rows)
     d = ImageDraw.Draw(img)
     fo = font(800, 18)
     w = d.textlength(text, font=fo)
@@ -191,17 +191,25 @@ def s05_rule(t, u, T):
 
 
 def s06_gloves(t, u, T):
+    """you pull your gloves off, hold the pair out at hand height, Leo takes them and puts them on — one pair only"""
     c = Cam(camX=0.0, camH=1.5, hor=500)
     img = backdrop(500, stadium=True)
     pitch_persp(img, c, Zgoal=None)
-    k = ease_in_out(clamp((u - .5) / 1.4))
-    put(img, c, hero(mouth="flat", gloves=k < .5), -0.75, 4.2, sh=.45)
-    put(img, c, leo_gk(mouth="smile") if k >= .5 else leo(mouth="flat"), 0.75, 4.2, sh=.45)
+    k = ease_in_out(clamp((u - .6) / 1.2))          # 0: on your hands, 0..1: the pair travels in your hand to Leo, 1: on Leo
+    put(img, c, hero(mouth="flat", gloves=k <= 0), -0.75, 4.2, sh=.45)
+    put(img, c, leo_gk(mouth="smile") if k >= 1 else leo(mouth="flat"), 0.75, 4.2, sh=.45)
     if 0 < k < 1:
-        x, y = c.p(lerp(-0.45, 0.45, k), 4.15, 0.85 + .2 * math.sin(k * math.pi))
+        ps = 1.6 * c.k(4.2) / 31.0                   # one sprite pixel on screen -> gloves the same size as on the sprites
+        x, y = c.p(lerp(-0.42, 0.42, k), 4.2, 0.78)
         d = ImageDraw.Draw(img)
-        for ox in (-22, 10):
-            d.rounded_rectangle([x + ox, y - 16, x + ox + 26, y + 18], 6, fill=ORANGE, outline=OL, width=3)
+        gw, gh, lw = 4 * ps, 5 * ps, max(2, int(ps * .7))
+        for ox, side in ((-gw - ps, -1), (ps, 1)):    # the pair, held together: palm + cuff + thumb
+            x0 = x + ox
+            d.rectangle([x0, y - gh / 2, x0 + gw, y + gh / 2], fill=ORANGE, outline=OL, width=lw)
+            d.rectangle([x0, y + gh / 2 - 1.4 * ps, x0 + gw, y + gh / 2], fill=(250, 250, 250), outline=OL, width=lw)
+            tx = x0 - 1.6 * ps if side < 0 else x0 + gw
+            d.rectangle([tx, y - .6 * ps, tx + 1.6 * ps, y + 1.2 * ps], fill=ORANGE, outline=OL, width=lw)
+    tag(img, c, -0.75, 4.2, "YOU", YOUC); tag(img, c, 0.75, 4.2, "LEO", LEOC)
     lower("2ND HALF", "LEO IN GOAL · YOU UP FRONT", spring(u - .3, 13, 7))
     return cam(img, 1.0 + .05 * clamp(u / T), FW / 2, 900)
 
@@ -635,7 +643,7 @@ SCENE_FNS = [s01_pass, s02_goal, s03_score, s04_swap, s05_rule, s06_gloves, s07_
              s13_89, s14_win, s15_two_v_one, s16_front, s17_choice, s18_vote]
 B.SCENES = [(a, b - a, f) for (a, b, *_), f in zip(LINES, SCENE_FNS)] + [(PLAN_END, TOTAL - PLAN_END, B.s_outro)]
 B.UI_SCENES = {s03_score, s04_swap, s05_rule, s13_89, s18_vote, B.s_outro}
-B.MULTI = {s01_pass: [.1, .8], s02_goal: [.3, .85], s04_swap: [.85], s05_rule: [.9], s07_52: [.4, .75], s08_58: [.4, .8],
+B.MULTI = {s01_pass: [.1, .8], s02_goal: [.3, .85], s04_swap: [.85], s05_rule: [.9], s06_gloves: [.38, .85], s07_52: [.4, .75], s08_58: [.4, .8],
            s09_66: [.3, .42, .52, .7], s10_73: [.45, .7], s11_81: [.4, .7], s12_87: [.6], s14_win: [.6], s15_two_v_one: [.85],
            s16_front: [.7], s17_choice: [.95], s18_vote: [.6]}
 
