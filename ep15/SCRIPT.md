@@ -1,35 +1,31 @@
-# EP15 «Long Pass» — script v1 (vote EP14: PASS)
-Style: the agreed look (EP14 engine: night stadium, rain, pixel sprites, Poppins captions, numbers on the back only,
-real positions, goal formula) + anime "elimination camp" staging: field-vision freeze, eye glow, auras, impact frames,
-manga panel cuts, inner-monologue lines. Our own characters and terms only. ~63 s, cut every 1–1.5 s.
+# EP15 «Long Pass» — script v7 (approved 2026-12-05)
+Format 2 v 2: you + Leo vs Dante + Kai. 1st half: you GK, Leo ST | Kai GK, Dante ST.
+Half-time camp rule: keepers and strikers swap in BOTH teams -> Leo GK, you ST | Dante GK, Kai ST.
+Rule: only the one who scores the winner stays in the camp. Look = reference style (EP6 engine), no anime FX.
+Code: src/v2/ep15v3.py. Storyboard: storyboard/v3/.
 
-Wants: prove a keeper can make goals. Stops him: Dante (84) and a new rule that turns Leo into a rival.
-Gains: assist + rating 77 → 82, Leo's respect. Loses: the team — only one of them can go through.
+| # | Time | Voice | Picture |
+|---|---|---|---|
+| 1 | 0–3 | YOU CHOSE THE PASS. FORTY METRES. OVER DANTE. | hook, frame 0: the ball already high over Dante's jump, on its way to Leo; Kai in goal |
+| 2 | 3–6 | LEO KILLS IT. CHIPS KAI. GOAL! | behind Leo: the ball dies on his boot, Kai rushes out, Leo chips him |
+| 3 | 6–8 | ONE–ONE. | s03_score |
+| 4 | 8–13 | HALF-TIME. SWAP! KEEPERS GO UP FRONT. STRIKERS GO IN GOAL. BOTH TEAMS. | navy: SWAP — keeper <-> striker, shown for BOTH teams |
+| 5 | 13–17 | ONE MORE RULE: ONLY THE ONE WHO SCORES THE WINNER STAYS IN THE CAMP. | s05_rule |
+| 6 | 17–20 | YOU GIVE LEO YOUR GLOVES. | s06_gloves |
+| 7 | 20–24 | FIFTY-SECOND. YOU BEAT KAI… SHOOT… DANTE SAVES. | you take Kai on, go past him, shoot — Dante flies and saves |
+| 8 | 24–27 | FIFTY-EIGHTH. KAI GOES PAST YOU. LEO SAVES. | their attack toward OUR goal: Kai goes past you, Leo saves |
+| 9 | 27–31 | SIXTY-SIXTH. KAI BLOCKS YOUR SHOT. | side broadcast: your shot, Kai slides in and blocks it |
+| 10 | 31–35 | SEVENTY-THIRD. KAI ONE ON ONE WITH LEO… SAVE! | Kai one on one, Leo rushes out and spreads big — saved |
+| 11 | 35–39 | EIGHTY-FIRST. YOUR CHIP… DANTE TIPS IT OVER. | your chip over the advancing Dante — he flies back and tips it over the bar |
+| 12 | 39–42 | EIGHTY-SEVENTH. KAI FROM DISTANCE… POST! | Kai from distance, the ball cracks off the post |
+| 13 | 42–45 | EIGHTY-NINTH. STILL ONE–ONE. | s13_89 |
+| 14 | 45–48 | YOU WIN THE BALL FROM KAI. | side mid shot: you nick the ball off Kai |
+| 15 | 48–52 | AND LEO LEAVES HIS GOAL. TWO ON ONE. | elevated wide: Leo abandons his goal (empty net behind), you on the ball, Dante alone at the far goal |
+| 16 | 52–56 | ONLY DANTE IN FRONT. LEO'S FREE ON YOUR LEFT. | over your shoulder: Dante coming out, Leo free on your left, Kai beaten behind |
+| 17 | 56–60 | SHOOT, AND IT'S YOUR GOAL. PASS, AND IT'S HIS. | s17_choice |
+| 18 | 60–63 | EGO OR TEAM? COMMENT BELOW. | s18_vote |
+| 19 | 63–65 | — | SEE YOU IN PART 16 + FOLLOW |
 
-| # | Voice | Picture |
-|---|---|---|
-| 1 | You chose the pass. Forty metres. One kick. | HOOK frame 0: hero mid-strike from over his shoulder, eyes glowing green, rain frozen; pill "YOU CHOSE: PASS"; score 0–1 44' |
-| 2 | Time stops. Your eyes burn green. Every player is a piece on the board. | FIELD VISION: picture drains to navy, players become glowing outlines, rain hangs in the air |
-| 3 | Dante blocks the short ball. Kai guards his goal. One lane is open. | Red lanes crossed out at Dante and Kai, one gold lane lights up to Leo |
-| 4 | You hit it. | IMPACT FRAME: 3 frames inverted black/white, speed lines, diagonal manga panels (boot / ball / eye) |
-| 5 | Over Dante. Over the halfway line. Forty metres in the rain. | Tracking the ball: Dante jumps and misses, halfway line passes under, rain streaks |
-| 6 | Leo kills it dead, mid-air. Kai rushes out. | Manga-panel hero shot in full colour: Leo airborne, ball dies on his instep (contact marks, ring); then Kai sprinting off his line |
-| 7 | Leo chips him. Goal! One–one. | Chip over the diving Kai, net bulges, score 1–1 44:59 |
-| 8 | Your card: seventy-seven… eighty-two. Leo looks back. And nods. | Rating card 77 → 82 "ASSIST"; Leo turns, small nod (close-up) |
-| 9 | Half-time. The swap. You give Leo your gloves. | Whistle 45' HT; hands pass the orange gloves |
-| 10 | Then the screen lights up. New rule. Only the one who scores the winner goes through. | Navy rule card, red: "WINNER'S SCORER GOES THROUGH · THE OTHER GOES HOME" |
-| 11 | Second half. You're the striker. Dante marks you. | Split VS panel: hero green aura vs Dante red aura, "THE BULL 84" |
-| 12 | First touch… he knocks you down. Second touch… down again. | Two fast duels, hero on the grass twice, red flash |
-| 13 | And Leo? In goal… he saves everything. | Leo (gloves, #9 on his back) two quick saves |
-| 14 | Eighty-ninth minute. One–one. A draw sends you both home. | Score bar 1–1 89' red; "DRAW = BOTH OUT" |
-| 15 | Your eyes burn again. You see it. You slip past Dante. | Green eye close-up → hero nutmegs Dante (finally wins a duel) |
-| 16 | Only Kai in front. And behind you… Leo has left his goal. Running up. | Over-the-shoulder: Kai coming out; side shot: Leo sprinting from his EMPTY goal |
-| 17 | Shoot, and go through alone? Or pass, and send Leo through instead of you? | Top-down board: two gold paths EGO / TEAM |
-| 18 | Ego or team? Comment below. | Cards: EGO · SHOOT (Kai 79 closes the angle · you stay, Leo goes home) / TEAM · PASS (open goal · Leo stays, YOU go home) + typing box, countdown, FOLLOW |
-
-## Production
-- Render 1080×1920 crisp (STYLE_GUIDE "Image quality"), no blur.
-- Voice: George (JBFqnCBsd6RMkjVDRZzb) via vidIQ, atempo ≈1.15, pauses tightened.
-- Music: original instrumental via vidiq_generate_music, low (−20 dB under voice), silent in the field-vision freeze.
-- SFX: rain bed, crowd, heartbeat + ringing silence in the freeze, big boom on the impact frame, net, whistle.
-- One QA reviewer agent after the full render.
+## Vote consequences (told to the creator)
+- EGO: shoot past the advancing Dante. Score -> you stay, Leo goes home. Miss -> Kai breaks into the empty net.
+- TEAM: pass, Leo scores into the empty net -> Leo stays, you go home.
