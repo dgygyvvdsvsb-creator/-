@@ -208,7 +208,7 @@ def big_text(img, txt, y, col, k, size=110):
     d.text((FW / 2, y), txt, font=font(800, max(10, int(size * min(k, 1.2)))), fill=col, anchor="mm", stroke_width=9, stroke_fill=OL)
 
 
-def pill_top(img, text, col=YLW, y=400):
+def pill_top(img, text, col=YLW, y=250):
     d = ImageDraw.Draw(img)
     f = font(800, 28)
     w = d.textlength(text, font=f) + 60
@@ -221,29 +221,103 @@ def bez(p0, p1, p2, n=40):
              (1 - s) ** 2 * p0[1] + 2 * (1 - s) * s * p1[1] + s * s * p2[1]) for s in [i / (n - 1) for i in range(n)]]
 
 
+
+# ================================================================== reference look (remi_sport examples) — overrides
+NAVY_TOP, NAVY_BOT, CELL_A, CELL_B = (5, 8, 26), (25, 37, 90), (47, 58, 100), (49, 60, 102)
+_NAV = {}
+
+
+def checker(img, *a, **k):
+    """navy UI background of the examples: dark top -> blue bottom, big soft checker cells, centre glow"""
+    if "n" not in _NAV:
+        bg = Image.new("RGB", (FW, FH))
+        arr = np.zeros((FH, FW, 3), np.float32)
+        t = np.linspace(0, 1, FH)[:, None, None]
+        arr[:] = np.array(NAVY_TOP, np.float32) * (1 - t) + np.array(NAVY_BOT, np.float32) * t
+        cs = 64
+        yy, xx = np.mgrid[0:FH, 0:FW]
+        cell = ((yy // cs + xx // cs) % 2 == 1)[..., None]
+        arr = arr + cell * 9.0 * np.clip(t * 1.3, .25, 1)
+        g = np.exp(-(((xx - FW / 2) / 420.0) ** 2 + ((yy - FH * .55) / 520.0) ** 2))[..., None]
+        arr = arr + g * np.array((14, 22, 46), np.float32)
+        _NAV["n"] = Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8)).convert("RGBA")
+    img.paste(_NAV["n"], (0, 0))
+
+
+def pfont(s):
+    return ImageFont.truetype(os.path.join(HERE15, "..", "..", "ep10", "src", "fonts", "Silkscreen-700.ttf"), s)
+
+
+def banner(img, ep):
+    """small pixel-font series line like the examples: 'EP. 15 · FROM ZERO TO' white + 'LEGEND' gold"""
+    d = ImageDraw.Draw(img)
+    f = pfont(20)
+    a, b = f"EP. {ep} · FROM ZERO TO ", "LEGEND"
+    wa, wb = d.textlength(a, font=f), d.textlength(b, font=f)
+    x = (FW - wa - wb) / 2
+    d.text((x, 64), a, font=f, fill=(225, 228, 240), stroke_width=2, stroke_fill=OL)
+    d.text((x + wa, 64), b, font=f, fill=(226, 190, 78), stroke_width=2, stroke_fill=OL)
+
+
+SB_LOW = [False]
+
+
+def scorebug(img, score="0–0", clock="12'", ht=False, col=None):
+    """match info as a small dark pill with a yellow border, under the caption (never over a player)"""
+    d = ImageDraw.Draw(img)
+    y = 252 if not SB_LOW[0] else 316
+    txt = f"S {score} D · " + ("HALF-TIME" if ht else clock.upper())
+    f = font(800, 26)
+    w = d.textlength(txt, font=f) + 56
+    d.rounded_rectangle([FW / 2 - w / 2, y, FW / 2 + w / 2, y + 52], 12, fill=(12, 16, 32), outline=YLW, width=4)
+    d.text((FW / 2, y + 26), txt, font=f, fill=C_W, anchor="mm")
+
+
+def tag(img, x, y, text, col=YLW):
+    """pixel-font label pill on the pitch (examples: 'GROSSE OCCASION', 'DEMARQUE')"""
+    d = ImageDraw.Draw(img)
+    f = pfont(18)
+    w = d.textlength(text, font=f) + 22
+    d.rounded_rectangle([x - w / 2, y - 16, x + w / 2, y + 16], 6, fill=(14, 18, 34), outline=col, width=3)
+    d.text((x, y), text, font=f, fill=col, anchor="mm")
+
+
+def ring(img, x, y, r, col, w=5, a=255):
+    d = ImageDraw.Draw(img, "RGBA")
+    d.ellipse([x - r, y - r * .32, x + r, y + r * .32], outline=col + (a,), width=w)
+
+
+_rain14 = rainfx
+
+
+def rainfx(img, u, a=70, n=150, speed_=1500):
+    _rain14(img, u, a * .45, int(n * .7), speed_)
+
+
 # ================================================================== shared sets
-LOOK_GY = 612                     # their goal ~36 m away (as in EP14 s15)
+LOOK_GY = 650                     # their goal, closer than EP14 so the box reads in perspective
+LOOK_CX = FW / 2 + 90
 BALL0 = (440, 1225)               # ball on the grass at the hero's right foot (over-the-shoulder)
 DANTE0 = (430, 900)
 LEO0 = (150, 690)
-KAI0 = (FW / 2 + 40, 648)
+KAI0 = (FW / 2 + 110, 690)
 
 
 def lookup_set(u, vis=0.0, kick=None, rain_u=None):
     """over the keeper's shoulder (EP14 s15): Dante a few metres ahead, Leo far left, Kai off his line.
     vis > 0: field-vision rendering (navy world, glowing pieces)."""
-    img = goal_bg(FW / 2, LOOK_GY, spot=False)
+    img = goal_bg(LOOK_CX, LOOK_GY, spot=False)
     rainfx(img, u if rain_u is None else rain_u, 50)
-    img = vision_grade(img, vis)
+    if vis > 0:                                        # time stops: the world dims, players keep their colours
+        img = Image.blend(img, Image.new("RGBA", img.size, (8, 12, 34, 255)), .45 * vis)
     leo_sp = leo(view="side", pose="run", phase=u * 3) if kick is not None else leo(pose="stand")
     dx = DANTE0[0] + (0 if vis > .5 else 30 * math.sin(u * 2.4))
     pieces = [(kai(pose="ready"), KAI0[0], KAI0[1], RED_GLOW), (leo_sp, LEO0[0], LEO0[1], GREEN_GLOW),
               (dante(pose="ready", mouth="flat"), dx, DANTE0[1], RED_GLOW)]
     for sp, x, y, col in pieces:
         if vis > .5:
-            vis_player(img, sp, x, y, col)
-        else:
-            P2(img, sp, x, y)
+            ring(img, x, y, 34 * sc(y) / 3, YLW if col == GREEN_GLOW else R_, w=4)
+        P2(img, sp, x, y)
     if kick is None:
         ball2(img, *BALL0)
         hsp = hero(view="back", pose="stand", gloves=True)
@@ -251,10 +325,7 @@ def lookup_set(u, vis=0.0, kick=None, rain_u=None):
         hsp = hero(view="back", pose="kick", phase=kick, gloves=True)
         if kick < .55:
             ball2(img, *BALL0)
-    if vis > .5:
-        vis_player(img, hsp, 260, 1262, GREEN_GLOW, s=sc(1262))
-    else:
-        spr(img, hsp, sc(1262), 260, 1262)
+    spr(img, hsp, sc(1262), 260, 1262)
     return img
 
 
@@ -276,14 +347,16 @@ def s01_hook(u, T):
         _, _, long_ = lookup_pts()
         lane(img, long_, GOLD_L, upto=.35 + .65 * clamp(v / .9))
         hsp = hero(view="back", pose="kick", phase=lerp(.15, .35, clamp(v / 1.0)), gloves=True)
-        aura(img, hsp, sc(1262), 260, 1262, GREEN_GLOW, u, .9, seed=11)
+        aura(img, hsp, sc(1262), 260, 1262, (200, 255, 210), u, .45, flames=8, seed=11)
         img = cam(img, 1.06 + .05 * v, 300, 1050)
     else:
         img = new(NAVY); checker(img)
         img = eye_closeup(img, u)
         manga_speed(img, FW / 2, 900, u, n=36, col=GREEN_GLOW, a=150)
     pill_top(img, "YOU CHOSE: PASS", YLW)
+    SB_LOW[0] = True
     scorebug(img, "0–1", "44'")
+    SB_LOW[0] = False
     return img
 
 
@@ -317,6 +390,10 @@ def s03_lanes(u, T):
         red_x(img, *e, k=spring(u - t2 - .4, 14, 7) if u > t2 + .4 else 0)
     if u > t3:
         lane(img, long_, GOLD_L, clamp((u - t3) / .6), w=12)
+        if u > t3 + .6:
+            tag(img, 330, 470, "OPEN", YLW)
+    if u > t1 + .5:
+        tag(img, 600, 1000, "BLOCKED", R_)
     return cam(img, 1 + .05 * u / T, 300, 900)
 
 
@@ -324,8 +401,8 @@ def s04_hit(u, T):
     """IMPACT: 3 inverted frames, then three manga panels — boot / ball / eye"""
     full = lookup_set(0.0, kick=.6)
     full = cam(full, 1.5, 300, 1150)
-    if u < .1:
-        return impact_invert(full)
+    if u < .07:
+        return flash(full, .85)
     a = new((24, 30, 60)); checker(a)                  # panel 1: boot through the ball, huge
     spr(a, hero(view="back", pose="kick", phase=.62, gloves=True), 26, 330, 560)
     draw_ball(a, 520, 300, 7)
@@ -345,7 +422,7 @@ def s05_flight(u, T):
     """over the shoulder the ball sails over Dante's jump; side tracking: it crosses the halfway line in the rain"""
     if u < 1.6:
         v = u / 1.6
-        img = goal_bg(FW / 2, LOOK_GY, spot=False)
+        img = goal_bg(LOOK_CX, LOOK_GY, spot=False)
         P2(img, kai(pose="ready"), *KAI0)
         P2(img, leo(view="side", pose="run", phase=u * 3), LEO0[0] - 60 * v, LEO0[1] - 8 * v)
         jump = math.sin(clamp((v - .1) / .5) * math.pi) * 70
@@ -537,18 +614,16 @@ def s10_rule(u, T):
 
 def s11_vs(u, T):
     """diagonal split: YOU (striker now, green aura) vs DANTE 84 'THE BULL' (red aura)"""
-    img = new((14, 40, 30))
+    img = new(); checker(img)
+    red = new((120, 18, 22))
+    m = Image.new("L", (FW, FH), 0); ImageDraw.Draw(m).polygon([(0, 760), (FW, 520), (FW, FH), (0, FH)], fill=255)
+    img.paste(red, (0, 0), m)
     d = ImageDraw.Draw(img)
-    d.polygon([(0, 760), (FW, 520), (FW, FH), (0, FH)], fill=(50, 14, 18))
-    for i in range(0, FH, 56):                         # subtle checker in both halves
-        for j in range(0, FW, 56):
-            if (i // 56 + j // 56) % 2:
-                d.rectangle([j, i, j + 55, i + 55], fill=None)
     k1 = spring(u, 14, 7); k2 = spring(u - .35, 14, 7) if u > .35 else 0
     x1 = lerp(-200, 220, clamp(k1, 0, 1.1)); x2 = lerp(FW + 200, 500, clamp(k2, 0, 1.1))
-    aura(img, hero(gloves=False, mouth="flat"), 11, x1, 760, GREEN_GLOW, u, 1.0, seed=3)
+    aura(img, hero(gloves=False, mouth="flat"), 11, x1, 760, GREEN_GLOW, u, .6, flames=10, seed=3)
     if k2 > .05:
-        aura(img, dante(mouth="smile"), 11, x2, 1240, RED_GLOW, u, 1.0, seed=5)
+        aura(img, dante(mouth="smile"), 11, x2, 1240, (255, 120, 60), u, .6, flames=10, seed=5)
     d = ImageDraw.Draw(img)
     d.line([(0, 770), (FW, 530)], fill=C_W, width=12)
     d.text((470, 420), "YOU · ST", font=font(800, 44), fill=G_, anchor="mm", stroke_width=6, stroke_fill=OL)
@@ -707,7 +782,7 @@ def s15_nutmeg(u, T):
     hx = lerp(300, 600, ease(clamp((v - push) / 1.2)))
     hy = lerp(1262, 1120, ease(clamp((v - push) / 1.2)))
     hsp = hero(view="back", pose="run" if v > push else "kick", phase=v * 3 if v > push else .5, gloves=False)
-    aura(img, hsp, sc(hy), hx, hy, GREEN_GLOW, u, .6, flames=14, seed=21)
+    aura(img, hsp, sc(hy), hx, hy, (200, 255, 210), u, .45, flames=8, seed=21)
     if thru <= v < thru + .1:
         img = flash(img, .3, (140, 255, 160))
     rainfx(img, u, 60)
