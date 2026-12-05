@@ -13,7 +13,7 @@ Gains: assist + rating 77 → 82, Leo's respect. Loses: the team — only one of
 | 3 | Dante blocks the short ball. Kai guards his goal. One lane is open. | Red lanes crossed out at Dante and Kai, one gold lane lights up to Leo |
 | 4 | You hit it. | IMPACT FRAME: 3 frames inverted black/white, speed lines, diagonal manga panels (boot / ball / eye) |
 | 5 | Over Dante. Over the halfway line. Forty metres in the rain. | Tracking the ball: Dante jumps and misses, halfway line passes under, rain streaks |
-| 6 | Leo kills it on his chest. Kai rushes out. | Leo's chest control (side view), Kai sprinting off his line |
+| 6 | Leo kills it dead, mid-air. Kai rushes out. | Manga-panel hero shot in full colour: Leo airborne, ball dies on his instep (contact marks, ring); then Kai sprinting off his line |
 | 7 | Leo chips him. Goal! One–one. | Chip over the diving Kai, net bulges, score 1–1 44:59 |
 | 8 | Your card: seventy-seven… eighty-two. Leo looks back. And nods. | Rating card 77 → 82 "ASSIST"; Leo turns, small nod (close-up) |
 | 9 | Half-time. The swap. You give Leo your gloves. | Whistle 45' HT; hands pass the orange gloves |

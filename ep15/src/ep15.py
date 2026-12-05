@@ -25,7 +25,7 @@ LINES = [
     (7.0, 10.6, "DANTE BLOCKS / THE SHORT BALL. / KAI GUARDS / HIS GOAL. / ONE LANE / IS OPEN.", {"BLOCKS", "GUARDS", "OPEN."}, YLW),
     (10.6, 11.8, "YOU HIT IT.", {"HIT"}, YLW),
     (11.8, 15.2, "OVER DANTE. / OVER THE / HALFWAY LINE. / FORTY METRES / IN THE RAIN.", {"OVER", "FORTY"}, YLW),
-    (15.2, 17.8, "LEO KILLS IT / ON HIS CHEST. / KAI RUSHES OUT.", {"CHEST.", "KAI"}, BLUE),
+    (15.2, 17.8, "LEO KILLS IT / DEAD, MID-AIR. / KAI RUSHES OUT.", {"DEAD,", "MID-AIR.", "KAI"}, BLUE),
     (17.8, 21.0, "LEO CHIPS HIM. / GOAL! / ONE–ONE.", {"CHIPS", "GOAL!", "ONE–ONE."}, G_),
     (21.0, 24.8, "YOUR CARD: / SEVENTY-SEVEN… / EIGHTY-TWO. / LEO LOOKS BACK. / AND NODS.", {"EIGHTY-TWO.", "NODS."}, YLW),
     (24.8, 28.2, "HALF-TIME. / THE SWAP. / YOU GIVE LEO / YOUR GLOVES.", {"SWAP.", "GLOVES."}, BLUE),
@@ -463,27 +463,48 @@ def s05_flight(u, T):
 
 
 def s06_chest(u, T):
-    """side tracking: Leo kills it on his chest (ball drops to his feet) -> over Leo's shoulder: Kai sprints out"""
+    """manga-panel hero shot: Leo airborne kills the ball dead on his instep -> over Leo's shoulder: Kai sprints out"""
     if u < 1.5:
-        img = stadium_pan(900 + u * 300)
-        touch_lines(img, 900 + u * 300, X0=-4.0)
-        land = .7
-        if u < land:
-            w = u / land
-            bx, by = lerp(120, 392, w), lerp(560, 1020, w) - 120 * math.sin(math.pi * w * .6)
-        elif u < land + .25:
-            w = (u - land) / .25
-            bx, by = 392 + 30 * w, 1020 + 150 * w * w
-        else:
-            bx, by = 440 + 20 * (u - land - .25), 1170
-        P2(img, leo(view="side", pose="catch" if u < land + .2 else "run", phase=u * 2.6, mouth="open"), 360, 1190)
-        draw_ball(img, bx, by, 2.0)
-        if land <= u < land + .18:
-            glow_ring(img, 392, 1020, 30 + 300 * (u - land), .7, (255, 255, 210))
+        """MANGA-PANEL HERO SHOT in full colour: Leo airborne, kills the 40-m ball dead on his instep"""
+        import action_art as AA
+        hit = .55
+        p = lerp(0, 1, ease_in_out(clamp(u / hit))) if u < hit else lerp(1, 2, ease_out(clamp((u - hit) / .45)))
+        S = 6
+        art, tip = AA.pose(p)
+        art = art.transpose(Image.FLIP_LEFT_RIGHT).resize((AA.W * S, AA.H * S), Image.NEAREST)
+        x0 = FW / 2 - art.width / 2 + 40
+        y0 = 330 + 40 * math.sin(clamp(u / 1.5) * math.pi) - 30 * u     # the jump: up, hang, start to fall
+        tx, ty = x0 + (AA.W - tip[0]) * S, y0 + tip[1] * S
+        img = stadium_pan(900)
+        img = Image.blend(img, new((10, 16, 44)), .55)
+        d = ImageDraw.Draw(img, "RGBA")
+        for k in range(0, FH, 64):                               # navy reference diagonals
+            d.line([(0, k), (FW, k - FW * .6)], fill=(60, 90, 170, 40), width=2)
+        R = 5 * 6.5
+        if u < hit:                                               # the ball drops out of the sky from the top-left
+            w = clamp(u / hit) ** 1.6
+            bx, by = lerp(-60, tx, w), lerp(-80, ty - R, w)
+            for i in range(1, 7):
+                w2 = max(0., w - i * .045)
+                qx, qy = lerp(-60, tx, w2), lerp(-80, ty - R, w2)
+                d.ellipse([qx - R + i * 3, qy - R + i * 3, qx + R - i * 3, qy + R - i * 3], fill=(255, 255, 255, 110 - 15 * i))
+            manga_speed(img, tx, ty, u, n=22, a=70)
+        else:                                                     # dead: rides the boot down, one tiny pop
+            v = u - hit
+            bx = tx + 4
+            by = ty - R - 26 * math.sin(clamp(v / .35) * math.pi) * (1 if v < .35 else 0)
+        img.alpha_composite(art, (int(x0), int(y0)))
+        draw_ball(img, bx, by + R, 5)
+        if hit <= u < hit + .35:
+            k = (u - hit) / .35
+            glow_ring(img, tx, ty - 10, 40 + 260 * k, 1 - k, (255, 255, 210))
+            AA.contact_marks(ImageDraw.Draw(img, "RGBA"), tx, ty - R, 40, int(255 * (1 - k)))
         rainfx(img, u, 60)
         scorebug(img, "0–1", "44'")
-        dx, dy = shake(u, land, .15, 6)
-        return cam(img, 1.0, dx=dx, dy=dy)
+        if hit <= u < hit + .05:
+            img = flash(img, .55)
+        dx, dy = shake(u, hit, .18, 8)
+        return cam(img, 1.0 + .06 * u, tx, ty, dx=dx, dy=dy)
     v = u - 1.5
     img = goal_bg(FW / 2, 640)
     ky = lerp(652, 820, ease(v / (T - 1.5)))
