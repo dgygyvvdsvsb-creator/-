@@ -341,7 +341,7 @@ def lookup_pts():
     bx, by = BALL0[0], BALL0[1] - 10
     short = bez((bx, by), (440, 1060), (DANTE0[0], DANTE0[1] - 40))
     goal = bez((bx, by), (420, 900), (KAI0[0], KAI0[1] - 40))
-    long_ = bez((bx, by), (230, 420), (LEO0[0] + 10, LEO0[1] - 60), 60)
+    long_ = bez((bx, by), (250, 260), (LEO0[0] + 10, LEO0[1] - 60), 60)   # high arc: clearly over Dante's hands
     return short, goal, long_
 
 
