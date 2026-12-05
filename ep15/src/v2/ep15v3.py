@@ -253,33 +253,46 @@ def s08_58(t, u, T):
     return cam(img, 1.05, FW / 2, 820)
 
 
-def slide_sprite(kitfn, sock=PURPLE, skin=(240, 196, 160), **kw):
-    """real slide tackle, same pixel grammar as person(): hips on the grass, torso leaning back, leading leg straight
-    out to the LEFT along the ground (studs low, toe up), trailing leg folded under, one hand on the grass.
-    Same 39-px height / baseline as person() so sprite_at scales it identically."""
-    up = kitfn(pose="stand", **kw)
-    W, H = 42, 39
+def slide_sprite(kitfn=None, sock=PURPLE, skin=(240, 196, 160), shirt=PURPLE, shorts=BLK, hair=(240, 204, 96), **kw):
+    """ONE body sliding: hips on the grass, torso leaning far back (diagonal), head low on the right looking at the ball,
+    leading leg straight along the grass to the LEFT (toe up), trailing leg folded under, hand planted behind.
+    Drawn in the person() pixel grammar (flat colours, one shade, 1-px dark outline). 39 px tall canvas, feet baseline 37."""
+    import numpy as np
+    W, H = 44, 39
     im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
-    kit_sock = sock
-    def box(x0, y0, x1, y1, c):
-        d.rectangle([x0 - 1, y0 - 1, x1 + 1, y1 + 1], fill=OL)
-    def fill(x0, y0, x1, y1, c):
-        d.rectangle([x0, y0, x1, y1], fill=c)
-    # trailing leg folded under (drawn first, behind)
-    box(18, 35, 26, 36, OL); fill(18, 35, 26, 36, kit_sock); box(15, 35, 17, 37, OL); fill(15, 35, 17, 36, (240, 240, 240))
-    # leading leg: thigh (skin) -> sock with white stripe -> white boot, straight along the grass
-    box(4, 31, 25, 34, OL)
-    fill(18, 31, 25, 34, skin)
-    fill(8, 31, 17, 34, kit_sock); fill(13, 31, 13, 34, (250, 250, 250))
-    fill(4, 31, 7, 34, (240, 240, 240)); fill(4, 34, 7, 34, (170, 170, 176))     # boot + studs edge
-    fill(3, 30, 4, 31, OL)                                                       # toe up
-    # upper body: the standing sprite's head..shorts, leaning back a little, hips on the ground
-    torso = up.crop((0, 0, 24, 29))
-    im.alpha_composite(torso, (18, 6))
-    # hand planted on the grass behind him
-    d.rectangle([37, 31, 39, 35], fill=OL); d.rectangle([38, 32, 38, 34], fill=skin)
-    return im
+    R = lambda x0, y0, x1, y1, c: d.rectangle([x0, y0, x1, y1], fill=c)
+    sh = lambda c, k=.78: tuple(int(v * k) for v in c)
+    # trailing leg, folded under (behind everything)
+    R(14, 35, 21, 36, sh(sock)); R(11, 35, 13, 36, (230, 230, 230))
+    # leading leg: thigh -> sock (white stripe) -> white boot, toe up
+    R(15, 31, 22, 34, skin); R(15, 34, 22, 34, sh(skin))
+    R(7, 31, 14, 34, sock); R(7, 34, 14, 34, sh(sock)); R(10, 31, 10, 34, (250, 250, 250))
+    R(2, 31, 6, 34, (240, 240, 240)); R(2, 34, 6, 34, (150, 150, 158)); R(1, 29, 2, 31, (240, 240, 240))
+    # shorts on the grass
+    R(20, 30, 28, 36, shorts); R(25, 33, 28, 36, sh(shorts))
+    # torso leaning back: diagonal from the hips up to the shoulders on the right
+    d.line([(24, 31), (31, 24)], fill=shirt, width=8)
+    d.line([(27, 33), (34, 26)], fill=sh(shirt), width=3)
+    # arm planted behind him on the grass
+    d.line([(33, 26), (38, 33)], fill=shirt, width=3); d.line([(37, 32), (39, 35)], fill=skin, width=3)
+    # front arm across, for balance
+    d.line([(27, 25), (21, 25)], fill=shirt, width=2); R(18, 24, 20, 26, skin)
+    # head, low on the right, looking left at the ball
+    R(30, 14, 37, 21, skin); R(36, 15, 37, 21, sh(skin))
+    R(29, 12, 38, 14, hair); R(36, 12, 38, 19, hair)                      # hair on top and at the back
+    R(31, 17, 31, 18, (250, 250, 250)); R(30, 17, 30, 18, (22, 18, 28))   # eyes to the left
+    R(34, 17, 34, 18, (250, 250, 250)); R(33, 17, 33, 18, (22, 18, 28))
+    R(31, 20, 33, 20, (150, 60, 60))                                      # open mouth (effort)
+    # 1-px dark outline around the whole silhouette
+    a = np.array(im)
+    m = a[..., 3] > 0
+    ring = np.zeros_like(m)
+    for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        ring |= np.roll(np.roll(m, dy, 0), dx, 1)
+    ring &= ~m
+    a[ring] = (22, 18, 28, 255)
+    return Image.fromarray(a, "RGBA")
 
 
 def drop_sprite(kitfn, **kw):
@@ -361,7 +374,7 @@ def s09_66(t, u, T):
         big_word("BLOCKED", R_, 440, spring(u - contact - .15, 13, 7), 70)
     # camera: wide build-up, then in on the tackle, slight ease back
     z = 1.0 if u < 1.4 else (lerp(1.0, 2.0, ease_in_out(clamp((u - 1.4) / .7))) if u < 4.2 else lerp(2.0, 1.5, ease_in_out(clamp((u - 4.2) / 1.0))))
-    fx, fy = c.p(0.9, 9.3, 0.5)
+    fx, fy = c.p(1.3, 9.3, 0.5)
     dx, dy = shake(t, T + contact, .2, 7)
     minute_tag("66'")
     return cam(img, z, lerp(FW / 2, fx, clamp((u - 1.4) / .7)), lerp(900, fy, clamp((u - 1.4) / .7)), dx, dy)
