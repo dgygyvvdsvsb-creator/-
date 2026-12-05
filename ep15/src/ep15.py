@@ -297,7 +297,8 @@ def rainfx(img, u, a=70, n=150, speed_=1500):
 # ================================================================== shared sets
 LOOK_GY = 650                     # their goal, closer than EP14 so the box reads in perspective
 LOOK_CX = FW / 2 + 90
-BALL0 = (440, 1225)               # ball on the grass at the hero's right foot (over-the-shoulder)
+HK = .74                           # over-the-shoulder player smaller, like the examples (play stays visible)
+BALL0 = (405, 1238)               # ball on the grass at the hero's right foot (over-the-shoulder)
 DANTE0 = (430, 900)
 LEO0 = (150, 690)
 KAI0 = (FW / 2 + 110, 690)
@@ -325,7 +326,7 @@ def lookup_set(u, vis=0.0, kick=None, rain_u=None):
         hsp = hero(view="back", pose="kick", phase=kick, gloves=True)
         if kick < .55:
             ball2(img, *BALL0)
-    spr(img, hsp, sc(1262), 260, 1262)
+    spr(img, hsp, sc(1262) * HK, 300, 1262)
     return img
 
 
@@ -347,7 +348,7 @@ def s01_hook(u, T):
         _, _, long_ = lookup_pts()
         lane(img, long_, GOLD_L, upto=.35 + .65 * clamp(v / .9))
         hsp = hero(view="back", pose="kick", phase=lerp(.15, .35, clamp(v / 1.0)), gloves=True)
-        aura(img, hsp, sc(1262), 260, 1262, (200, 255, 210), u, .45, flames=8, seed=11)
+        aura(img, hsp, sc(1262) * HK, 300, 1262, (200, 255, 210), u, .45, flames=8, seed=11)
         img = cam(img, 1.06 + .05 * v, 300, 1050)
     else:
         img = new(NAVY); checker(img)
@@ -433,7 +434,7 @@ def s05_flight(u, T):
         bx, by = long_[i]
         lane(img, long_, GOLD_L, upto=clamp(v), w=6)
         draw_ball(img, bx, by, lerp(2.2, 1.0, v))
-        spr(img, hero(view="back", pose="kick", phase=.9, gloves=True), sc(1262), 260, 1262)
+        spr(img, hero(view="back", pose="kick", phase=.9, gloves=True), sc(1262) * HK, 300, 1262)
         rainfx(img, u, 60)
         return cam(img, 1 + .05 * v, FW / 2, 800)
     v = u - 1.6
@@ -481,8 +482,8 @@ def s06_chest(u, T):
     img = goal_bg(FW / 2, 640)
     ky = lerp(652, 820, ease(v / (T - 1.5)))
     P2(img, kai(pose="run", phase=u * 3.2, mouth="open"), FW / 2 + 20, ky)
-    ball2(img, 470, 1215)
-    spr(img, leo(view="back", pose="run", phase=u * 3), sc(1262), 300, 1262)
+    ball2(img, 410, 1238)
+    spr(img, leo(view="back", pose="run", phase=u * 3), sc(1262) * HK, 320, 1262)
     rainfx(img, u, 60)
     scorebug(img, "0–1", "44'")
     return cam(img, 1 + .06 * v, FW / 2, 900)
@@ -501,10 +502,10 @@ def s07_chip(u, T):
         sp = kai(pose="reach", mouth="open").rotate(lerp(-30, -90, f), resample=Image.NEAREST, expand=True)
         spr(img, sp, sc(ky0), kx0 + 60 * f, ky0 + 10 * f)
     if u < kick:
-        bx, bgy, z = 470, 1215, 0
+        bx, bgy, z = 410, 1238, 0
     elif u < line:
         w = (u - kick) / (line - kick)
-        bx, bgy = lerp(470, FW / 2 - 40, w), lerp(1215, gy + 6, w)
+        bx, bgy = lerp(410, FW / 2 - 40, w), lerp(1238, gy + 6, w)
         z = 330 * math.sin(math.pi * w) * (1 - .25 * w)
     else:
         w = clamp((u - line) / (net - line))
@@ -515,7 +516,7 @@ def s07_chip(u, T):
         goal2(img, FW / 2, gy)
     else:
         ball2(img, bx, bgy, z)
-    spr(img, leo(view="back", pose="kick" if u < kick + .4 else "celebrate", phase=clamp((u - kick + .3) / .4)), sc(1262), 300, 1262)
+    spr(img, leo(view="back", pose="kick" if u < kick + .4 else "celebrate", phase=clamp((u - kick + .3) / .4)), sc(1262) * HK, 320, 1262)
     rainfx(img, u, 60)
     scorebug(img, "1–1" if u >= net else "0–1", "44'")
     if net <= u < net + .1:
@@ -668,13 +669,13 @@ def s12_duels(u, T):
     if v < hit:
         P2(img, dante(pose="run", phase=v * 3.4, mouth="open"), 430, dy_)
         ball2(img, 430, 1215)
-        spr(img, hero(view="back", pose="stand", gloves=False), sc(1262), 300, 1262)
+        spr(img, hero(view="back", pose="stand", gloves=False), sc(1262) * HK, 320, 1262)
     else:
         f = clamp((v - hit) / .3)
         P2(img, dante(pose="ready", mouth="smile"), 430, 1110)
         ball2(img, 430 - 60 * f, 1215 - 160 * f)
         sp = hero(view="back", pose="stand", gloves=False).rotate(lerp(0, 70, f), resample=Image.NEAREST, expand=True)
-        spr(img, sp, sc(1262), 250 - 40 * f, 1262 + 40 * f)
+        spr(img, sp, sc(1262) * HK, 250 - 40 * f, 1262 + 40 * f)
     rainfx(img, u, 60)
     scorebug(img, "1–1", "67'")
     if hit <= v < hit + .1:
@@ -727,7 +728,7 @@ def s13_leo_saves(u, T):
                     glow_ring(img, kx + 210, ky - 120, 30 + 300 * w2, .8, (255, 255, 210))
         dx, dy = shake(v, shot + .3, .2, 10)
     spr(img, dante(view="back", pose="run" if v < shot - .15 else "kick", phase=v * 3 if v < shot - .15 else clamp((v - shot + .15) / .3)),
-        sc(1262), 250, 1262)
+        sc(1262) * HK, 300, 1262)
     rainfx(img, u, 60)
     scorebug(img, "1–1", "74'" if not second else "81'")
     return cam(img, 1.0, dx=dx, dy=dy)
@@ -798,7 +799,7 @@ def s16_free(u, T):
         ky = lerp(640, 760, ease(u / half))
         P2(img, kai(pose="ready" if u > half * .5 else "run", phase=u * 3, mouth="flat"), FW / 2 + 10, ky)
         ball2(img, 420, 1215 - 10 * math.sin(u * 8))
-        spr(img, hero(view="back", pose="run", phase=u * 2.4, gloves=False), sc(1262), 300, 1262)
+        spr(img, hero(view="back", pose="run", phase=u * 2.4, gloves=False), sc(1262) * HK, 320, 1262)
         rainfx(img, u, 60)
         scorebug(img, "1–1", "89'")
         return cam(img, 1 + .06 * u, FW / 2, 900)
