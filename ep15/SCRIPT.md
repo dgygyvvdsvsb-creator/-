@@ -14,17 +14,17 @@ Code: src/v2/ep15v3.py. Storyboard: storyboard/v3/.
 | 6 | 17–20 | YOU GIVE LEO YOUR GLOVES. | s06_gloves |
 | 7 | 20–24 | FIFTY-SECOND. YOU BEAT KAI… SHOOT… DANTE SAVES. | you take Kai on, go past him, shoot — Dante flies and saves |
 | 8 | 24–27 | FIFTY-EIGHTH. KAI GOES PAST YOU. LEO SAVES. | their attack toward OUR goal: Kai goes past you, Leo saves |
-| 9 | 27–31 | SIXTY-SIXTH. KAI BLOCKS YOUR SHOT. | side broadcast: your shot, Kai slides in and blocks it |
-| 10 | 31–35 | SEVENTY-THIRD. KAI ONE ON ONE WITH LEO… SAVE! | Kai one on one, Leo rushes out and spreads big — saved |
-| 11 | 35–39 | EIGHTY-FIRST. YOUR CHIP… DANTE TIPS IT OVER. | your chip over the advancing Dante — he flies back and tips it over the bar |
-| 12 | 39–42 | EIGHTY-SEVENTH. KAI FROM DISTANCE… POST! | Kai from distance, the ball cracks off the post |
-| 13 | 42–45 | EIGHTY-NINTH. STILL ONE–ONE. | s13_89 |
-| 14 | 45–48 | YOU WIN THE BALL FROM KAI. | side mid shot: you nick the ball off Kai |
-| 15 | 48–52 | AND LEO LEAVES HIS GOAL. TWO ON ONE. | elevated wide: Leo abandons his goal (empty net behind), you on the ball, Dante alone at the far goal |
-| 16 | 52–56 | ONLY DANTE IN FRONT. LEO'S FREE ON YOUR LEFT. | over your shoulder: Dante coming out, Leo free on your left, Kai beaten behind |
-| 17 | 56–60 | SHOOT, AND IT'S YOUR GOAL. PASS, AND IT'S HIS. | s17_choice |
-| 18 | 60–63 | EGO OR TEAM? COMMENT BELOW. | s18_vote |
-| 19 | 63–65 | — | SEE YOU IN PART 16 + FOLLOW |
+| 9 | 27–33 | SIXTY-SIXTH. KAI BLOCKS YOUR SHOT. | 66': you shape to shoot — Kai comes across and makes a proper slide tackle: plants, drops on his hip, |
+| 10 | 33–37 | SEVENTY-THIRD. KAI ONE ON ONE WITH LEO… SAVE! | Kai one on one, Leo rushes out and spreads big — saved |
+| 11 | 37–41 | EIGHTY-FIRST. YOUR CHIP… DANTE TIPS IT OVER. | your chip over the advancing Dante — he flies back and tips it over the bar |
+| 12 | 41–44 | EIGHTY-SEVENTH. KAI FROM DISTANCE… POST! | Kai from distance, the ball cracks off the post |
+| 13 | 44–47 | EIGHTY-NINTH. STILL ONE–ONE. | s13_89 |
+| 14 | 47–50 | YOU WIN THE BALL FROM KAI. | side mid shot: you nick the ball off Kai |
+| 15 | 50–54 | AND LEO LEAVES HIS GOAL. TWO ON ONE. | elevated wide: Leo abandons his goal (empty net behind), you on the ball, Dante alone at the far goal |
+| 16 | 54–58 | ONLY DANTE IN FRONT. LEO'S FREE ON YOUR LEFT. | over your shoulder: Dante coming out, Leo free on your left, Kai beaten behind |
+| 17 | 58–62 | SHOOT, AND IT'S YOUR GOAL. PASS, AND IT'S HIS. | s17_choice |
+| 18 | 62–65 | EGO OR TEAM? COMMENT BELOW. | s18_vote |
+| 19 | 65–67 | — | SEE YOU IN PART 16 + FOLLOW |
 
 ## Vote consequences (told to the creator)
 - EGO: shoot past the advancing Dante. Score -> you stay, Leo goes home. Miss -> Kai breaks into the empty net.

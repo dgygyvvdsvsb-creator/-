@@ -19,18 +19,18 @@ LINES = [
     (17.0, 20.0, "YOU GIVE LEO / YOUR GLOVES.", {"GLOVES."}, B_),
     (20.0, 24.0, "FIFTY-SECOND. / YOU BEAT KAI… / SHOOT… / DANTE SAVES.", {"BEAT", "SAVES."}, Y_),
     (24.0, 27.0, "FIFTY-EIGHTH. / KAI GOES PAST YOU. / LEO SAVES.", {"PAST", "SAVES."}, G_),
-    (27.0, 31.0, "SIXTY-SIXTH. / KAI BLOCKS / YOUR SHOT.", {"BLOCKS"}, R_),
-    (31.0, 35.0, "SEVENTY-THIRD. / KAI ONE ON ONE / WITH LEO… / SAVE!", {"SAVE!"}, G_),
-    (35.0, 39.0, "EIGHTY-FIRST. / YOUR CHIP… / DANTE TIPS IT OVER.", {"CHIP…", "OVER."}, Y_),
-    (39.0, 42.0, "EIGHTY-SEVENTH. / KAI FROM DISTANCE… / POST!", {"POST!"}, R_),
-    (42.0, 45.0, "EIGHTY-NINTH. / STILL ONE–ONE.", {"EIGHTY-NINTH.", "ONE–ONE."}, R_),
-    (45.0, 48.0, "YOU WIN THE BALL / FROM KAI.", {"WIN"}, G_),
-    (48.0, 52.0, "AND LEO / LEAVES HIS GOAL. / TWO ON ONE.", {"LEAVES", "TWO"}, B_),
-    (52.0, 56.0, "ONLY DANTE / IN FRONT. / LEO'S FREE / ON YOUR LEFT.", {"DANTE", "FREE"}, B_),
-    (56.0, 60.0, "SHOOT, AND IT'S / YOUR GOAL. / PASS, AND IT'S HIS.", {"SHOOT,", "PASS,"}, Y_),
-    (60.0, 63.0, "EGO OR TEAM? / COMMENT BELOW.", {"EGO", "TEAM?"}, Y_),
+    (27.0, 33.0, "SIXTY-SIXTH. / KAI BLOCKS / YOUR SHOT.", {"BLOCKS"}, R_),
+    (33.0, 37.0, "SEVENTY-THIRD. / KAI ONE ON ONE / WITH LEO… / SAVE!", {"SAVE!"}, G_),
+    (37.0, 41.0, "EIGHTY-FIRST. / YOUR CHIP… / DANTE TIPS IT OVER.", {"CHIP…", "OVER."}, Y_),
+    (41.0, 44.0, "EIGHTY-SEVENTH. / KAI FROM DISTANCE… / POST!", {"POST!"}, R_),
+    (44.0, 47.0, "EIGHTY-NINTH. / STILL ONE–ONE.", {"EIGHTY-NINTH.", "ONE–ONE."}, R_),
+    (47.0, 50.0, "YOU WIN THE BALL / FROM KAI.", {"WIN"}, G_),
+    (50.0, 54.0, "AND LEO / LEAVES HIS GOAL. / TWO ON ONE.", {"LEAVES", "TWO"}, B_),
+    (54.0, 58.0, "ONLY DANTE / IN FRONT. / LEO'S FREE / ON YOUR LEFT.", {"DANTE", "FREE"}, B_),
+    (58.0, 62.0, "SHOOT, AND IT'S / YOUR GOAL. / PASS, AND IT'S HIS.", {"SHOOT,", "PASS,"}, Y_),
+    (62.0, 65.0, "EGO OR TEAM? / COMMENT BELOW.", {"EGO", "TEAM?"}, Y_),
 ]
-PLAN_END, TOTAL = 63.0, 65.0
+PLAN_END, TOTAL = 65.0, 67.0
 B.LINES, B.PLAN_END, B.TOTAL = LINES, PLAN_END, TOTAL
 
 
@@ -253,44 +253,118 @@ def s08_58(t, u, T):
     return cam(img, 1.05, FW / 2, 820)
 
 
+def slide_sprite(kitfn, sock=PURPLE, skin=(240, 196, 160), **kw):
+    """real slide tackle, same pixel grammar as person(): hips on the grass, torso leaning back, leading leg straight
+    out to the LEFT along the ground (studs low, toe up), trailing leg folded under, one hand on the grass.
+    Same 39-px height / baseline as person() so sprite_at scales it identically."""
+    up = kitfn(pose="stand", **kw)
+    W, H = 42, 39
+    im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    kit_sock = sock
+    def box(x0, y0, x1, y1, c):
+        d.rectangle([x0 - 1, y0 - 1, x1 + 1, y1 + 1], fill=OL)
+    def fill(x0, y0, x1, y1, c):
+        d.rectangle([x0, y0, x1, y1], fill=c)
+    # trailing leg folded under (drawn first, behind)
+    box(18, 35, 26, 36, OL); fill(18, 35, 26, 36, kit_sock); box(15, 35, 17, 37, OL); fill(15, 35, 17, 36, (240, 240, 240))
+    # leading leg: thigh (skin) -> sock with white stripe -> white boot, straight along the grass
+    box(4, 31, 25, 34, OL)
+    fill(18, 31, 25, 34, skin)
+    fill(8, 31, 17, 34, kit_sock); fill(13, 31, 13, 34, (250, 250, 250))
+    fill(4, 31, 7, 34, (240, 240, 240)); fill(4, 34, 7, 34, (170, 170, 176))     # boot + studs edge
+    fill(3, 30, 4, 31, OL)                                                       # toe up
+    # upper body: the standing sprite's head..shorts, leaning back a little, hips on the ground
+    torso = up.crop((0, 0, 24, 29))
+    im.alpha_composite(torso, (18, 6))
+    # hand planted on the grass behind him
+    d.rectangle([37, 31, 39, 35], fill=OL); d.rectangle([38, 32, 38, 34], fill=skin)
+    return im
+
+
+def drop_sprite(kitfn, **kw):
+    """the moment he goes down: kick pose, body dropped low"""
+    sp = kitfn(pose="kick", phase=.85, **kw)
+    out = Image.new("RGBA", sp.size, (0, 0, 0, 0))
+    out.alpha_composite(sp.crop((0, 0, sp.width, sp.height - 4)), (0, 4))
+    return out
+
+
+def place_wide(img, c, sp, X, Z, h=1.6):
+    """like sprite_at but for a wider-than-24 sprite (keeps the person scale, feet on the grass)"""
+    s = h * c.k(Z) / 31.0
+    w, hh = max(1, int(sp.width * s)), max(1, int(sp.height * s))
+    im = sp.resize((w, hh), Image.NEAREST)
+    x, y = c.p(X, Z, 0.0)
+    img.alpha_composite(im, (int(x - w * .45), int(y - 37 * s)))
+
+
+def grass_spray(img, c, X, Z, t, k, seed=3):
+    """clumps of grass + water kicked up behind the slide, and a skid mark on the pitch"""
+    import random as _r
+    rr = _r.Random(seed + int(t * 20))
+    d = ImageDraw.Draw(img, "RGBA")
+    for i in range(int(18 * k)):
+        x, y = c.p(X + rr.uniform(.2, 1.4), Z + rr.uniform(-.2, .2), rr.uniform(0, .5))
+        sz = rr.choice((4, 6, 8))
+        d.rectangle([x, y, x + sz, y + sz], fill=rr.choice(((70, 170, 80, 230), (40, 120, 50, 230), (230, 240, 230, 200))))
+
+
 def s09_66(t, u, T):
-    """side broadcast: your shot, Kai slides in and blocks it"""
-    c = Cam(camX=0.0, camH=2.6, hor=440)
+    """66': you shape to shoot — Kai comes across and makes a proper slide tackle: plants, drops on his hip,
+    slides with the leg straight along the grass, boot takes the ball; you stumble over him"""
+    c = Cam(camX=-2.0, camH=2.4, hor=440)
     img = backdrop(440, stadium=True)
-    pitch_persp(img, c, Zgoal=None, centre=14)
-    shot, block = 1.5, 1.75
-    hx = lerp(-2.6, -0.6, clamp(u / shot))
-    put(img, c, hero_st(pose="kick" if shot - .1 < u < shot + .3 else "run",
-                        phase=clamp((u - shot + .1) / .3) if shot - .1 < u < shot + .3 else t * 2.6, look=1), hx, 9.0)
-    kx = lerp(2.4, 0.5, clamp(u / block))
-    if u < block - .2:
-        put(img, c, kai_st(pose="run", phase=t * 2.6), kx, 9.2)
+    pitch_persp(img, c, Zgoal=24)
+    goal3d(img, c, 24)
+    drop, contact, stop = 2.2, 2.8, 3.35
+    # you: dribbling away from camera toward goal, then the shot swing meets nothing, then you go over him
+    hz = lerp(5.0, 9.6, clamp(u / contact))
+    if u < contact - .15:
+        hsp = hero_st(view="back", pose="run", phase=t * 2.6, look=1 if u > 1.2 else 0)
+        put(img, c, hsp, -0.4, hz)
+    elif u < stop + .3:
+        put(img, c, hero_st(view="back", pose="kick", phase=clamp((u - contact + .15) / .35)), -0.4, 9.6)
     else:
-        # slide tackle: scale the UPRIGHT sprite to 1.6 m first, then tilt it — keeps his real size (no squashing)
-        k_ = c.k(9.2); s_ = 1.6 * k_ / 31.0
-        sp = kai_st(pose="kick", phase=.5, mouth="open")
-        sp = sp.resize((max(1, int(sp.width * s_)), max(1, int(sp.height * s_))), Image.NEAREST)
-        sp = sp.rotate(-72, expand=True, resample=Image.NEAREST)         # slide: feet first toward the ball (screen left), head up right
-        ground_shadow(img, c, kx, 9.2, .7)
-        gx, gy = c.p(kx, 9.2, 0.0)
-        img.alpha_composite(sp, (int(gx - sp.width / 2), int(gy - sp.height + 4)))
-    if u < shot:
-        ball_at(img, c, hx + .45, 8.9, 0.11)
+        put(img, c, hero_st(pose="hurt", mouth="open"), -1.0, 9.8, sh=.55)
+    # Kai: runs at you, plants, drops, slides right-to-left across your path
+    if u < drop:
+        kx, kz = lerp(3.8, 1.8, clamp(u / drop)), lerp(13.0, 9.2, clamp(u / drop))
+        put(img, c, kai_st(pose="run", phase=t * 2.8, mouth="flat"), kx, kz)
+    elif u < drop + .15:
+        kx, kz = 1.6, 9.2
+        put(img, c, drop_sprite(kai_st, mouth="open"), kx, kz)
     else:
-        a = clamp((u - shot) / (block - shot))
-        if u < block:
-            ball_at(img, c, lerp(hx + .45, kx - .2, a), 8.9, 0.2)
+        w = clamp((u - drop - .15) / (stop - drop - .15))
+        kx, kz = lerp(1.5, 0.2, ease_out(w)), 9.2
+        ground_shadow(img, c, kx + .2, kz, .75)
+        if u < stop + .9:
+            # skid mark behind him on the wet grass
+            x0, y0 = c.p(kx + .4, kz, 0); x1, y1 = c.p(1.4, kz, 0)
+            ImageDraw.Draw(img, "RGBA").line([(x0, y0), (x1, y1)], fill=(120, 200, 120, 120), width=10)
+            place_wide(img, c, slide_sprite(kai_st, mouth="open"), kx, kz)
+            if u < stop:
+                grass_spray(img, c, kx, kz, t, 1 - w * .6)
         else:
-            w = clamp((u - block) / .6)
-            ball_at(img, c, lerp(kx - .2, kx + 3.0, w), lerp(8.9, 5.0, w), .2 + 1.4 * math.sin(w * math.pi))
-            bx, by = c.p(kx - .2, 8.9, 0.3)
-            if u - block < .3:
-                impact_lines(img, bx, by, T + block, t, 12)
-                glow_ring(img, bx, by, 40 + 160 * (u - block) / .3, .9 * (1 - (u - block) / .3), (255, 255, 210))
-    big_word("BLOCKED", R_, 470, spring(u - block - .2, 13, 7), 70) if u > block + .2 else None
-    dx, dy = shake(t, T + block, .2, 8)
+            place_wide(img, c, slide_sprite(kai_st, mouth="flat"), kx, kz)
+    # the ball: at your feet, then the slide takes it — pops away to the left
+    if u < contact:
+        ball_at(img, c, -0.15, hz - .35, 0.11)
+    else:
+        w = clamp((u - contact) / .7)
+        ball_at(img, c, lerp(-0.15, -3.4, w), lerp(9.25, 7.2, w), .11 + .9 * math.sin(w * math.pi))
+        if u - contact < .3:
+            bx, by = c.p(-0.15, 9.25, 0.2)
+            impact_lines(img, bx, by, T + contact, t, 12)
+            glow_ring(img, bx, by, 40 + 160 * (u - contact) / .3, .9 * (1 - (u - contact) / .3), (255, 255, 210))
+    if u > contact + .15:
+        big_word("BLOCKED", R_, 440, spring(u - contact - .15, 13, 7), 70)
+    # camera: wide build-up, then in on the tackle, slight ease back
+    z = 1.0 if u < 1.4 else (lerp(1.0, 2.0, ease_in_out(clamp((u - 1.4) / .7))) if u < 4.2 else lerp(2.0, 1.5, ease_in_out(clamp((u - 4.2) / 1.0))))
+    fx, fy = c.p(0.9, 9.3, 0.5)
+    dx, dy = shake(t, T + contact, .2, 7)
     minute_tag("66'")
-    return cam(img, 1.12, FW / 2, 900, dx, dy)
+    return cam(img, z, lerp(FW / 2, fx, clamp((u - 1.4) / .7)), lerp(900, fy, clamp((u - 1.4) / .7)), dx, dy)
 
 
 def s10_73(t, u, T):
@@ -522,7 +596,7 @@ SCENE_FNS = [s01_pass, s02_goal, s03_score, s04_swap, s05_rule, s06_gloves, s07_
 B.SCENES = [(a, b - a, f) for (a, b, *_), f in zip(LINES, SCENE_FNS)] + [(PLAN_END, TOTAL - PLAN_END, B.s_outro)]
 B.UI_SCENES = {s03_score, s04_swap, s05_rule, s13_89, s18_vote, B.s_outro}
 B.MULTI = {s01_pass: [.1, .8], s02_goal: [.3, .85], s04_swap: [.85], s05_rule: [.9], s07_52: [.4, .75], s08_58: [.4, .8],
-           s09_66: [.6], s10_73: [.45, .7], s11_81: [.4, .7], s12_87: [.6], s14_win: [.6], s15_two_v_one: [.85],
+           s09_66: [.3, .42, .52, .7], s10_73: [.45, .7], s11_81: [.4, .7], s12_87: [.6], s14_win: [.6], s15_two_v_one: [.85],
            s16_front: [.7], s17_choice: [.95], s18_vote: [.6]}
 
 if __name__ == "__main__":
