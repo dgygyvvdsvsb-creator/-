@@ -69,6 +69,24 @@ def tag(img, c, X, Z, text, col, Y=1.8):
     d.text((x, y), text, font=fo, fill=col, anchor="mm")
 
 
+def dribble(pos, u, u0=0.0, u1=99.0, P=.5, fx=.28, fz=.35):
+    """a real dribble: every P seconds the foot touches the ball, it rolls ahead and the player catches up with it.
+    pos(u) -> (X, Z) of the player. Returns the ball (X, Z). Between touches the ball runs ahead (ease-out)."""
+    if u <= u0:
+        X, Z = pos(u0); return X + fx, Z + fz
+    n = int((min(u, u1) - u0) / P)
+    ta, tb = u0 + n * P, u0 + (n + 1) * P
+    f = clamp((min(u, u1) - ta) / P)
+    (xa, za), (xb, zb) = pos(ta), pos(tb)
+    g = 1 - (1 - f) ** 3                       # pushed ahead fast, slows down, foot meets it again at the next touch
+    return xa + (xb - xa) * g + fx, za + (zb - za) * g + fz
+
+
+def touch_pose(u, u0=0.0, P=.5):
+    """True on the frames where the foot is on the ball (for a short kick pose)"""
+    return u >= u0 and ((u - u0) % P) < .12
+
+
 def put(img, c, sp, X, Z, Y=0.0, h=1.6, sh=.42):
     ground_shadow(img, c, X, Z, sh)
     sprite_at(img, c, sp, X, Z, Y=Y, height_m=h)
@@ -103,32 +121,49 @@ def s01_pass(t, u, T):
 
 
 def s02_goal(t, u, T):
-    """behind Leo: the ball dies on his boot, Kai rushes out, Leo chips him"""
+    """behind Leo: the long ball drops right onto his boot (first touch kills it), Kai rushes out, Leo chips him"""
     c = Cam(camX=0.0, camH=1.8, hor=470)
     img = backdrop(470, stadium=True)
     pitch_persp(img, c, Zgoal=18)
     goal3d(img, c, 18)
-    hit, chip = .6, 1.4
-    drop = arc((-3.5, 1.0, 6.0), (0.25, 5.9, 0.4), apex=0.0)
+    LX, LZ = -0.9, 5.2                         # Leo
+    FX, FZ = LX + .3, LZ + .45                 # his right boot, just in front of him
+    hit, chip = .6, 1.45
+    drop = arc((-3.5, 1.0, 6.0), (FX, FZ, 0.35), apex=0.0)
     kz = lerp(17.6, 11.5, ease_in_out(clamp((u - hit) / (chip - hit))))
     if u < chip + .1:
         put(img, c, kai(pose="run" if u > hit else "ready", phase=t * 2.6), -0.4, kz)
     else:
         keeper_world(img, c, -0.4, 11.5, -1, clamp((u - chip - .1) / 1.0) * .5, sprite=kai(pose="reach", mouth="open"))
-    lob = arc((0.3, 6.1, 0.1), (0.5, 18.3, 1.2), apex=3.2)
+    lob = arc((FX, FZ + .1, 0.1), (0.3, 18.3, 1.2), apex=3.2)
+    # Leo: waits (ready), cushions it (small touch), sets it, back-lift, strikes through it
+    if u < hit - .12:
+        sp = leo(view="back", pose="ready")
+    elif u < hit + .2:
+        sp = leo(view="back", pose="kick", phase=.25)                      # soft first touch
+    elif u < chip - .3:
+        sp = leo(view="back", pose="stand")
+    elif u < chip + .3:
+        sp = leo(view="back", pose="kick", phase=clamp((u - chip + .3) / .45))  # back-lift -> contact -> follow-through
+    else:
+        sp = leo(view="back", pose="stand")
     if u < hit:
         a = clamp(u / hit) ** 1.3
         ball_trail(img, c, drop, a, .15); ball_at(img, c, *at(drop, a), shadow_=False)
     elif u < chip:
-        ball_at(img, c, 0.3, 6.1, 0.11)
+        bz = 0.35 * max(0.0, 1 - (u - hit) / .15)                         # dies on the boot, drops to the grass
+        ball_at(img, c, FX, FZ + .1 * clamp((u - hit) / .3), max(.11, bz))
         if u < hit + .3:
-            bx, by = c.p(0.25, 5.9, 0.4)
-            glow_ring(img, bx, by, 40 + 200 * (u - hit) / .3, .9 * (1 - (u - hit) / .3), (255, 255, 210))
+            bx, by = c.p(FX, FZ, 0.3)
+            glow_ring(img, bx, by, 40 + 160 * (u - hit) / .3, .9 * (1 - (u - hit) / .3), (255, 255, 210))
     else:
         a = clamp((u - chip) / .9)
         pretty_arc(img, c, lob, a); ball_trail(img, c, lob, a, .12); ball_at(img, c, *at(lob, a))
-    pose = "kick" if (u < hit + .2 or chip - .15 < u < chip + .25) else "stand"
-    sprite_at(img, c, leo(view="back", pose=pose, phase=.3 if u < chip - .15 else clamp((u - chip + .15) / .3) * .6), -0.9, 5.2, height_m=1.6)
+        if u - chip < .28:                                                 # the strike: flash + lines on the boot
+            bx, by = c.p(FX, FZ + .1, 0.1)
+            impact_lines(img, bx, by, T + chip, t, 10)
+            glow_ring(img, bx, by, 30 + 150 * (u - chip) / .28, .9 * (1 - (u - chip) / .28), (255, 255, 210))
+    sprite_at(img, c, sp, LX, LZ, height_m=1.6)
     if u > chip + .9:
         big_word("GOAL!", G_, 700, spring(u - chip - .9, 13, 7))
     return img
@@ -220,29 +255,38 @@ def minute_tag(m):
 
 
 def s07_52(t, u, T):
-    """you take Kai on, go past him, shoot — Dante flies and saves"""
+    """you dribble at Kai (real touches), he stabs at the ball and misses, you go round him on the left, shoot — Dante saves"""
     img, c = set_attack(Zg=17, camH=2.0, hor=450)
-    beat, shot = 1.1, 1.9
-    hz = lerp(3.5, 9.0, clamp(u / shot))
-    hx = lerp(0.0, -1.4, ease_in_out(clamp((u - .6) / .8)))
-    kx = 0.0 + .5 * clamp((u - .6) / .6)
-    kz = lerp(8.0, 8.4, clamp(u / beat))
-    if u < beat:
-        put(img, c, kai_st(pose="ready"), kx, kz)
+    lunge, shot = .95, 2.0
+    def hp(v):                                  # your run: at Kai, then a cut to the left past him
+        v = clamp(v / shot)
+        return lerp(-0.2, -1.6, ease_in_out(clamp((v - .4) / .4))), lerp(5.8, 9.4, v)
+    hx, hz = hp(u)
     phase = clamp((u - shot - .05) / 1.4)
     keeper_world(img, c, 0.0, 16.6, 1, phase if u > shot else 0.0, sprite=dante_gk(pose="ready") if u < shot + .1 else
                  (dante_gk(pose="reach", mouth="open") if phase < .68 else dante_gk(pose="catch")))
-    if u >= beat:
-        put(img, c, kai_st(view="back", pose="run", phase=t * 2.6, look=-1), kx + .3, kz - .4 * (u - beat))
-    put(img, c, hero_st(view="back", pose="kick" if shot - .1 < u < shot + .25 else "run",
-                        phase=clamp((u - shot + .1) / .3) if shot - .1 < u < shot + .25 else t * 2.6), hx, hz)
-    s_path = arc((hx + .3, hz + .4, 0.1), (1.6, 16.7, 1.0), apex=0.3)
-    if u < shot + .3:
-        tag(img, c, hx, hz, "YOU", YOUC)
-        tag(img, c, kx if u < beat else kx + .3, kz if u < beat else kz - .4 * (u - beat), "KAI", KAIC)
-    if u < shot:
-        ball_at(img, c, hx + .35, hz + .5, 0.11)
+    # Kai: square on to the right of your line, stabs a foot across, misses, turns and chases
+    if u < lunge:
+        ksp, kpos = kai_st(pose="ready", mouth="flat"), (0.9, 8.6)
+    elif u < lunge + .45:
+        w = clamp((u - lunge) / .3)
+        ksp, kpos = kai_st(pose="kick", phase=w, mouth="open"), (lerp(0.9, 0.4, w), 8.6)
     else:
+        w = u - lunge - .45
+        ksp, kpos = kai_st(view="back", pose="run", phase=t * 2.6, look=-1), (0.4 - .4 * w, 8.6 + .6 * w)
+    kicking = shot - .12 < u < shot + .25
+    pose = "kick" if kicking or (touch_pose(u, 0.0, .5) and u < shot - .3) else "run"
+    hsp = hero_st(view="back", pose=pose, phase=clamp((u - shot + .12) / .3) if kicking else (.3 if pose == "kick" else t * 2.6))
+    for X, Z, sp in sorted([(hx, hz, hsp), (kpos[0], kpos[1], ksp)], key=lambda a: -a[1]):
+        put(img, c, sp, X, Z)
+    if u < shot + .3:
+        tag(img, c, hx, hz, "YOU", YOUC); tag(img, c, *kpos, "KAI", KAIC)
+    if u < shot:
+        ball_at(img, c, *dribble(hp, u, 0.0, shot, P=.5), 0.11)
+        sprite_at(img, c, hsp, hx, hz, height_m=1.6)          # ball is AHEAD of you: your legs in front of it
+    else:
+        sp0 = dribble(hp, shot - 1e-3, 0.0, shot, P=.5)
+        s_path = arc((sp0[0], sp0[1], 0.1), (1.6, 16.7, 1.0), apex=0.3)
         a = clamp((u - shot) / .35)
         if a < 1 or phase < .3:
             ball_trail(img, c, s_path, a, .2); ball_at(img, c, *at(s_path, a))
@@ -267,13 +311,14 @@ def s08_58(t, u, T):
         put(img, c, hero_st(view="back", pose="run", phase=t * 2.6, look=1), -.9, 8.0 + .8 * (u - beat))
     put(img, c, kai_st(view="back", pose="kick" if shot - .1 < u < shot + .25 else "run",
                        phase=clamp((u - shot + .1) / .3) if shot - .1 < u < shot + .25 else t * 2.6), kx, kz)
-    s_path = arc((kx - .2, kz + .4, 0.1), (-1.6, 16.7, 0.9), apex=0.3)
+    s_path = arc((kx - .28, kz + .35, 0.1), (-1.6, 16.7, 0.9), apex=0.3)
     if u < shot + .3:
         tag(img, c, kx, kz, "KAI", KAIC)
         tag(img, c, 0.0 if u < beat else -.9, 8.0 if u < beat else 8.0 + .8 * (u - beat), "YOU", YOUC)
     tag(img, c, 0.0, 16.6, "LEO", LEOC)
+    kp = lambda v: (lerp(0.0, 1.3, ease_in_out(clamp((clamp(v, 0, shot) - .5) / .7))), lerp(3.5, 9.0, clamp(v / shot)))
     if u < shot:
-        ball_at(img, c, kx - .3, kz + .5, 0.11)
+        ball_at(img, c, *dribble(kp, u, 0.0, shot, P=.5, fx=-.28), 0.11)
     else:
         a = clamp((u - shot) / .35)
         if a < 1 or phase < .3:
@@ -361,6 +406,7 @@ def s09_66(t, u, T):
     drop, contact, stop = 2.2, 2.8, 3.35
     # you: dribbling away from camera toward goal, then the shot swing meets nothing, then you go over him
     hz = lerp(5.0, 9.6, clamp(u / contact))
+    hsp = None
     if u < contact - .15:
         hsp = hero_st(view="back", pose="run", phase=t * 2.6, look=1 if u > 1.2 else 0)
         put(img, c, hsp, -0.4, hz)
@@ -389,7 +435,13 @@ def s09_66(t, u, T):
         tag(img, c, -0.4, hz, "YOU", YOUC); tag(img, c, kx, kz, "KAI", KAIC)
     # the ball: at your feet, then the slide takes it — pops away to the left
     if u < contact:
-        ball_at(img, c, -0.15, hz - .35, 0.11)
+        hp9 = lambda v: (-0.4, lerp(5.0, 9.6, clamp(v / contact)))
+        bx9, bz9 = dribble(hp9, u, 0.0, contact - .5, P=.55, fx=.25, fz=.35)
+        if u > contact - .5:                      # last touch sets it for the shot
+            bx9, bz9 = lerp(bx9, -0.15, clamp((u - contact + .5) / .3)), lerp(bz9, 9.25, clamp((u - contact + .5) / .3))
+        ball_at(img, c, bx9, bz9, 0.11)
+        if hsp is not None and bz9 > hz:
+            sprite_at(img, c, hsp, -0.4, hz, height_m=1.6)
     else:
         w = clamp((u - contact) / .7)
         ball_at(img, c, lerp(-0.15, -3.4, w), lerp(9.25, 7.2, w), .11 + .9 * math.sin(w * math.pi))
@@ -424,10 +476,11 @@ def s10_73(t, u, T):
     tag(img, c, 0.0, lz, "LEO", LEOC)
     put(img, c, kai_st(view="back", pose="kick" if shot - .05 < u < shot + .2 else "run",
                        phase=clamp((u - shot + .05) / .2) if shot - .05 < u < shot + .2 else t * 2.6), rx, rz)
+    rp = lambda v: (lerp(2.2, 1.3, clamp(v / shot)), lerp(4.0, 11.5, ease_in_out(clamp(v / shot))))
     if u < shot:
-        ball_at(img, c, rx - .3, rz + .3, 0.11)
+        ball_at(img, c, *dribble(rp, u, 0.0, shot, P=.5, fx=-.28, fz=.3), 0.11)
     else:
-        sh_ = arc((rx - .2, rz + .4, 0.1), (-0.2, lz - .05, 0.45), apex=.1)
+        sh_ = arc((rx - .28, rz + .3, 0.1), (-0.2, lz - .05, 0.45), apex=.1)
         defl = arc((-0.2, lz - .05, 0.45), (5.5, 18.5, 0.6), apex=1.6)
         if u < hit:
             a = (u - shot) / (hit - shot); ball_at(img, c, *at(sh_, a))
@@ -451,11 +504,14 @@ def s11_81(t, u, T):
     if u < chip + .2:
         put(img, c, dante_gk(pose="run", phase=t * 2.6), 0.0, dz)
     else:
-        w = clamp((u - chip - .2) / .9)
-        dzz = lerp(14.5, 17.3, w)
-        yy = .9 * math.sin(w * math.pi * .8)
+        w = clamp((u - chip - .2) / .9)                 # back-pedal jump: up, fingertips, and DOWN onto the grass
+        dzz = lerp(14.5, 17.0, w)
+        yy = .8 * math.sin(w * math.pi)
         ground_shadow(img, c, 0.2, dzz, .5)
-        sprite_at(img, c, dante_gk(pose="reach", mouth="open"), 0.2, dzz, Y=yy, height_m=1.6)
+        if w < 1:
+            sprite_at(img, c, dante_gk(pose="reach", mouth="open"), 0.2, dzz, Y=yy, height_m=1.6)
+        else:                                           # landed: on the grass, then sits up
+            sprite_at(img, c, dante_gk(pose="sit", mouth="open"), 0.2, dzz, height_m=1.6)
     if u < chip:
         ball_at(img, c, -0.6, 7.0, 0.11)
     else:
@@ -477,7 +533,9 @@ def s12_87(t, u, T):
     """Kai from distance, the ball cracks off the post"""
     img, c = set_attack(Zg=24, camH=2.0, hor=450, camX=-1.2)
     shot, post = .7, 1.25
-    put(img, c, leo_gk(pose="ready" if u < shot + .2 else "reach", mouth="open"), lerp(0, .6, clamp((u - shot) / .4)), 23.5)
+    # Leo is no keeper, but he goes for it: shuffles, throws himself toward the post — can't reach it, the post saves him
+    lph = min(.66, clamp((u - shot + .05) / 2.0))
+    keeper_world(img, c, 0.0, 23.5, 1, lph, sprite=leo_gk(pose="ready", mouth="flat") if lph < .12 else leo_gk(pose="reach", mouth="open"))
     put(img, c, hero_st(view="back", pose="run", phase=t * 2.6, look=1), -1.8, 10.5)
     put(img, c, kai_st(view="back", pose="kick" if shot - .1 < u < shot + .25 else "stand",
                        phase=clamp((u - shot + .1) / .3)), 0.6, 8.0)
@@ -526,14 +584,18 @@ def s14_win(t, u, T):
         hx = lerp(1.6, 0.5, clamp(u / tk))
         put(img, c, kai_st(pose="run", phase=t * 2.6, view="front", mouth="flat"), kx, 7.6)
         put(img, c, hero_st(pose="kick" if u > tk - .3 else "ready", phase=clamp((u - tk + .3) / .3), mouth="flat"), hx, 7.7)
-        ball_at(img, c, kx + .5, 7.5, 0.11)
+        kp14 = lambda v: (lerp(-2.6, -0.5, clamp(v / tk)), 7.6)
+        bx14, bz14 = dribble(kp14, u, 0.0, tk, P=.45, fx=.45, fz=-.1)
+        ball_at(img, c, bx14, bz14, 0.11)
         tag(img, c, kx, 7.6, "KAI", KAIC); tag(img, c, hx, 7.7, "YOU", YOUC)
     else:
         w = clamp((u - tk) / 1.2)
         put(img, c, kai_st(pose="hurt", mouth="open"), -0.5 - .3 * w, 7.6, sh=.5)
         hx, hz = 0.5 + 1.6 * w, 7.7 + 2.5 * w
         put(img, c, hero_st(view="back", pose="run", phase=t * 2.6), hx, hz)
-        ball_at(img, c, hx + .35, hz + .5, 0.11)
+        hp14 = lambda v: (0.5 + 1.6 * clamp((v - tk) / 1.2), 7.7 + 2.5 * clamp((v - tk) / 1.2))
+        ball_at(img, c, *dribble(hp14, u, tk, 99, P=.45, fx=.3, fz=.4), 0.11)
+        sprite_at(img, c, hero_st(view="back", pose="run", phase=t * 2.6), hx, hz, height_m=1.6)
         tag(img, c, hx, hz, "YOU", YOUC)
         if u - tk < .3:
             x, y = c.p(0.1, 7.6, 0.2)
@@ -553,11 +615,12 @@ def s15_two_v_one(t, u, T):
     lz = lerp(2.0, 18.0, v)
     put(img, c, dante_gk(pose="ready"), 0.0, 43.0)
     put(img, c, kai_st(view="back", pose="run", phase=t * 2.6, look=-1), 1.8, lerp(15.0, 22.0, v))
-    put(img, c, leo_gk(view="back", pose="run", phase=t * 2.8), -4.0, lz)
-    put(img, c, hero_st(view="back", pose="run", phase=t * 2.6), 0.8, lerp(19.0, 25.5, v))
-    ball_at(img, c, 1.1, lerp(19.6, 26.1, v), 0.11)
+    put(img, c, leo_gk(view="back", pose="run", phase=t * 2.8), -2.8, lz)
+    hz15 = lerp(19.0, 25.5, v)
+    ball_at(img, c, 1.0, hz15 + .9 + .5 * (1 - (1 - (u % .5) / .5) ** 3) - .25, 0.11)
+    put(img, c, hero_st(view="back", pose="run", phase=t * 2.6), 0.8, hz15)
     if u > 1.2:
-        x, y = c.p(-4.0, lz, 2.6); label(x, y - 20, "LEO", B_)
+        x, y = c.p(-2.8, lz, 2.6); label(x, y - 20, "LEO", B_)
     if u > 2.2:
         label(FW / 2, 1200, "OUR GOAL · EMPTY", R_)
     big_word("2 v 1", Y_, 560, spring(u - 2.6, 13, 7), 80) if u > 2.6 else None
@@ -574,7 +637,8 @@ def s16_front(t, u, T):
     x, y = c.p(0.0, dz, 2.4); label(x + 70, y - 20, "DANTE", R_)
     if u > 1.8:
         x, y = c.p(-3.2, lerp(9.0, 14.0, clamp(u / T)), 2.4); label(x, y - 30, "LEO · FREE", B_)
-    ball_at(img, c, 0.4, 3.2, 0.11)
+    f = (u % .55) / .55
+    ball_at(img, c, 0.8, 3.35 + .5 * (1 - (1 - f) ** 3), 0.11)
     sprite_at(img, c, hero_st(view="back", pose="run", phase=t * 2.6, look=-1 if u > 1.6 else 0), 0.0, 2.6, height_m=1.6)
     lower("89' · 1–1", "ONLY THE SCORER STAYS", spring(u - .3, 13, 7))
     return img
@@ -595,7 +659,7 @@ def s17_choice(t, u, T):
         if a2 >= 1:
             x, y = c.p(-3.2, 14.0, 2.4); label(x + 30, y - 30, "PASS · HIS GOAL", T_)
     ring_on_grass(img, c, 0.0, 34.0, .9, col=(230, 60, 60))
-    ball_at(img, c, 0.4, 3.2, 0.11)
+    ball_at(img, c, 0.8, 3.5, 0.11)
     sprite_at(img, c, hero_st(view="back", pose="stand"), 0.0, 2.6, height_m=1.6)
     return img
 
