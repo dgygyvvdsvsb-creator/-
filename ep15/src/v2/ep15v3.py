@@ -266,9 +266,14 @@ def s09_66(t, u, T):
     if u < block - .2:
         put(img, c, kai_st(pose="run", phase=t * 2.6), kx, 9.2)
     else:
-        sp = kai_st(pose="lying")
-        ground_shadow(img, c, kx, 9.2, .6)
-        sprite_at(img, c, sp, kx, 9.2, height_m=1.6)
+        # slide tackle: scale the UPRIGHT sprite to 1.6 m first, then tilt it — keeps his real size (no squashing)
+        k_ = c.k(9.2); s_ = 1.6 * k_ / 31.0
+        sp = kai_st(pose="kick", phase=.5, mouth="open")
+        sp = sp.resize((max(1, int(sp.width * s_)), max(1, int(sp.height * s_))), Image.NEAREST)
+        sp = sp.rotate(-72, expand=True, resample=Image.NEAREST)         # slide: feet first toward the ball (screen left), head up right
+        ground_shadow(img, c, kx, 9.2, .7)
+        gx, gy = c.p(kx, 9.2, 0.0)
+        img.alpha_composite(sp, (int(gx - sp.width / 2), int(gy - sp.height + 4)))
     if u < shot:
         ball_at(img, c, hx + .45, 8.9, 0.11)
     else:
@@ -298,7 +303,7 @@ def s10_73(t, u, T):
     spread = u > shot - .1
     put(img, c, leo_gk(pose="ready" if spread else "run", phase=t * 2.6, mouth="open" if spread else "flat"), 0.0, lz,
         h=1.6 * (1.08 if spread else 1.0), sh=.55)
-    put(img, c, hero_st(view="back", pose="run", phase=t * 2.6, look=-1), rx - 1.8, rz - 2.2)
+    put(img, c, hero_st(view="back", pose="run", phase=t * 2.6, look=1), rx - 1.8, rz - 2.2)   # chasing: head turned RIGHT to Kai
     put(img, c, kai_st(view="back", pose="kick" if shot - .05 < u < shot + .2 else "run",
                        phase=clamp((u - shot + .05) / .2) if shot - .05 < u < shot + .2 else t * 2.6), rx, rz)
     if u < shot:
