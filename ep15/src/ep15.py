@@ -427,8 +427,8 @@ def s04_hit(u, T):
         glow_ring(img, BALL0[0], BALL0[1] - 12, 30 + 240 * k, 1 - k, (255, 255, 210))
         speed(img, BALL0[0], BALL0[1] - 12, n=16, a=int(150 * (1 - k)), r0=70, r1=260, seed=4)
     dx, dy = shake(u, hit, .15, 7)
-    z = lerp(1.45, 1.1, ease_in_out(clamp((u - hit) / (T - hit)))) if u >= hit else 1.45
-    img = cam(img, z, lerp(380, FW / 2, clamp((u - hit) / (T - hit))), lerp(1140, 950, clamp((u - hit) / (T - hit))), dx=dx, dy=dy)
+    z = lerp(1.45, 1.0, ease_in_out(clamp((u - hit) / (T - hit)))) if u >= hit else 1.45
+    img = cam(img, z, lerp(380, FW / 2, clamp((u - hit) / (T - hit))), lerp(1140, 800, clamp((u - hit) / (T - hit))), dx=dx, dy=dy)
     scorebug(img, "0–1", "44'")                         # after the camera: the bar never moves
     return img
 
@@ -444,13 +444,20 @@ def s05_flight(u, T):
         P2(img, dante(pose="spread" if jump > 5 else "ready", mouth="open"), DANTE0[0], DANTE0[1] - jump)
         shadow(img, DANTE0[0], DANTE0[1], 80, 14, 60) if jump > 5 else None
         _, _, long_ = lookup_pts()
-        i = int(clamp(v) * (len(long_) - 1))
+        upto = .4 + .6 * clamp(v)                      # carries on exactly where scene 4 left the ball
+        i = int(upto * (len(long_) - 1))
         bx, by = long_[i]
-        lane(img, long_, GOLD_L, upto=clamp(v), w=6)
-        draw_ball(img, bx, by, lerp(2.2, 1.0, v))
+        lane(img, long_, GOLD_L, upto=upto, w=6)
+        d = ImageDraw.Draw(img, "RGBA")
+        for k in range(1, 6):
+            j = max(0, i - 2 * k); qx, qy = long_[j]; r = 16 - 2 * k
+            d.ellipse([qx - r, qy - r, qx + r, qy + r], fill=(255, 255, 255, 90 - 15 * k))
+        draw_ball(img, bx, by, lerp(1.6, 1.0, v))
         spr(img, hero(view="back", pose="kick", phase=.9, gloves=True), sc(1262) * HK, 300, 1262)
         rainfx(img, u, 60)
-        return cam(img, 1 + .05 * v, FW / 2, 800)
+        img = cam(img, 1 + .05 * v, FW / 2, 800)
+        scorebug(img, "0–1", "44'")                     # same bar as scene 4: the cut is invisible
+        return img
     v = u - 1.6
     off = 400 + v * 1500
     img = stadium_pan(off)
