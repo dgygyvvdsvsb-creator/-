@@ -61,6 +61,9 @@ DIGITS = {  # 3x5 pixel digits
 }
 
 
+FRONT_NUMBERS = True   # EP15 on: False (user rule: numbers on the back only)
+
+
 def _num(d, x, y, n, col):
     for i, ch in enumerate(str(n)):
         g = DIGITS.get(ch)
@@ -183,7 +186,7 @@ def person(kit=None, skin="light", hair="dark", style="short", pose="stand", vie
     R(6, 8, 11, 8, shade(kit.shirt, 0.6))  # collar
     if view == "back" and kit.number is not None:
         _num(d, ox + 9 - 2 * len(str(kit.number)), oy + 9, kit.number, kit.num_col)
-    elif view == "front" and kit.number is not None:
+    elif view == "front" and kit.number is not None and FRONT_NUMBERS:
         _num(d, ox + 6, oy + 10, kit.number, kit.num_col) if False else None
         # small number on the chest
         g = str(kit.number)
