@@ -153,6 +153,7 @@ while t < ST["s_outro"]:
     t += bar; i += 1
 pad(ST["s_outro"], B.TOTAL - ST["s_outro"], 55.0, .05)
 
+np.save(sys.argv[1].replace(".wav", "_fx.npy"), fx); np.save(sys.argv[1].replace(".wav", "_mu.npy"), lp(mu, 6))
 mix = fx + .55 * lp(mu, 6)
 mix /= max(1e-6, np.abs(mix).max()) / .89
 pcm = (np.clip(mix, -1, 1) * 32767).astype(np.int16)
