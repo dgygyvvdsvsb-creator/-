@@ -263,27 +263,26 @@ def slide_sprite(kitfn=None, sock=PURPLE, skin=(240, 196, 160), shirt=PURPLE, sh
     d = ImageDraw.Draw(im)
     R = lambda x0, y0, x1, y1, c: d.rectangle([x0, y0, x1, y1], fill=c)
     sh = lambda c, k=.78: tuple(int(v * k) for v in c)
-    # trailing leg, folded under (behind everything)
-    R(14, 35, 21, 36, sh(sock)); R(11, 35, 13, 36, (230, 230, 230))
-    # leading leg: thigh -> sock (white stripe) -> white boot, toe up
-    R(15, 31, 22, 34, skin); R(15, 34, 22, 34, sh(skin))
-    R(7, 31, 14, 34, sock); R(7, 34, 14, 34, sh(sock)); R(10, 31, 10, 34, (250, 250, 250))
-    R(2, 31, 6, 34, (240, 240, 240)); R(2, 34, 6, 34, (150, 150, 158)); R(1, 29, 2, 31, (240, 240, 240))
+    # legs: same length as a standing player's legs (~10 px), the leading one straight along the grass to the LEFT
+    R(17, 35, 22, 36, sh(sock)); R(15, 35, 16, 36, (230, 230, 230))            # trailing leg folded under
+    R(20, 31, 23, 34, skin); R(20, 34, 23, 34, sh(skin))                        # thigh
+    R(15, 31, 19, 34, sock); R(15, 34, 19, 34, sh(sock)); R(17, 31, 17, 34, (250, 250, 250))
+    R(11, 31, 14, 34, (240, 240, 240)); R(11, 34, 14, 34, (150, 150, 158)); R(10, 29, 11, 31, (240, 240, 240))
     # shorts on the grass
-    R(20, 30, 28, 36, shorts); R(25, 33, 28, 36, sh(shorts))
-    # torso leaning back: diagonal from the hips up to the shoulders on the right
-    d.line([(24, 31), (31, 24)], fill=shirt, width=8)
-    d.line([(27, 33), (34, 26)], fill=sh(shirt), width=3)
-    # arm planted behind him on the grass
-    d.line([(33, 26), (38, 33)], fill=shirt, width=3); d.line([(37, 32), (39, 35)], fill=skin, width=3)
-    # front arm across, for balance
-    d.line([(27, 25), (21, 25)], fill=shirt, width=2); R(18, 24, 20, 26, skin)
-    # head, low on the right, looking left at the ball
-    R(30, 14, 37, 21, skin); R(36, 15, 37, 21, sh(skin))
-    R(29, 12, 38, 14, hair); R(36, 12, 38, 19, hair)                      # hair on top and at the back
-    R(31, 17, 31, 18, (250, 250, 250)); R(30, 17, 30, 18, (22, 18, 28))   # eyes to the left
-    R(34, 17, 34, 18, (250, 250, 250)); R(33, 17, 33, 18, (22, 18, 28))
-    R(31, 20, 33, 20, (150, 60, 60))                                      # open mouth (effort)
+    R(19, 32, 27, 36, shorts); R(24, 34, 27, 36, sh(shorts))
+    # torso reclined low (~25 deg): a slide is low to the ground — the whole body is about half a standing player
+    d.line([(24, 33), (33, 29)], fill=shirt, width=6)
+    d.line([(26, 35), (34, 31)], fill=sh(shirt), width=2)
+    # arm planted behind him on the grass, front arm across for balance
+    d.line([(36, 30), (40, 35)], fill=shirt, width=2); R(40, 34, 42, 36, skin)
+    d.line([(28, 30), (23, 31)], fill=shirt, width=2); R(21, 30, 22, 32, skin)
+    # head sits ON the shoulders (same 7-8 px head as every sprite), neck hidden by the collar, looking left at the ball
+    R(32, 21, 40, 29, skin); R(39, 22, 40, 29, sh(skin))
+    R(31, 19, 41, 21, hair); R(40, 19, 41, 26, hair)
+    R(33, 28, 36, 29, sh(shirt))                                           # collar joins head and torso
+    R(33, 24, 33, 25, (22, 18, 28)); R(34, 24, 34, 25, (250, 250, 250))
+    R(36, 24, 36, 25, (22, 18, 28)); R(37, 24, 37, 25, (250, 250, 250))
+    R(34, 27, 36, 27, (150, 60, 60))
     # 1-px dark outline around the whole silhouette
     a = np.array(im)
     m = a[..., 3] > 0
@@ -326,7 +325,7 @@ def grass_spray(img, c, X, Z, t, k, seed=3):
 def s09_66(t, u, T):
     """66': you shape to shoot — Kai comes across and makes a proper slide tackle: plants, drops on his hip,
     slides with the leg straight along the grass, boot takes the ball; you stumble over him"""
-    c = Cam(camX=-2.0, camH=2.4, hor=440)
+    c = Cam(camX=0.4, camH=2.4, hor=440)
     img = backdrop(440, stadium=True)
     pitch_persp(img, c, Zgoal=24)
     goal3d(img, c, 24)
@@ -342,13 +341,10 @@ def s09_66(t, u, T):
         put(img, c, hero_st(pose="hurt", mouth="open"), -1.0, 9.8, sh=.55)
     # Kai: runs at you, plants, drops, slides right-to-left across your path
     if u < drop:
-        kx, kz = lerp(3.8, 1.8, clamp(u / drop)), lerp(13.0, 9.2, clamp(u / drop))
+        kx, kz = lerp(2.0, 1.6, clamp(u / drop)), lerp(14.0, 9.2, clamp(u / drop))
         put(img, c, kai_st(pose="run", phase=t * 2.8, mouth="flat"), kx, kz)
-    elif u < drop + .15:
-        kx, kz = 1.6, 9.2
-        put(img, c, drop_sprite(kai_st, mouth="open"), kx, kz)
     else:
-        w = clamp((u - drop - .15) / (stop - drop - .15))
+        w = clamp((u - drop) / (stop - drop))
         kx, kz = lerp(1.5, 0.2, ease_out(w)), 9.2
         ground_shadow(img, c, kx + .2, kz, .75)
         if u < stop + .9:
@@ -373,8 +369,8 @@ def s09_66(t, u, T):
     if u > contact + .15:
         big_word("BLOCKED", R_, 440, spring(u - contact - .15, 13, 7), 70)
     # camera: wide build-up, then in on the tackle, slight ease back
-    z = 1.0 if u < 1.4 else (lerp(1.0, 2.0, ease_in_out(clamp((u - 1.4) / .7))) if u < 4.2 else lerp(2.0, 1.5, ease_in_out(clamp((u - 4.2) / 1.0))))
-    fx, fy = c.p(1.3, 9.3, 0.5)
+    z = 1.0 if u < 1.4 else (lerp(1.0, 1.45, ease_in_out(clamp((u - 1.4) / .7))) if u < 4.2 else lerp(1.45, 1.3, ease_in_out(clamp((u - 4.2) / 1.0))))
+    fx, fy = c.p(0.5, 9.5, 0.6)
     dx, dy = shake(t, T + contact, .2, 7)
     minute_tag("66'")
     return cam(img, z, lerp(FW / 2, fx, clamp((u - 1.4) / .7)), lerp(900, fy, clamp((u - 1.4) / .7)), dx, dy)
