@@ -23,15 +23,15 @@ LINES = [
     (0.0, 3.5, "89:00. / ONE–ONE. / ONE LAST CHANCE.", {"89:00.", "LAST"}, Y_),
     (3.5, 7.0, "DANTE: / \"YOU CAN'T / BEAT ME ALONE!\"", {"DANTE:", "ALONE!\""}, R_),
     (7.0, 10.5, "BUT LEO IS FREE. / ONE PASS… / EMPTY NET.", {"FREE.", "EMPTY"}, B_),
-    (10.5, 14.5, "A VOICE INSIDE: / \"WHY SHOULD I ALWAYS / DEPEND ON / SOMEONE ELSE?\"", {"ALWAYS", "ELSE?\""}, Y_),
+    (10.5, 14.5, "\"WHY ALWAYS DEPEND / ON SOMEONE ELSE? / BE THE ONE / EVERYONE DEPENDS ON.\"", {"ELSE?", "ONE", "ON.\""}, Y_),
     (14.5, 18.0, "TWO PATHS. / \"THIS TIME… / I'LL DECIDE.\"", {"PATHS.", "DECIDE.\""}, Y_),
     (18.0, 21.5, "YOU SHOW HIM / YOUR LEFT… / AND CUT RIGHT.", {"LEFT…", "RIGHT."}, Y_),
     (21.5, 25.0, "DANTE BITES. / STOP. / START.", {"BITES.", "STOP.", "START."}, R_),
     (25.0, 28.5, "YOU'RE PAST HIM.", {"PAST"}, G_),
     (28.5, 31.0, "", set(), Y_),                                  # EGO — ACTIVATED plate speaks for itself
-    (31.0, 35.0, "DANTE: / \"WHAT?!\" / HE SCRAMBLES BACK.", {"DANTE:", "\"WHAT?!\"", "BACK."}, R_),
-    (35.0, 39.0, "BUT YOU SLOW DOWN. / KAI CHASES. / DANTE GETS BACK / TO HIS LINE.", {"SLOW", "BACK"}, R_),
-    (39.0, 43.0, "LEO: / \"YOU! / PASS THE BALL!\"", {"LEO:", "BALL!\""}, B_),
+    (31.0, 35.0, "DANTE SCRAMBLES BACK. / YOU TAKE / ONE TOUCH TOO MANY. / HE'S ON HIS LINE.", {"BACK.", "TOO", "LINE."}, R_),
+    (35.0, 39.0, "DANTE: / \"YOUR EGO / MADE YOU STRONGER… / BUT PREDICTABLE.\"", {"DANTE:", "STRONGER…", "PREDICTABLE.\""}, R_),
+    (39.0, 43.0, "LEO: / \"YOU! / I'M OPEN!\"", {"LEO:", "OPEN!\""}, B_),
     (43.0, 47.0, "YOU LOOK AT THE GOAL. / \"NOT THIS TIME.\"", {"GOAL.", "\"NOT"}, Y_),
     (47.0, 49.5, "ONE TOUCH / TO SET IT.", {"SET"}, Y_),
     (49.5, 52.0, "YOUR EYES. / ONLY THE GOAL.", {"EYES.", "GOAL."}, Y_),
@@ -184,6 +184,19 @@ def s01_last(t, u, T):
     if u > 1.2:
         tag_over(c, -2.4, lz, "LEO · FREE", B_)
     lower("89:00 — ONE LAST CHANCE", "1–1 · ONLY THE SCORER STAYS", spring(u - .15, 13, 7), R_)
+    if .4 < u < 2.6:
+        k = spring(u - .4, 14, 7) * (1 if u < 2.3 else clamp((2.6 - u) / .3))
+
+        def f(im, k=k):
+            if k < .05:
+                return
+            d = ImageDraw.Draw(im)
+            fo = font(800, int(26 * min(1.1, k)))
+            txt = "MOST OF YOU CHOSE EGO"
+            w = d.textlength(txt, font=fo)
+            d.rounded_rectangle([360 - w / 2 - 18, 452, 360 + w / 2 + 18, 496], 14, fill=Y_, outline=OL, width=4)
+            d.text((360, 474), txt, font=fo, fill=OL, anchor="mm")
+        ui(f)
     return cam(img, 1.0 + .03 * u, 360, 700)
 
 
@@ -374,7 +387,13 @@ def s10_what(t, u, T):
 
 
 def s11_chase(t, u, T):
-    """you ease off — Kai closes in on you, Dante is back on his line"""
+    """Kai closes in, Dante back on his line — then Dante's close-up: 'predictable'"""
+    if u >= 1.4:
+        v = u - 1.4
+        img = face_bg(t, .3)
+        ep6.face_closeup(img, dante(mouth="smile", look=-1 if v < 1.2 else 0), int(28 + 1.5 * v), 360, 1560, brows="angry")
+        bars(1.0)
+        return cam(img, 1.02 + .02 * v, 360, 820)
     zg = 17.0 - .5 * u
     img, c = world(0.0, 3.5, 400, zg)
     dz = lerp(zg - 2.5, zg - .4, ease_out(clamp(u / 2.2)))
@@ -691,8 +710,8 @@ def frame(t):
     return img.convert("RGB")
 
 
-MULTI = {s01_last: [.1, .8], s03_free: [.3, .85], s05_paths: [.35, .85], s06_feint: [.3, .7], s07_bite: [.12, .25, .4, .75],
-         s10_what: [.2, .85], s11_chase: [.2, .85], s13_goal: [.25, .8], s14_touch: [.2, .6], s16_strike: [.2, .4, .65],
+MULTI = {s01_last: [.1, .45, .8], s03_free: [.3, .85], s05_paths: [.35, .85], s06_feint: [.3, .7], s07_bite: [.12, .25, .4, .75],
+         s10_what: [.2, .85], s11_chase: [.2, .7], s13_goal: [.25, .8], s14_touch: [.2, .6], s16_strike: [.2, .4, .65],
          s17_dive: [.3, .75], s20_vote: [.8]}
 
 

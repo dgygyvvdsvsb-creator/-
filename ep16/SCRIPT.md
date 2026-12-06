@@ -1,23 +1,23 @@
-# EP16 — EGO: THE AWAKENING (script v1)
+# EP16 — EGO: THE AWAKENING (script v2)
 
-Full script, nothing hidden. Dante = their keeper (after the half-time swap), so he is the defender in front of you.
+Full script, nothing hidden. Dante = their keeper (after the half-time swap); every duel is inside his box.
 
-Outcome: frozen before the ball meets Dante's gloves; the vote decides the rebound in EP17.
+Outcome: frozen a hair before the ball meets Dante's gloves; the vote decides the rebound in EP17.
 
 | # | time | caption / voice |
 |---|---|---|
 | 1 | 0.0–3.5 | 89:00. ONE–ONE. ONE LAST CHANCE. |
 | 2 | 3.5–7.0 | DANTE: "YOU CAN'T BEAT ME ALONE!" |
 | 3 | 7.0–10.5 | BUT LEO IS FREE. ONE PASS… EMPTY NET. |
-| 4 | 10.5–14.5 | A VOICE INSIDE: "WHY SHOULD I ALWAYS DEPEND ON SOMEONE ELSE?" |
+| 4 | 10.5–14.5 | "WHY ALWAYS DEPEND ON SOMEONE ELSE? BE THE ONE EVERYONE DEPENDS ON." |
 | 5 | 14.5–18.0 | TWO PATHS. "THIS TIME… I'LL DECIDE." |
 | 6 | 18.0–21.5 | YOU SHOW HIM YOUR LEFT… AND CUT RIGHT. |
 | 7 | 21.5–25.0 | DANTE BITES. STOP. START. |
 | 8 | 25.0–28.5 | YOU'RE PAST HIM. |
 | 9 | 28.5–31.0 | (plate) EGO — ACTIVATED |
-| 10 | 31.0–35.0 | DANTE: "WHAT?!" HE SCRAMBLES BACK. |
-| 11 | 35.0–39.0 | BUT YOU SLOW DOWN. KAI CHASES. DANTE GETS BACK TO HIS LINE. |
-| 12 | 39.0–43.0 | LEO: "YOU! PASS THE BALL!" |
+| 10 | 31.0–35.0 | DANTE SCRAMBLES BACK. YOU TAKE ONE TOUCH TOO MANY. HE'S ON HIS LINE. |
+| 11 | 35.0–39.0 | DANTE: "YOUR EGO MADE YOU STRONGER… BUT PREDICTABLE." |
+| 12 | 39.0–43.0 | LEO: "YOU! I'M OPEN!" |
 | 13 | 43.0–47.0 | YOU LOOK AT THE GOAL. "NOT THIS TIME." |
 | 14 | 47.0–49.5 | ONE TOUCH TO SET IT. |
 | 15 | 49.5–52.0 | YOUR EYES. ONLY THE GOAL. |
@@ -28,4 +28,5 @@ Outcome: frozen before the ball meets Dante's gloves; the vote decides the rebou
 | 20 | 66.0–71.0 | A — SOLO. B — TRUST. COMMENT A OR B. |
 | 21 | 71.0–73.0 | SEE YOU IN PART 17 · FOLLOW |
 
+Opening stamp 0.4–2.6 s: MOST OF YOU CHOSE EGO.
 Vote: A — SOLO (rebound, shoot again; miss = you go home) / B — TRUST (square it to Leo; his goal, he stays).
