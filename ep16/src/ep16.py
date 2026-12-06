@@ -345,19 +345,15 @@ def s07_bite(t, u, T):
 
 
 def s08_past(t, u, T):
-    """you're through; Dante sprints after you flat out, stretches a glove for the ball… and can't reach it"""
+    """you're through; Dante sprints after you flat out (no jump) — but he can't close the gap"""
     img, c = world(0.0, 3.5, 400, 14.5 - 1.0 * u)
-    reach = clamp((u - 1.0) / .5) * (1 - clamp((u - 2.2) / .4))      # 1.0-2.6 s: arm out for the ball
-    dz = 6.3 - .15 * u - (0 if u < 2.2 else .7 * ease_in_out(clamp((u - 2.2) / 1.2)))    # falls behind
-    dx = -1.4 + .5 * clamp(u / 1.5)
+    dz = 6.3 - .1 * u - (0 if u < 1.8 else .8 * ease_in_out(clamp((u - 1.8) / 1.5)))   # gap grows
+    dx = -1.3 + .4 * clamp(u / 1.5)
     act = [(0.45, 7.15 + lead(t, .5, .15, .5), "ball", .11, 0),
-           (0.0, 7.0, you(view="back", pose="run", phase=t * 3.0), 0, 1.6)]
-    if reach > .05:
-        act.append((dx, dz, "reach", 0, reach))
-    else:
-        act.append((dx, dz, dante(view="back", pose="run", phase=t * 3.6), 0, 1.6))
+           (0.0, 7.0, you(view="back", pose="run", phase=t * 3.0), 0, 1.6),
+           (dx, dz, dante(view="back", pose="run", phase=t * 4.2, look=1), 0, 1.6)]
     draw_actors(img, c, act)
-    if u > 2.4:
+    if u > 2.3:
         tag_over(c, dx, dz, "TOO LATE", R_)
     return cam(img, 1.0 + .03 * u, 360, 700)
 
