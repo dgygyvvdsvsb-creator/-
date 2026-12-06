@@ -640,7 +640,7 @@ def s_outro(t, u, T):
     def f(im):
         d = ImageDraw.Draw(im)
         d.text((360, 470), "SEE YOU IN", font=font(800, 40), fill=W_, anchor="mm")
-        d.text((360, 560), "PART 17", font=font(800, int(90 * min(1, spring(u, 13, 7)))), fill=Y_, anchor="mm", stroke_width=6, stroke_fill=OL)
+        d.text((360, 560), "PART 17", font=font(800, max(8, int(90 * min(1, spring(u, 13, 7))))), fill=Y_, anchor="mm", stroke_width=6, stroke_fill=OL)
         d.rounded_rectangle([200, 760, 520, 844], 20, fill=(60, 64, 90) if after else (234, 46, 72), outline=OL, width=4)
         d.text((360, 802), lab, font=font(800, 34), fill=W_, anchor="mm")
     ui(f)
