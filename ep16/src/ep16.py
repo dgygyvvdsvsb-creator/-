@@ -278,7 +278,7 @@ def s06_feint(t, u, T):
     f1, f2 = ease_in_out(clamp((u - .4) / .9)), ease_out(clamp((u - 1.5) / .6))
     hx = .7 * f1 - 2.0 * f2                               # your right = screen-left (you face the camera)
     hz = lerp(11.0, 7.6, clamp(u / T))
-    dx = .9 + .9 * ease_in_out(clamp((u - .7) / .9)) - .2 * f2  # Dante leans the wrong way
+    dx = .6 + .4 * ease_in_out(clamp((u - .7) / .9)) - .15 * f2  # Dante leans the wrong way
     bx = hx - .25 - .2 * f2
     act = [(bx, hz - lead(t, .45, .3, .45), "ball", .11, 0),
            (hx, hz, you(pose="run", phase=t * 2.8, mouth="flat"), 0, 1.6),
@@ -291,28 +291,43 @@ def s06_feint(t, u, T):
 
 
 def s07_bite(t, u, T):
-    """from behind you, higher: Dante dives at your left, you stop… then burst past on the right"""
-    img, c = world(0.6, 3.2, 400, 26.0)
-    lunge = clamp((u - .3) / .9)
-    stop = 1.0 <= u < 1.9
-    hz = 6.0 + (.4 * min(u, 1.0)) + (0 if u < 1.9 else 2.6 * ease_out(clamp((u - 1.9) / 1.6)))
-    hx = 0.0 + 1.6 * ease_out(clamp((u - 1.9) / 1.0))
-    act = []
-    if lunge < .35:
-        act.append((-0.2 - .4 * lunge, 9.0, dante(pose="ready"), 0, 1.6))
-    else:                                                  # slides along the grass to your left (screen-left) and stays down
-        ddx = -0.4 - 1.3 * ease_out(clamp((lunge - .35) / .65))
-        act.append((ddx, 9.0, "slide", 0.0, 1.6))
-    bz = hz + (0.35 if stop else .3 + lead(t, .4, .1, .5))
-    act += [(hx + .7, bz, "ball", .11, 0),
-            (hx, hz, you(view="back", pose="stand" if stop else "run", phase=t * 3.2), 0, 1.6)]
-    draw_actors(img, c, act)
+    """from behind you, closer: Dante sets, LEAPS at your left (screen-left), lands on the grass;
+    you drag the ball back (STOP)… then burst away to the right (START)"""
+    img, c = world(0.3, 2.6, 420, 24.0)
+    jump = clamp((u - .5) / .8)                           # 0.5-1.3 s: in the air
+    hz = 4.6 + .5 * min(u, .8) + (0 if u < 1.9 else 3.0 * ease_out(clamp((u - 1.9) / 1.6)))
+    hx = .6 + 1.4 * ease_out(clamp((u - 1.9) / 1.0))
+    stop = .9 <= u < 1.9
+    # Dante
+    dz = 7.4
+    if jump <= 0:
+        dsp = dante(pose="ready", mouth="open")
+        dip = .06 * math.sin(clamp(u / .5) * math.pi)          # sinks into his knees before the jump
+        ground_shadow(img, c, -0.1, dz, .45)
+        sprite_at(img, c, dsp, -0.1, dz, Y=-dip, height_m=1.6)
+    else:
+        e = ease_out(jump)
+        X = lerp(-0.1, -1.7, e)
+        Y = .55 + .5 * math.sin(jump * math.pi) * (1 - jump) + (.0 if jump < 1 else 0) - .35 * jump
+        ground_shadow(img, c, X, dz, .55)
+        place(img, c, dante(pose="reach" if jump < 1 else "lying", mouth="open") if jump < 1
+              else dante(pose="lying", mouth="open").transpose(Image.FLIP_LEFT_RIGHT),
+              X, dz, max(.2, Y), rot=82 * ease_out(min(1, jump * 1.4)) if jump < 1 else 0)
+        if 1.3 <= u < 1.65:
+            x, y = c.p(X, dz, 0)
+            impact_lines(img, x, y, 1.3, u, 8)
+    # you + ball (ball beside your right foot, farther than you)
+    bz = hz + (.25 if stop else .25 + lead(t, .4, .05, .4))
+    bx = hx + .45 - (.15 if stop else 0)
+    ball_at(img, c, bx, bz, .11)
+    ground_shadow(img, c, hx, hz, .42)
+    sprite_at(img, c, you(view="back", pose="stand" if stop else "run", phase=t * 3.2), hx, hz, height_m=1.6)
     if stop:
         x, y = c.p(hx, hz, 1.8)
-        tag(x, y - 20, "STOP", R_)
-    elif u >= 1.9 and u < 2.6:
+        tag(x, y - 24, "STOP", R_)
+    elif 1.9 <= u < 2.8:
         x, y = c.p(hx, hz, 1.8)
-        tag(x, y - 20, "START", G_)
+        tag(x, y - 24, "START", G_)
     return cam(img, 1.0 + .04 * u, 360, 680)
 
 
@@ -676,7 +691,7 @@ def frame(t):
     return img.convert("RGB")
 
 
-MULTI = {s01_last: [.1, .8], s03_free: [.3, .85], s05_paths: [.35, .85], s06_feint: [.3, .7], s07_bite: [.3, .45, .8],
+MULTI = {s01_last: [.1, .8], s03_free: [.3, .85], s05_paths: [.35, .85], s06_feint: [.3, .7], s07_bite: [.12, .25, .4, .75],
          s10_what: [.2, .85], s11_chase: [.2, .85], s13_goal: [.25, .8], s14_touch: [.2, .6], s16_strike: [.2, .4, .65],
          s17_dive: [.3, .75], s20_vote: [.8]}
 
