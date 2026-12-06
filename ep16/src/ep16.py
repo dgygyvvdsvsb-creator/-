@@ -27,7 +27,7 @@ LINES = [
     (14.5, 18.0, "TWO PATHS. / \"THIS TIME… / I'LL DECIDE.\"", {"PATHS.", "DECIDE.\""}, Y_),
     (18.0, 21.5, "YOU SHOW HIM / YOUR LEFT… / AND CUT RIGHT.", {"LEFT…", "RIGHT."}, Y_),
     (21.5, 25.0, "DANTE RUSHES OUT. / TOO FAR. / STOP. / START.", {"RUSHES", "FAR.", "STOP.", "START."}, R_),
-    (25.0, 28.5, "YOU'RE PAST HIM.", {"PAST"}, G_),
+    (25.0, 28.5, "YOU'RE PAST HIM. / HE CHASES… / TOO LATE.", {"PAST", "CHASES…", "LATE."}, G_),
     (28.5, 31.0, "", set(), Y_),                                  # EGO — ACTIVATED plate speaks for itself
     (31.0, 35.0, "DANTE SCRAMBLES BACK. / YOU TAKE / ONE TOUCH TOO MANY. / HE'S ON HIS LINE.", {"BACK.", "TOO", "LINE."}, R_),
     (35.0, 39.0, "DANTE: / \"YOUR EGO / MADE YOU STRONGER… / BUT PREDICTABLE.\"", {"DANTE:", "STRONGER…", "PREDICTABLE.\""}, R_),
@@ -152,6 +152,9 @@ def draw_actors(img, c, actors):
     for X, Z, sp, Y, h in sorted(actors, key=lambda a: -a[1]):
         if sp == "ball":
             ball_at(img, c, X, Z, Y)
+        elif sp == "reach":                      # Dante still running (feet on the grass), arms out for the ball
+            ground_shadow(img, c, X, Z, .42)
+            sprite_at(img, c, dante(view="back", pose="ready", look=1), X, Z, height_m=1.6)
         elif sp == "slide":                      # Dante on the grass after his lunge, arms toward your left
             ground_shadow(img, c, X, Z, .6)
             place(img, c, dante(pose="lying", mouth="open").transpose(Image.FLIP_LEFT_RIGHT), X, Z, .2)
@@ -314,13 +317,13 @@ def s07_bite(t, u, T):
     # Dante: sprint out from his line, overrun to your left, stumble and sit
     run = ease_in_out(clamp(u / 1.15))
     dz = lerp(15.4, 5.0, run) + (0 if u < 2.1 else 2.2 * ease_in_out(clamp((u - 2.1) / 1.4)))
-    dx = lerp(0.2, -0.9, run)
+    dx = lerp(0.2, -0.9, run) + (0 if u < 2.1 else 1.4 * ease_in_out(clamp((u - 2.1) / 1.4)))
     if u < 1.15:
         dsp = dante(pose="run", phase=t * 3.4, mouth="open")
     elif u < 2.1:                                   # skids to a halt on the wrong side, wrong-footed
         dsp = dante(pose="stand", mouth="open", look=1)
     else:                                           # turns and chases back toward his empty goal
-        dsp = dante(view="back", pose="run", phase=t * 3.0)
+        dsp = dante(view="back", pose="run", phase=t * 3.6)
     acts = [(dx, dz, dsp, 0, 1.6)]
     bz = hz + (.22 if stop else .25 + lead(t, .4, .05, .4))
     bx = hx + .45 - (.12 if stop else 0)
@@ -342,12 +345,20 @@ def s07_bite(t, u, T):
 
 
 def s08_past(t, u, T):
-    """you burst past; Dante sits on the grass behind you, turning his head"""
+    """you're through; Dante sprints after you flat out, stretches a glove for the ball… and can't reach it"""
     img, c = world(0.0, 3.5, 400, 14.5 - 1.0 * u)
-    act = [(-1.0, 5.4 - .2 * u, dante(view="back", pose="run", phase=t * 3.0), 0, 1.6),
-           (0.45, 7.15 + lead(t, .5, .15, .5), "ball", .11, 0),
+    reach = clamp((u - 1.0) / .5) * (1 - clamp((u - 2.2) / .4))      # 1.0-2.6 s: arm out for the ball
+    dz = 6.3 - .15 * u - (0 if u < 2.2 else .7 * ease_in_out(clamp((u - 2.2) / 1.2)))    # falls behind
+    dx = -1.4 + .5 * clamp(u / 1.5)
+    act = [(0.45, 7.15 + lead(t, .5, .15, .5), "ball", .11, 0),
            (0.0, 7.0, you(view="back", pose="run", phase=t * 3.0), 0, 1.6)]
+    if reach > .05:
+        act.append((dx, dz, "reach", 0, reach))
+    else:
+        act.append((dx, dz, dante(view="back", pose="run", phase=t * 3.6), 0, 1.6))
     draw_actors(img, c, act)
+    if u > 2.4:
+        tag_over(c, dx, dz, "TOO LATE", R_)
     return cam(img, 1.0 + .03 * u, 360, 700)
 
 
@@ -710,7 +721,7 @@ def frame(t):
     return img.convert("RGB")
 
 
-MULTI = {s01_last: [.1, .45, .8], s03_free: [.3, .85], s05_paths: [.35, .85], s06_feint: [.3, .7], s07_bite: [.12, .25, .4, .75],
+MULTI = {s08_past: [.15, .5, .85], s01_last: [.1, .45, .8], s03_free: [.3, .85], s05_paths: [.35, .85], s06_feint: [.3, .7], s07_bite: [.12, .25, .4, .75],
          s10_what: [.2, .85], s11_chase: [.2, .7], s13_goal: [.25, .8], s14_touch: [.2, .6], s16_strike: [.2, .4, .65],
          s17_dive: [.3, .75], s20_vote: [.8]}
 
