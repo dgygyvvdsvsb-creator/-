@@ -33,13 +33,13 @@ LINES = [
     (35.0, 39.0, "DANTE: / \"YOUR EGO / MADE YOU STRONGER… / BUT PREDICTABLE.\"", {"DANTE:", "STRONGER…", "PREDICTABLE.\""}, R_),
     (39.0, 43.0, "LEO: / \"YOU! / I'M OPEN!\"", {"LEO:", "OPEN!\""}, B_),
     (43.0, 47.0, "YOU LOOK AT THE GOAL. / \"NOT THIS TIME.\"", {"GOAL.", "\"NOT"}, Y_),
-    (47.0, 49.5, "ONE TOUCH / TO SET IT.", {"SET"}, Y_),
+    (47.0, 49.5, "", set(), B_),                                  # Leo: silent reaction, no words
     (49.5, 52.0, "YOUR EYES. / ONLY THE GOAL.", {"EYES.", "GOAL."}, Y_),
     (52.0, 55.0, "YOU STRIKE. / FULL POWER!", {"STRIKE.", "POWER!"}, Y_),
     (55.0, 59.0, "BUT DANTE / THROWS HIMSELF / INTO ITS PATH.", {"DANTE", "PATH."}, R_),
     (59.0, 63.0, "IS EGO / ENOUGH / TO WIN?", {"EGO", "WIN?"}, Y_),
     (63.0, 66.0, "", set(), Y_),                                  # black screen + TO BE CONTINUED
-    (66.0, 71.0, "A — SOLO. / B — TRUST. / COMMENT A OR B.", {"SOLO.", "TRUST.", "A", "B."}, Y_),
+    (66.0, 71.0, "A — EGO. / B — TRUST. / COMMENT A OR B.", {"EGO.", "TRUST.", "A", "B."}, Y_),
 ]
 PLAN_END, TOTAL = 71.0, 73.0
 
@@ -182,20 +182,18 @@ def s01_last(t, u, T):
            (0.0, 3.4, you(view="back", pose="run", phase=t * 2.8), 0, 1.6)]
     draw_actors(img, c, act)
     ring_on_grass(img, c, 0.1, dz, .8, col=R_)
-    if u > .6:
-        tag_over(c, 0.1, dz, "DANTE", R_)
     if u > 1.2:
-        tag_over(c, -2.4, lz, "LEO · FREE", B_)
-    lower("89:00 — ONE LAST CHANCE", "1–1 · ONLY THE SCORER STAYS", spring(u - .15, 13, 7), R_)
-    if .4 < u < 2.6:
-        k = spring(u - .4, 14, 7) * (1 if u < 2.3 else clamp((2.6 - u) / .3))
+        tag_over(c, -2.4, lz, "FREE", B_)
+    lower("89:00 — ONE LAST CHANCE", "1–1 · ONLY THE SCORER STAYS", spring(u + .4, 13, 7), R_)
+    if u < 2.8:
+        k = spring(u + .25, 14, 7) * (1 if u < 2.5 else clamp((2.8 - u) / .3))
 
         def f(im, k=k):
             if k < .05:
                 return
             d = ImageDraw.Draw(im)
-            fo = font(800, int(26 * min(1.1, k)))
-            txt = "MOST OF YOU CHOSE EGO"
+            fo = font(800, max(6, int(30 * min(1.1, k))))
+            txt = "YOU CHOSE EGO."
             w = d.textlength(txt, font=fo)
             d.rounded_rectangle([360 - w / 2 - 18, 452, 360 + w / 2 + 18, 496], 14, fill=Y_, outline=OL, width=4)
             d.text((360, 474), txt, font=fo, fill=OL, anchor="mm")
@@ -226,9 +224,7 @@ def s03_free(t, u, T):
     ring_on_grass(img, c, -4.6, hz + .6, .9, col=B_)
     if u > .9:
         pretty_arc(img, c, arc((-4.6, hz + 1.2, .1), (-0.6, ZG - .3, .1), apex=0.0), clamp((u - .9) / 1.0), col=T_)
-    tag_over(c, -4.6, hz + .6, "LEO · FREE", B_)
-    tag_over(c, 0.4, 21.5, "DANTE · OUT", R_)
-    tag_over(c, 1.8, hz - 6.0, "KAI", (200, 150, 255))
+    tag_over(c, -4.6, hz + .6, "FREE", B_)
     if u > 2.0:
         x, y = c.p(-0.8, ZG, 2.2)
         tag(x, y - 30, "EMPTY NET", T_)
@@ -270,7 +266,7 @@ def s05_paths(t, u, T):
     draw_actors(img, c, act)
     if a1 >= 1:
         x, y = c.p(-2.4, 9.8, 0)
-        tag(x + 30, y + 40, "PASS · LEO", T_)
+        tag(x + 30, y + 40, "PASS", T_)
     if a2 >= 1:
         x, y = c.p(1.8, 20.0, 2.5)
         tag(x + 30, y - 24, "SHOOT · ALONE", Y_)
@@ -411,8 +407,6 @@ def s11_chase(t, u, T):
     draw_actors(img, c, act)
     if u > 2.2:
         tag_over(c, 0.0, dz, "BACK ON HIS LINE", R_)
-    if kz > 2.6:
-        tag_over(c, 1.1, kz, "KAI", (200, 150, 255))
     return cam(img, 1.0 + .03 * u, 360, 700)
 
 
@@ -426,7 +420,6 @@ def s12_leo(t, u, T):
            (0.9, hz, you(view="back", pose="run", phase=t * 2.4), 0, 1.6),
            (-2.3, lz, leo(view="back", pose="celebrate" if int(u * 2.5) % 2 else "run", phase=t * 2.6, look=1, mouth="open"), 0, 1.6)]
     draw_actors(img, c, act)
-    tag_over(c, -2.3, lz, "LEO", B_)
     sh = shake(u, 1.0, .3, 8)
     return cam(img, 1.03 + .03 * u, 360, 700, dx=sh[0], dy=sh[1])
 
@@ -440,7 +433,6 @@ def s13_goal(t, u, T):
            (0.5, 2.85, "ball", .11, 0),
            (0.0, 2.6, you(view="back", pose="stand", look=look), 0, 1.6)]
     draw_actors(img, c, act)
-    tag_over(c, -2.2, 8.0, "LEO", B_)
     if u > 1.6:
         x, y = c.p(0.0, 12.0, 1.0)
         k = spring(u - 1.6, 12, 7)
@@ -451,19 +443,26 @@ def s13_goal(t, u, T):
 
 
 def s14_touch(t, u, T):
-    """grass level, in front of you: the ball rolls to your feet and your boot sets it"""
-    img, c = world(0.0, 0.4, 700, None, goal=False)
-    roll = 1 - ease_out(clamp(u / 1.1))
-    hz = 3.3
-    bz = hz - .45 - .5 * roll
-    ground_shadow(img, c, 0.0, hz, .45)
-    sprite_at(img, c, you(pose="stand" if u > 1.0 else "run", phase=t * 2, mouth="flat"), 0.0, hz, height_m=1.6)
-    ball_at(img, c, 0.25, bz, 0.11)
-    if 1.0 < u < 1.4:
-        x, y = c.p(0.25, bz, .1)
-        impact_lines(img, x, y, 1.0, u, 8)
-    bars(1.0)
-    return cam(img, 1.0 + .03 * u, 360, 700)
+    """Leo, no words: close-up looking at you… then from behind him: he stops running, arms down, you go on alone"""
+    if u < 1.2:
+        img, c = world(-2.0, 1.6, 520, 16.0)
+        sprite_at(img, c, you(view="back", pose="stand"), 0.6, 9.0, height_m=1.6)
+        img = img.filter(ImageFilter.GaussianBlur(4))
+        img.alpha_composite(Image.new("RGBA", img.size, (8, 10, 24, 90)))
+        ep6.face_closeup(img, leo(mouth="flat" if u < .6 else "sad", look=1, gloves=True), int(28 + 1.5 * u), 360, 1600, brows="worried")
+        bars(1.0)
+        return cam(img, 1.02 + .02 * u, 360, 820)
+    v = u - 1.2
+    img, c = world(-0.4, 1.9, 450, 16.0)
+    slow = clamp(v / .6)
+    lz = 3.4 + .4 * (1 - (1 - slow) ** 2)
+    hz = 8.6 + .9 * v
+    act = [(0.1, 15.6, dante(pose="ready"), 0, 1.6),
+           (1.35, hz + .3 + lead(t, .5, .05, .35), "ball", .11, 0),
+           (0.9, hz, you(view="back", pose="run", phase=t * 2.4), 0, 1.6),
+           (-1.5, lz, leo(view="back", pose="run" if slow < 1 else "stand", phase=t * 2.0 * (1 - slow), look=1), 0, 1.6)]
+    draw_actors(img, c, act)
+    return cam(img, 1.0 + .03 * v, 360, 700)
 
 
 def s15_eyes(t, u, T):
@@ -606,10 +605,10 @@ def mini(kind):
 
 def s20_vote(t, u, T):
     img = ep6.navy_bg().convert("RGBA")
-    ui(lambda im: (ImageDraw.Draw(im).text((360, 330), "YOU UNLOCKED YOUR EGO.", font=font(800, 34), fill=Y_, anchor="mm"),
-                   ImageDraw.Draw(im).text((360, 374), "BUT WHAT HAPPENS NEXT?", font=font(700, 26), fill=W_, anchor="mm")))
-    for i, (x, kind, title, col, s1, s2) in enumerate(((200, "A", "A — SOLO", Y_, "REBOUND? SHOOT AGAIN", "MISS = YOU GO HOME"),
-                                                       (520, "B", "B — TRUST", T_, "SQUARE IT TO LEO", "HIS GOAL · HE STAYS"))):
+    ui(lambda im: (ImageDraw.Draw(im).text((360, 318), "YOU CHOSE EGO.", font=font(800, 38), fill=Y_, anchor="mm"),
+                   ImageDraw.Draw(im).text((360, 364), "NOW YOU MUST MAKE A DECISION.", font=font(700, 24), fill=W_, anchor="mm")))
+    for i, (x, kind, title, col, s1, s2) in enumerate(((200, "A", "A — EGO", Y_, "BECOME THE MAIN WEAPON.", "PLAY FOR YOURSELF."),
+                                                       (520, "B", "B — TRUST", T_, "BUILD A NEW CONNECTION", "WITH LEO."))):
         k = spring(u - i * .15, 13, 7)
         if k < .05:
             continue
@@ -620,14 +619,16 @@ def s20_vote(t, u, T):
             img.alpha_composite(mini(kind), (x - 120, 490))
             ui(lambda im, x=x, title=title, col=col, s1=s1, s2=s2: (
                 ImageDraw.Draw(im).text((x, 752), title, font=font(800, 36), fill=col, anchor="mm", stroke_width=3, stroke_fill=OL),
-                ImageDraw.Draw(im).text((x, 864), s1, font=font(700, 18), fill=(220, 224, 240), anchor="mm"),
-                ImageDraw.Draw(im).text((x, 890), s2, font=font(800, 17), fill=col, anchor="mm")))
+                ImageDraw.Draw(im).text((x, 864), s1, font=font(800, 17), fill=col, anchor="mm"),
+                ImageDraw.Draw(im).text((x, 888), s2, font=font(700, 17), fill=(220, 224, 240), anchor="mm")))
     word = "A" if int(u / 1.2) % 2 == 0 else "B"
 
     def box(im):
         d = ImageDraw.Draw(im)
-        d.rounded_rectangle([110, 940, 610, 1004], 30, fill=(12, 16, 40), outline=(230, 232, 245), width=4)
-        d.text((142, 972), "COMMENT:  " + word + ("|" if int(t * 4) % 2 else ""), font=font(800, 28), fill=Y_, anchor="lm")
+        d.text((360, 924), "YOUR CHOICE DECIDES EP17.", font=font(800, 22), fill=W_, anchor="mm")
+        d.rounded_rectangle([110, 948, 610, 1008], 30, fill=(12, 16, 40), outline=(230, 232, 245), width=4)
+        d.text((142, 978), "COMMENT:  " + word + ("|" if int(t * 4) % 2 else ""), font=font(800, 28), fill=Y_, anchor="lm")
+        d.text((360, 1036), "THIS TIME, YOU CONTROL THE STORY.", font=font(700, 19), fill=(200, 206, 230), anchor="mm")
     ui(box)
     return img
 
@@ -718,7 +719,7 @@ def frame(t):
 
 
 MULTI = {s08_past: [.15, .5, .85], s01_last: [.1, .45, .8], s03_free: [.3, .85], s05_paths: [.35, .85], s06_feint: [.3, .7], s07_bite: [.12, .25, .4, .75],
-         s10_what: [.2, .85], s11_chase: [.2, .7], s13_goal: [.25, .8], s14_touch: [.2, .6], s16_strike: [.2, .4, .65],
+         s10_what: [.2, .85], s11_chase: [.2, .7], s13_goal: [.25, .8], s14_touch: [.25, .8], s16_strike: [.2, .4, .65],
          s17_dive: [.3, .75], s20_vote: [.8]}
 
 
@@ -729,7 +730,7 @@ def storyboard(out):
     for i, (s0, T, fn) in enumerate(SCENES):
         for f in MULTI.get(fn, [.6]):
             txt = LINES[i][2].replace(" / ", " ") if i < len(LINES) else "SEE YOU IN PART 17"
-            picks.append((i + 1, s0 + T * f, txt or {8: "EGO — ACTIVATED", 18: "TO BE CONTINUED..."}.get(i, "")))
+            picks.append((i + 1, s0 + T * f, txt or {8: "EGO — ACTIVATED", 13: "(LEO — SILENT REACTION)", 18: "TO BE CONTINUED..."}.get(i, "")))
     per = 12
     for sh in range(0, len(picks), per):
         part = picks[sh:sh + per]
