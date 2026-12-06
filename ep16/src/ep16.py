@@ -293,7 +293,7 @@ def s06_feint(t, u, T):
 def s07_bite(t, u, T):
     """from behind you, closer: Dante sets, LEAPS at your left (screen-left), lands on the grass;
     you drag the ball back (STOP)… then burst away to the right (START)"""
-    img, c = world(0.3, 2.6, 420, 24.0)
+    img, c = world(0.3, 2.6, 420, 16.0)      # Dante ~8.6 m off his line: inside the box, hands are legal
     jump = clamp((u - .5) / .8)                           # 0.5-1.3 s: in the air
     hz = 4.6 + .5 * min(u, .8) + (0 if u < 1.9 else 3.0 * ease_out(clamp((u - 1.9) / 1.6)))
     hx = .6 + 1.4 * ease_out(clamp((u - 1.9) / 1.0))
@@ -333,7 +333,7 @@ def s07_bite(t, u, T):
 
 def s08_past(t, u, T):
     """you burst past; Dante sits on the grass behind you, turning his head"""
-    img, c = world(0.0, 3.5, 400, 22.0 - 1.2 * u)
+    img, c = world(0.0, 3.5, 400, 14.5 - 1.0 * u)
     act = [(-1.0, 5.4 - .5 * u, dante(pose="sit", mouth="open"), 0, 1.6),
            (0.45, 7.15 + lead(t, .5, .15, .5), "ball", .11, 0),
            (0.0, 7.0, you(view="back", pose="run", phase=t * 3.0), 0, 1.6)]
