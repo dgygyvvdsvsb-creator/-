@@ -26,7 +26,7 @@ LINES = [
     (10.5, 14.5, "\"WHY ALWAYS DEPEND / ON SOMEONE ELSE? / BE THE ONE / EVERYONE DEPENDS ON.\"", {"ELSE?", "ONE", "ON.\""}, Y_),
     (14.5, 18.0, "TWO PATHS. / \"THIS TIME… / I'LL DECIDE.\"", {"PATHS.", "DECIDE.\""}, Y_),
     (18.0, 21.5, "YOU SHOW HIM / YOUR LEFT… / AND CUT RIGHT.", {"LEFT…", "RIGHT."}, Y_),
-    (21.5, 25.0, "DANTE BITES. / STOP. / START.", {"BITES.", "STOP.", "START."}, R_),
+    (21.5, 25.0, "DANTE RUSHES OUT. / TOO FAR. / STOP. / START.", {"RUSHES", "FAR.", "STOP.", "START."}, R_),
     (25.0, 28.5, "YOU'RE PAST HIM.", {"PAST"}, G_),
     (28.5, 31.0, "", set(), Y_),                                  # EGO — ACTIVATED plate speaks for itself
     (31.0, 35.0, "DANTE SCRAMBLES BACK. / YOU TAKE / ONE TOUCH TOO MANY. / HE'S ON HIS LINE.", {"BACK.", "TOO", "LINE."}, R_),
@@ -304,37 +304,34 @@ def s06_feint(t, u, T):
 
 
 def s07_bite(t, u, T):
-    """from behind you, closer: Dante sets, LEAPS at your left (screen-left), lands on the grass;
-    you drag the ball back (STOP)… then burst away to the right (START)"""
-    img, c = world(0.3, 2.6, 420, 16.0)      # Dante ~8.6 m off his line: inside the box, hands are legal
-    jump = clamp((u - .5) / .8)                           # 0.5-1.3 s: in the air
-    hz = 4.6 + .5 * min(u, .8) + (0 if u < 1.9 else 3.0 * ease_out(clamp((u - 1.9) / 1.6)))
-    hx = .6 + 1.4 * ease_out(clamp((u - 1.9) / 1.0))
-    stop = .9 <= u < 1.9
-    # Dante
-    dz = 7.4
-    if jump <= 0:
-        dsp = dante(pose="ready", mouth="open")
-        dip = .06 * math.sin(clamp(u / .5) * math.pi)          # sinks into his knees before the jump
-        ground_shadow(img, c, -0.1, dz, .45)
-        sprite_at(img, c, dsp, -0.1, dz, Y=-dip, height_m=1.6)
-    else:
-        e = ease_out(jump)
-        X = lerp(-0.1, -1.7, e)
-        Y = .55 + .5 * math.sin(jump * math.pi) * (1 - jump) + (.0 if jump < 1 else 0) - .35 * jump
-        ground_shadow(img, c, X, dz, .55)
-        place(img, c, dante(pose="reach" if jump < 1 else "lying", mouth="open") if jump < 1
-              else dante(pose="lying", mouth="open").transpose(Image.FLIP_LEFT_RIGHT),
-              X, dz, max(.2, Y), rot=82 * ease_out(min(1, jump * 1.4)) if jump < 1 else 0)
-        if 1.3 <= u < 1.65:
-            x, y = c.p(X, dz, 0)
-            impact_lines(img, x, y, 1.3, u, 8)
-    # you + ball (ball beside your right foot, farther than you)
-    bz = hz + (.25 if stop else .25 + lead(t, .4, .05, .4))
-    bx = hx + .45 - (.15 if stop else 0)
-    ball_at(img, c, bx, bz, .11)
-    ground_shadow(img, c, hx, hz, .42)
-    sprite_at(img, c, you(view="back", pose="stand" if stop else "run", phase=t * 3.2), hx, hz, height_m=1.6)
+    """Dante is no real keeper: he charges off his line, comes TOO FAR, can't stop and stumbles;
+    you drag the ball back (STOP)… then go round him (START)"""
+    img, c = world(0.3, 2.6, 420, 16.0)
+    # you
+    hz = 4.8 + .3 * min(u, .8) + (0 if u < 1.9 else 3.2 * ease_out(clamp((u - 1.9) / 1.6)))
+    hx = .5 + 1.5 * ease_out(clamp((u - 1.9) / 1.0))
+    stop = .8 <= u < 1.9
+    # Dante: sprint out from his line, overrun to your left, stumble and sit
+    run = ease_in_out(clamp(u / 1.15))
+    dz = lerp(15.4, 5.0, run) + (0 if u < 2.1 else 2.2 * ease_in_out(clamp((u - 2.1) / 1.4)))
+    dx = lerp(0.2, -0.9, run)
+    if u < 1.15:
+        dsp = dante(pose="run", phase=t * 3.4, mouth="open")
+    elif u < 2.1:                                   # skids to a halt on the wrong side, wrong-footed
+        dsp = dante(pose="stand", mouth="open", look=1)
+    else:                                           # turns and chases back toward his empty goal
+        dsp = dante(view="back", pose="run", phase=t * 3.0)
+    acts = [(dx, dz, dsp, 0, 1.6)]
+    bz = hz + (.22 if stop else .25 + lead(t, .4, .05, .4))
+    bx = hx + .45 - (.12 if stop else 0)
+    acts += [(bx, bz, "ball", .11, 0), (hx, hz, you(view="back", pose="stand" if stop else "run", phase=t * 3.2), 0, 1.6)]
+    draw_actors(img, c, acts)
+    if 1.15 <= u < 1.6:
+        x, y = c.p(dx, dz, 0)
+        impact_lines(img, x, y, 1.15, u, 8)
+    if .6 < u < 1.9:
+        x, y = c.p(dx, dz, 0.0)
+        tag(x, y - 1.5 * c.k(dz) - 26, "TOO FAR", R_)
     if stop:
         x, y = c.p(hx, hz, 1.8)
         tag(x, y - 24, "STOP", R_)
@@ -347,7 +344,7 @@ def s07_bite(t, u, T):
 def s08_past(t, u, T):
     """you burst past; Dante sits on the grass behind you, turning his head"""
     img, c = world(0.0, 3.5, 400, 14.5 - 1.0 * u)
-    act = [(-1.0, 5.4 - .5 * u, dante(pose="sit", mouth="open"), 0, 1.6),
+    act = [(-1.0, 5.4 - .2 * u, dante(view="back", pose="run", phase=t * 3.0), 0, 1.6),
            (0.45, 7.15 + lead(t, .5, .15, .5), "ball", .11, 0),
            (0.0, 7.0, you(view="back", pose="run", phase=t * 3.0), 0, 1.6)]
     draw_actors(img, c, act)
@@ -376,7 +373,7 @@ def s10_what(t, u, T):
         return cam(img, 1.04, 360, 820, dx=sh[0], dy=sh[1])
     v = u - 1.6
     img, c = world(0.0, 2.6, 420, 16.0)
-    up = clamp(v / .5)
+    up = 1.0
     dz = 4.0 + 3.2 * ease_in_out(clamp((v - .4) / 2.0))
     sp = dante(pose="sit", mouth="open") if up < 1 else dante(view="back", pose="run", phase=t * 3.2)
     act = [(-1.2, dz, sp, 0, 1.6),
@@ -413,15 +410,18 @@ def s11_chase(t, u, T):
 
 
 def s12_leo(t, u, T):
-    """Leo running at the camera, arm up, shouting for the ball; you on the right in the back"""
-    img, c = world(-3.0, 1.5, 520, None, stadium=True, goal=False)
-    lz = lerp(7.0, 5.6, clamp(u / T))
-    act = [(-3.0, lz, leo(pose="celebrate" if int(u * 2.5) % 2 else "run", phase=t * 2.6, mouth="open"), 0, 1.6),
-           (0.6, 15.0, you(pose="run", phase=t * 2.0), 0, 1.6),
-           (0.4, 14.4, "ball", .11, 0)]
+    """Leo in the foreground, turned toward you, both arms up: 'I'm open!'; you ahead on the right with the ball"""
+    img, c = world(-1.2, 1.9, 460, 16.0)
+    lz = 3.8 + .5 * u
+    hz = 7.6 + .5 * u
+    act = [(0.1, 15.6, dante(pose="ready"), 0, 1.6),
+           (0.9 + .45, hz + .3 + lead(t, .5, .05, .35), "ball", .11, 0),
+           (0.9, hz, you(view="back", pose="run", phase=t * 2.4), 0, 1.6),
+           (-2.3, lz, leo(view="back", pose="celebrate" if int(u * 2.5) % 2 else "run", phase=t * 2.6, look=1, mouth="open"), 0, 1.6)]
     draw_actors(img, c, act)
+    tag_over(c, -2.3, lz, "LEO", B_)
     sh = shake(u, 1.0, .3, 8)
-    return cam(img, 1.06 + .04 * u, 360, 700, dx=sh[0], dy=sh[1])
+    return cam(img, 1.03 + .03 * u, 360, 700, dx=sh[0], dy=sh[1])
 
 
 def s13_goal(t, u, T):
