@@ -661,9 +661,14 @@ def scene_at(t):
             return i, fn, t - s0, T
 
 
+_vp = os.path.join(HERE, "vo", "placed.json")
+VOICE = {int(k): tuple(v) for k, v in __import__("json").load(open(_vp)).items()} if os.path.exists(_vp) else {}
+
+
 def caption_at(img, t):
+    hit = [li for li, (v0, v1) in VOICE.items() if v0 - .1 <= t < v1 + .3]      # a line stays up while it is being said
     for li, (s0, e0, text, keys, kc) in enumerate(LINES):
-        if s0 <= t < e0:
+        if (hit and li == hit[-1]) or (not hit and s0 <= t < e0):
             break
     else:
         return
@@ -671,9 +676,10 @@ def caption_at(img, t):
         return
     ch = [c.split() for c in text.split("/")]
     n = sum(len(c) for c in ch)
+    v0, v1 = VOICE.get(li, (s0, e0 - .3))               # real voice span of this line, when the voice exists
     words, k = [], 0
     for c in ch:
-        words.append([(w, s0 + (e0 - s0 - .3) * (k + j) / n) for j, w in enumerate(c)]); k += len(c)
+        words.append([(w, v0 + (v1 - v0) * (k + j) / n) for j, w in enumerate(c)]); k += len(c)
     ci = 0
     for i, c in enumerate(words):
         if t >= c[0][1] - .05:
