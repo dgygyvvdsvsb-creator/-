@@ -614,7 +614,7 @@ BALL_AFTER = (-2.2, 24.6)                           # end of PASS: stopped at Le
 DANTE_GOAL = (0.0, 25.2)
 KAI_AFTER = (-0.6, 19.4)                            # where the trap left him
 KAI_FK = (0.9, 18.6)                                # Kai jogs over to offer for the short free kick
-LEO_FK = (-3.6, 22.4)                               # Leo backs off the ball
+LEO_FK = (-4.6, 23.8)                               # Leo backs off the ball (clear of Dante and the referee)
 YOU_AFTER = (4.2, 16.1)                             # YOU after his pass
 FK_RX = (0.6, 18.2)                                 # Kai's first touch of the free kick
 YOU_TACKLE = (1.35, 17.75)                          # YOU's poke, from Kai's right
@@ -660,7 +660,7 @@ def s08_real(t, u, T):
     v = u - 3.2                                     # 0 .. 1.8
     k = ease_in_out(clamp(v / 1.6))
     off = KAI_AFTER[1] - 6.0
-    img, c = world(0.0, 1.7, 470, G - off)
+    img, c = world(lerp(-1.2, 0.0, k), 1.7, 470, G - off)       # pans with Kai, Dante and the ball stay in frame
     L = lambda xz: (xz[0], xz[1] - off)
     kai_ = (lerp(KAI_AFTER[0], KAI_FK[0], k), lerp(KAI_AFTER[1], KAI_FK[1], k))
     dc = dante_carry_pos()
@@ -680,7 +680,8 @@ def offence_spot():
 
 
 FK_KAI = FK_RX
-FK_A0, FK_A1 = .75, 1.3                             # u: the free kick leaves Dante / reaches Kai's first touch
+FK_A0, FK_A1 = .85, 1.35                            # u: the free kick leaves Dante / reaches Kai's first touch
+KAI_TURN = .5                                       # Kai turns to face Dante
 TACKLE_U = 1.45                                     # YOU pokes it off Kai's first touch
 LOOSE_U1 = 2.2                                      # the loose ball stops at LOOSE_END
 CONTROL_U = 2.35                                    # YOU's controlling touch
@@ -732,13 +733,17 @@ def s09_restart(t, u, T):
         dpose = "kick" if u < FK_A0 + .2 else ("run" if k < 1 else "ready")
         dview = "back" if 0 < k < 1 else "front"
     # Kai: steps to receive, first touch, beaten by the poke, recovers to his line
+    # Kai arrives facing YOU (from s08), stops, TURNS to face Dante (back to the camera), shows for it; only
+    # then does Dante play it. He takes it facing his own goal, YOU pokes it from behind, he chases back.
     if u < TACKLE_U:
-        k = ease_in_out(clamp((u - .3) / (FK_A1 - .3)))
+        k = ease_in_out(clamp((u - .45) / (FK_A1 - .45)))
         kx, kz = lerp(KAI_FK[0], FK_RX[0] - .1, k), lerp(KAI_FK[1], FK_RX[1] + .35, k)
-        kpose = "run" if .3 < u < FK_A1 else "ready"
+        kview = "front" if u < KAI_TURN else "back"
+        kpose = "run" if .45 < u < FK_A1 else "ready"
     else:
         k = ease_in_out(clamp((u - TACKLE_U - .25) / 1.0))
         kx, kz = lerp(FK_RX[0] - .1, KAI_LINE[0], k), lerp(FK_RX[1] + .35, KAI_LINE[1], k)
+        kview = "back" if k < 1 else "front"
         kpose = "run" if 0 < k < 1 else "ready"
     # YOU: presses from the right, pokes it, turns and chases it down
     if u < TACKLE_U:
@@ -759,11 +764,12 @@ def s09_restart(t, u, T):
     # Leo: backs off the ball, drifts to a step beyond Kai's line
     lk = ease_in_out(clamp((u - .2) / 2.4))
     lx, lz = lerp(LEO_FK[0], LEO_S10[0], lk), lerp(LEO_FK[1], LEO_S10[1], lk)
-    rx = lerp(sx - 1.0, sx - 2.6, ease_in_out(clamp((u - .2) / 1.0)))
+    rk = ease_in_out(clamp((u - .2) / 1.0))
+    rx, rz = lerp(-6.4, -6.8, rk), lerp(21.0, 19.6, rk)        # the referee, wide on the left, clear of everyone
     b = s09_ball(u)
     acts = [(dx, dz, dante(view=dview, pose=dpose, phase=t * 2.6), 0, 1.6),
-            (rx, sz + .6, ref(pose="run" if .2 < u < 1.2 else "stand", phase=t * 2), 0, 1.6),
-            (kx, kz, kai(pose=kpose, phase=t * 2.4), 0, 1.6),
+            (rx, rz, ref(pose="run" if .2 < u < 1.2 else "stand", phase=t * 2), 0, 1.6),
+            (kx, kz, kai(view=kview, pose=kpose, phase=t * 2.4), 0, 1.6),
             (lx, lz, leo(view="back", pose="run" if 0 < lk < 1 else "ready", phase=t * 2.2, look=1), 0, 1.6),
             (yx, yz, you(view="back", pose=ypose, phase=t * 3.0, look=-1 if u < TACKLE_U else 0), 0, 1.6),
             (b[0], b[1], "ball", b[2], 0)]

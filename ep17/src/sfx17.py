@@ -132,9 +132,9 @@ put(fx, 25.2, ping(1320), .5); put(fx, 25.45, ping(1320), .5)    # VAR beeps
 put(fx, 27.2, stamp(), 1.0); put(fx, 27.2, boom(), .6)           # OFFSIDE
 put(fx, 30.35, catch(), .7)                                      # Dante picks the ball up at Leo's feet
 put(fx, 34.3, touch(), .5)                                       # Dante puts it down on the offence spot
-put(fx, 34.75, kick(), .6)                                       # free kick, short to Kai
-put(fx, 34.8, whoosh(.5), .35)                                   # YOU presses
-put(fx, 35.3, touch(), .7)                                       # Kai's first touch
+put(fx, 34.85, kick(), .6)                                       # free kick, short to Kai
+put(fx, 34.9, whoosh(.5), .35)                                   # YOU presses
+put(fx, 35.35, touch(), .7)                                      # Kai's first touch
 put(fx, 35.45, kick(), 1.0); put(fx, 35.45, stamp(), .5)         # YOU pokes it away
 put(fx, 35.5, crowd(1.2) * np.linspace(1, 0, int(1.2 * SR)), .9)  # the crowd jumps
 put(fx, 36.35, touch(), .8)                                      # YOU controls the loose ball
