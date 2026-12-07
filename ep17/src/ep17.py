@@ -25,21 +25,20 @@ G = 26.0                       # their goal line in the broadcast shots (camera 
 # ------------------------------------------------------------------ script  (start, end, text with / chunks, key words, key colour)
 LINES = [
     (0.0, 3.0, "", set(), Y_),                                                   # YOU CHOSE TRUST stamp speaks
-    (3.0, 7.0, "DANTE GETS A FINGERTIP. / IT COMES BACK / TO YOU.", {"FINGERTIP.", "YOU."}, R_),
+    (3.0, 7.0, "DANTE'S DIVE… / FINGERTIPS! / IT COMES BACK TO YOU.", {"DIVE…", "FINGERTIPS!", "YOU."}, R_),
     (7.0, 11.0, "TWO AGAINST TWO. / LAST CHANCE.", {"TWO.", "LAST"}, Y_),
     (11.0, 16.0, "KAI SEES YOU / LOOKING FOR LEO… / SO HE DROPS BACK. / THE PASS LOOKS SAFE.", {"KAI", "LEO…", "BACK.", "SAFE."}, R_),
     (16.0, 21.0, "LAST TIME / YOU WENT ALONE. / THIS TIME… / YOU TRUST HIM.", {"ALONE.", "TRUST"}, T_),
     (21.0, 25.0, "YOU PLAY IT— / KAI STEPS UP.", {"PLAY", "UP."}, R_),
     (25.0, 29.0, "", set(), R_),                                                 # VAR + OFFSIDE stamp
-    (29.0, 35.0, "KAI: / \"I DIDN'T CHASE HIM. / I WAITED FOR YOU.\"", {"KAI:", "WAITED", "YOU.\""}, R_),
-    (35.0, 38.2, "DANTE KICKS IT LONG… / IT DROPS TO YOU. / LEO IS LEVEL. / ONE LAST PASS.", {"LONG…", "YOU.", "LEVEL.", "PASS."}, T_),
-    (38.2, 42.0, "LEO SHOOTS— / DANTE HOLDS IT. / FULL TIME.", {"SHOOTS—", "HOLDS", "FULL"}, R_),
-    (42.0, 48.0, "YOU DROP TO ONE HUNDRED EIGHT. / LEO TO FORTY-SIX.", {"EIGHT.", "FORTY-SIX."}, R_),
-    (48.0, 51.0, "LEO: / \"WE LOST. / BUT YOU PASSED TO ME. / FIRST TIME / YOU REALLY TRUSTED ME.\"", {"LEO:", "PASSED", "TRUSTED"}, T_),
-    (51.0, 60.0, "WHAT NOW? / A — TOGETHER. / B — ALONE. / COMMENT A OR B.", {"NOW?", "TOGETHER.", "ALONE.", "A", "B."}, Y_),
-    (60.0, 64.0, "", set(), Y_),                                                 # TO BE CONTINUED
+    (29.0, 34.0, "KAI: / \"I DIDN'T CHASE HIM. / I WAITED FOR YOU.\"", {"KAI:", "WAITED", "YOU.\""}, R_),
+    (34.0, 37.0, "FREE KICK / FROM WHERE LEO STOOD. / DANTE RUSHES IT… / IT DROPS TO YOU.", {"WHERE", "RUSHES", "YOU."}, T_),
+    (37.0, 42.0, "THIS TIME YOU WAIT. / LEO IS LEVEL. PASS. / DANTE HOLDS IT. / FULL TIME.", {"WAIT.", "LEVEL.", "HOLDS", "FULL"}, R_),
+    (42.0, 46.0, "YOU DROP TO ONE HUNDRED EIGHT. / LEO TO FORTY-SIX.", {"EIGHT.", "FORTY-SIX."}, R_),
+    (46.0, 51.0, "LEO: / \"WE LOST. / BUT YOU PASSED TO ME. / FIRST TIME / YOU REALLY TRUSTED ME.\"", {"LEO:", "PASSED", "TRUSTED"}, T_),
+    (51.0, 55.0, "NEXT TIME… / FOUR AGAINST FOUR.", {"FOUR."}, Y_),
 ]
-PLAN_END, TOTAL = 64.0, 67.0
+PLAN_END, TOTAL = 55.0, 57.0
 
 
 # ------------------------------------------------------------------ cast
@@ -159,9 +158,9 @@ def bars(k=1.0):
 
 
 def score_at(t):
-    if t >= 41.0:
+    if t >= 40.4:
         return "FT  0–1"
-    if t >= 35.0:
+    if t >= 34.0:
         return "90+3  0–1"
     return "90+1  0–1"
 
@@ -257,79 +256,101 @@ def whistle_waves(x, y, k):
 
 
 # ------------------------------------------------------------------ the freeze EP16 ended on (re-staged fresh)
-FZ = 12.0                                           # goal line in the strike shots
-CURL = arc((0.5, 2.9, .1), (1.9, FZ - .3, 1.6), apex=0.9, curve=-1.5, n=60)
+FZ = 12.0                                           # EP16 GZ: goal line in the strike shots
+SHOT16 = arc((0.5, 2.9, .1), (2.05, FZ - .05, 1.72), apex=0.9, curve=-1.5, n=80)   # EP16 SHOT, unchanged
+A_FREEZE = .35 + .51 * clamp(3.99 / 3.6)            # EP16 shot_a(58.99): where the ball is in EP16's last frame
+DIVE_X, DIVE_Y, DIVE_ROT, DIVE_Z = 1.05, .55 + .36, -58.0, FZ - .4   # EP16 dante_dive at f = 1 (full stretch)
 
 
 def strike_view():
-    img, c = world(0.0, 3.4, 400, FZ)
-    return img, c
+    return world(0.0, 3.4, 400, FZ)                 # EP16 strike_world(high=True)
 
 
-def curl_line(img, c, a0, a1):
+def freeze_cam(c):
+    gx, gy = c.p(0.9, 8.0, 0.8)
+    return lerp(1.25, 1.4, ease_in_out(clamp(3.99 / 4.0))), gx, gy
+
+
+def curl16(img, c, a, span=1.0):
+    """EP16 curl_trace, same parameters: white streak along the flown path"""
+    if a <= .01:
+        return
     ov = Image.new("RGBA", img.size, (0, 0, 0, 0))
     d = ImageDraw.Draw(ov)
-    n = 30
-    pts = [c.p(*at(CURL, lerp(a0, a1, i / n))) for i in range(n + 1)]
+    n = 40
+    a0 = max(0.0, a - span)
+    pts = [c.p(*at(SHOT16, lerp(a0, a, i / n))) for i in range(n + 1)]
     for i in range(n):
-        z = at(CURL, lerp(a0, a1, i / n))[1]
-        d.line([pts[i], pts[i + 1]], fill=(255, 255, 255, int(40 + 160 * i / n)), width=max(2, int(.06 * c.k(z))))
+        f = i / n
+        z = at(SHOT16, lerp(a0, a, f))[1]
+        w = max(2, int(.07 * c.k(z) * (.3 + .7 * f)))
+        d.line([pts[i], pts[i + 1]], fill=(255, 255, 255, int(40 + 160 * f)), width=w)
     img.alpha_composite(ov)
 
 
-def s01_trust(t, u, T):
-    """EP16's last frame, grey: the curler a hand from Dante's glove; yellow stamp YOU CHOSE TRUST"""
+def freeze16():
+    """EP16's final frozen frame, rebuilt with EP16's own numbers (checked pixel-for-pixel against EP16)"""
     img, c = strike_view()
-    ground_shadow(img, c, 1.05, FZ - .4, .5)
-    put(img, c, dante(pose="reach", mouth="open"), 1.05, FZ - .4, .9, rot=-58)
-    curl_line(img, c, .1, .97)
-    ball_at(img, c, *at(CURL, .97))
-    x, y = c.p(1.2, 8.0, .8)
-    img = cam(img, 1.25, x, y - 40)
-    img = dim(img)
+    ground_shadow(img, c, DIVE_X, DIVE_Z, .5)
+    put(img, c, dante(pose="reach", mouth="open"), DIVE_X, DIVE_Z, DIVE_Y, rot=DIVE_ROT)
+    curl16(img, c, A_FREEZE)
+    ball_at(img, c, *at(SHOT16, A_FREEZE))
+    z, gx, gy = freeze_cam(c)
+    return dim(cam(img, z, gx, gy))
+
+
+def s01_trust(t, u, T):
+    """EP16's last frame, grey; yellow stamp YOU CHOSE TRUST"""
+    img = freeze16()
     stamp("YOU CHOSE TRUST.", Y_, spring(u - .2, 14, 7), 980, 52, rot=-4)
     return img
 
 
+A_HIT = .93                                         # the same curler, a hand further on: it meets Dante's fingertips
+
+
 def s02_save(t, u, T):
-    """colour back: Dante's fingertip pushes it wide… the rebound runs out right; YOU runs back and collects it"""
-    if u < 1.5:
+    """the SAME dive continues from EP16's freeze: fingertips at A_HIT, the ball deflects to screen-right
+    and stays in play; then the broadcast view: it rolls out to the right side of the box, YOU collects it"""
+    if u < 1.6:
         img, c = strike_view()
-        f = clamp(u / 1.1)
-        Zd = FZ - .4
-        rot = lerp(-58, -88, ease_out(f))
-        Yd = lerp(.9, .25, ease_in_out(f))
-        Xd = lerp(1.05, 1.5, f)
-        ground_shadow(img, c, Xd, Zd, .5)
-        put(img, c, dante(pose="reach", mouth="open"), Xd, Zd, Yd, rot=rot)
-        P0 = at(CURL, .97)
-        out = arc(P0, (5.6, 8.2, .1), apex=.5, n=30)
-        a = clamp(u / 1.2)
-        ball_at(img, c, *at(out, a))
-        if u < .5:
-            x, y = c.p(*P0)
-            impact_lines(img, x, y, 0.0, u, 12)
-            pass                                   # no labels over players (user rule)
-        x, y = c.p(1.2, 8.0, .8)
-        sh = shake(u, 0.0, .25, 10)
-        return zcam(img, lerp(1.35, 1.1, ease_out(clamp(u / 1.0))), x, y, dx=sh[0], dy=sh[1])
-    v = u - 1.5
+        f = clamp((u - .25) / 1.0)                      # after the touch Dante falls out of the same dive
+        Xd = lerp(DIVE_X, 1.45, ease_out(f))
+        Yd = lerp(DIVE_Y, .3, ease_in_out(f))
+        rot = lerp(DIVE_ROT, -88, ease_out(f))
+        ground_shadow(img, c, Xd, DIVE_Z, .5)
+        put(img, c, dante(pose="reach", mouth="open"), Xd, DIVE_Z, Yd, rot=rot)
+        P0 = at(SHOT16, A_HIT)
+        out = arc(P0, (4.4, 7.2, .1), apex=.6, n=30)
+        if u < .25:
+            a = lerp(A_FREEZE, A_HIT, u / .25)
+            curl16(img, c, a)
+            ball_at(img, c, *at(SHOT16, a))
+        else:
+            curl16(img, c, A_HIT)
+            ball_at(img, c, *at(out, clamp((u - .25) / 1.2)))
+            if u < .6:
+                x, y = c.p(*P0)
+                impact_lines(img, x, y, .25, u, 12)
+        z0, gx, gy = freeze_cam(c)
+        k = ease_in_out(clamp((u - .3) / 1.0))
+        sh = shake(u, .25, .25, 10)
+        return zcam(img, lerp(z0, 1.12, k), lerp(gx, 400, k), lerp(gy, 640, k), dx=sh[0], dy=sh[1])
+    v = u - 1.6
     img, c = tv(1.5)
-    br = arc((6.2, 22.5, .1), (4.5, 16.0, .1), apex=0, n=20)
-    a = ease_out(clamp(v / 1.7))
+    br = arc((2.4, 25.4, .1), (4.5, 16.0, .1), apex=0, n=20)        # from the right post out to the right of the box
+    a = ease_out(clamp(v / 1.8))
     bx, bz, _ = at(br, a)
-    hz = lerp(20.0, 15.6, ease_out(clamp(v / 1.8)))
-    hx = lerp(3.0, 4.2, clamp(v / 1.8))
-    view = "front" if v < 1.8 else "back"
-    acts = [(0.0, 25.2, dante(pose="ready"), 0, 1.6),
+    run = clamp(v / 1.8)
+    hz = lerp(17.4, 15.6, ease_out(run))
+    hx = lerp(2.8, 4.2, ease_out(run))
+    acts = [(1.6, 25.0, dante(pose="sit" if v < .9 else "ready"), 0, 1.6),
             (-1.4, 20.6, kai(pose="ready"), 0, 1.6),
-            (-3.6, 20.8, leo(pose="ready", look=1), 0, 1.6),
-            (hx, hz, you(view=view, pose="run" if v < 1.8 else "stand", phase=t * 2.8), 0, 1.6),
-            (bx, bz if v < 1.8 else hz + .35, "ball", .11, 0)]
-    acts.append((5.4, 22.0, ref(pose="stand"), 0, 1.6))
+            (-3.6, 20.8, leo(view="back", pose="ready", look=1), 0, 1.6),
+            (hx, hz, you(view="back", pose="run" if run < 1 else "stand", phase=t * 2.8), 0, 1.6),
+            (bx, bz if run < 1 else 16.95, "ball", .11, 0),
+            (5.4, 22.0, ref(pose="stand"), 0, 1.6)]
     actors(img, c, acts)
-    if v > 1.7:
-        pass                                   # no labels over players (user rule)
     return zcam(img, 1.35 + .02 * v, 400, 720)
 
 
@@ -366,7 +387,7 @@ def leo_xz(t, drop):
 def leo_look(t):
     """sprite args for Leo in the build-up: run cycle only while he moves"""
     if CHECK0 <= t < CHECK1:
-        return dict(view="front", pose="run", phase=t * 2.8)
+        return dict(view="back", pose="run", phase=t * 2.8, look=1)
     if t >= GO:
         return dict(view="back", pose="run", phase=t * 2.8)
     return dict(view="back", pose="ready", look=1)
@@ -599,76 +620,91 @@ def s08_real(t, u, T):
     return zcam(img, 1.0 + .03 * v, 360, 720)
 
 
-def s09_price(t, u, T):
-    """A: Dante's free kick is a long clearance… it drops out of the sky to YOU.
-    B: low behind YOU: Leo and Kai LEVEL on one green line (onside) — YOU plays the last pass"""
-    if u < 1.6:
-        img, c = world(0.2, 2.6, 420, 26.0)
-        fall = arc((0.0, 24.0, .3), (1.55, 5.3, .1), apex=9.0, n=40)
-        b = at(fall, ease_in_out(clamp(u / 1.45)))
-        acts = [(0.0, 24.0, dante(pose="kick" if u < .35 else "ready"), 0, 1.6),
-                (-1.2, 14.0, kai(pose="ready"), 0, 1.6),
-                (-3.6, 13.5, leo(view="back", pose="ready"), 0, 1.6),
-                (b[0], b[1], "ball", b[2], 0),
-                (1.2, 5.0, you(view="back", pose="stand" if u < 1.4 else "kick", look=0), 0, 1.6)]
-        actors(img, c, acts)
-        if u >= 1.45:
-            x, y = c.p(1.55, 5.3, .1)
-            impact_lines(img, x, y, 1.45, u, 8)
-        return zcam(img, 1.0 + .03 * u, 360, 700)
-    v = u - 1.6
-    img, c = world(0.4, 2.8, 400, 19.0)
-    lz = 9.5 + 1.4 * clamp((v - .55) / 1.0)
-    ov = Image.new("RGBA", img.size, (0, 0, 0, 0))               # green line: Leo level with Kai = ONSIDE
-    k = clamp(v / .4)
-    if k > 0:
-        ImageDraw.Draw(ov).line([c.p(-9, 9.5), c.p(lerp(-9, 9, k), 9.5)], fill=(110, 222, 120, 230), width=6)
-        img.alpha_composite(ov)
-    pz = arc((1.15, 4.6, .1), (-2.0, 11.2, .1), apex=0, n=30)
-    acts = [(0.0, 18.4, dante(pose="ready"), 0, 1.6),
-            (-0.2, 9.5, kai(pose="ready", look=-1), 0, 1.6),
-            (-2.2, lz, leo(view="back", pose="run" if v > .55 else "ready", phase=t * 2.8, look=1), 0, 1.6),
-            (0.8, 4.2, you(view="back", pose="kick" if .3 < v < .7 else "stand"), 0, 1.6)]
-    if v < .45:
-        acts.append((1.15, 4.6, "ball", .11, 0))
+def offence_spot():
+    """where Leo stood when the pass was played (place of the offence)"""
+    return leo_xz(PASS_T, 1.0)
+
+
+def s09_restart(t, u, T):
+    """indirect free kick FROM THE SPOT OF THE OFFENCE: the referee puts the ball there, Dante rushes it,
+    the clearance is short and drops to YOU at the edge of the box"""
+    img, c = tv(0.0)
+    sx, sz = offence_spot()
+    ring_on_grass(img, c, sx, sz, .7, col=Y_)
+    kick_u = 1.25
+    dz = lerp(25.2, sz + .7, ease_in_out(clamp(u / 1.1)))
+    dx = lerp(0.0, sx + .1, ease_in_out(clamp(u / 1.1)))
+    clear = arc((sx, sz, .1), (1.45, 15.3, .1), apex=3.2, n=30)
+    if u < kick_u:
+        b = (sx, sz, .11)
     else:
-        acts.append((*at(pz, clamp((v - .45) / 1.0))[:2], "ball", .11, 0))
+        b = at(clear, clamp((u - kick_u) / 1.15))
+    rx = lerp(sx + .7, sx + 3.2, ease_in_out(clamp((u - .5) / 1.0)))
+    acts = [(dx, dz, dante(pose="kick" if kick_u - .1 < u < kick_u + .3 else ("run" if u < 1.1 else "stand"), phase=t * 2.6), 0, 1.6),
+            (rx, sz + .2, ref(pose="stand" if u < .5 else "run", phase=t * 2), 0, 1.6),
+            (-0.4, 19.0, kai(pose="ready"), 0, 1.6),
+            (-3.0, 17.6, leo(view="back", pose="ready", look=1), 0, 1.6),
+            (1.4, 14.8, you(view="back", pose="kick" if 2.35 < u < 2.6 else "stand", look=0), 0, 1.6),
+            (b[0], b[1], "ball", b[2], 0)]
     actors(img, c, acts)
-    return zcam(img, 1.0, 360, 640)
+    return zcam(img, 1.4, 340, 700)
 
 
-def s10_last(t, u, T):
-    """C: behind Leo — his shot, Dante catches it at his chest. D: Dante holds it. E: full time — YOU AND LEO LOSE"""
-    if u < 1.5:
+LZ_LINE = 8.0                                       # Kai's line in the last-attack shot (goal at 15 m)
+
+
+def s10_attack(t, u, T):
+    """A: low behind YOU — Leo is a step BEYOND Kai's line (yellow): YOU WAITS; Leo checks back, level: the line turns
+    green, YOU passes. B: behind Leo — shot, Dante catches it at his chest. C: final whistle — YOU AND LEO LOSE"""
+    if u < 2.0:
+        img, c = world(0.4, 2.8, 400, 15.0)
+        if u < .6:
+            lz, lview, lpose = LZ_LINE + .8, "back", "ready"
+        elif u < 1.1:
+            lz, lview, lpose = lerp(LZ_LINE + .8, LZ_LINE, ease_in_out((u - .6) / .5)), "back", "run"
+        else:
+            lz, lview, lpose = LZ_LINE + 1.5 * clamp((u - 1.3) / .7), "back", ("run" if u > 1.3 else "ready")
+        level = u >= 1.1
+        col = (110, 222, 120, 230) if level else (250, 206, 40, 230)
+        ov = Image.new("RGBA", img.size, (0, 0, 0, 0))
+        dd = ImageDraw.Draw(ov)
+        dd.line([c.p(-9, LZ_LINE), c.p(9, LZ_LINE)], fill=col, width=6)
+        if not level and lz > LZ_LINE + .05:
+            dd.polygon([c.p(-9, LZ_LINE), c.p(9, LZ_LINE), c.p(9, lz), c.p(-9, lz)], fill=(240, 80, 80, 60))
+        img.alpha_composite(ov)
+        pz = arc((1.15, 4.6, .1), (-2.0, 9.6, .1), apex=0, n=30)
+        acts = [(0.0, 14.4, dante(pose="ready"), 0, 1.6),
+                (-0.2, LZ_LINE, kai(pose="ready", look=-1), 0, 1.6),
+                (-2.2, lz, leo(view=lview, pose=lpose, phase=t * 2.8, look=1 if lview == "back" else 0), 0, 1.6),
+                (0.8, 4.2, you(view="back", pose="kick" if 1.15 < u < 1.5 else "stand", look=-1 if u < 1.1 else 0), 0, 1.6)]
+        b = (1.15, 4.6) if u < 1.25 else at(pz, clamp((u - 1.25) / .75))[:2]
+        acts.append((b[0], b[1], "ball", .11, 0))
+        actors(img, c, acts)
+        return zcam(img, 1.0, 360, 640)
+    if u < 3.4:
+        w = u - 2.0
         img, c = world(-0.5, 2.4, 430, 9.5)
         shot = arc((-0.55, 3.95, .1), (0.15, 8.55, 1.05), apex=.45, n=30)
-        a = clamp((u - .3) / .55)
-        held = a >= 1
-        acts = [(0.15, 8.9, dante(pose="catch" if u > .75 else "ready"), 0, 1.6),
-                (-0.9, 3.6, leo(view="back", pose="kick" if .2 < u < .6 else "stand"), 0, 1.6)]
+        a = clamp((w - .3) / .55)
+        acts = [(0.15, 8.9, dante(pose="catch" if w > .75 else "ready"), 0, 1.6),
+                (-0.9, 3.6, leo(view="back", pose="kick" if .2 < w < .6 else "stand"), 0, 1.6)]
         b = (-0.55, 3.95, .11) if a <= 0 else at(shot, a)
-        acts.append((b[0], b[1], "ball", b[2], 0))             # depth-sorted: hidden by Leo's body from behind, in front of Dante's chest
+        acts.append((b[0], b[1], "ball", b[2], 0))        # depth-sorted: hidden by Leo's body, in front of Dante's chest
         actors(img, c, acts)
-        if held:
+        if a >= 1:
             x, y = c.p(0.15, 8.55, 1.05)
-            impact_lines(img, x, y, .85, u, 10)
-        sh = shake(u, .85, .25, 10)
-        return zcam(img, 1.05 + .04 * u, 360, 640, dx=sh[0], dy=sh[1])
-    if u < 2.5:                                               # Dante: ball safe in his gloves
-        img, c = world(0.0, 1.6, 520, None, goal=False)
-        img = blurbg(img, 5, 90)
-        ep6.face_closeup(img, dante(pose="catch", mouth="smile"), 32, 360, 1700)
-        draw_ball(img, 360, 1125, 9.0)
-        bars()
-        return zcam(img, 1.0 + .03 * (u - 1.5), 360, 820)
+            impact_lines(img, x, y, .85, w, 10)
+        sh = shake(w, .85, .25, 10)
+        return zcam(img, 1.05 + .04 * w, 360, 640, dx=sh[0], dy=sh[1])
+    w = u - 3.4
     img, c = world(0.0, 1.5, 560, None, goal=False)
     img = blurbg(img, 4, 60)
     sp = ref(pose="celebrate", mouth="open")
-    s = 22
-    big = sp.resize((sp.width * s, sp.height * s), Image.NEAREST)
+    s_ = 22
+    big = sp.resize((sp.width * s_, sp.height * s_), Image.NEAREST)
     img.alpha_composite(big, (360 - big.width // 2, 1280 - big.height + 120))
-    whistle_waves(470, 760, clamp((u - 2.5) / .3))
-    plate("YOU AND LEO LOSE.", R_, spring(u - 2.7, 14, 7), 520, 44, sub="FULL TIME · 0–1")
+    whistle_waves(470, 760, clamp(w / .3))
+    plate("YOU AND LEO LOSE.", R_, spring(w - .25, 14, 7), 520, 44, sub="FULL TIME · 0–1")
     return zcam(img, 1.0, 360, 640)
 
 
@@ -700,29 +736,29 @@ def s11_rank(t, u, T):
     ui(lambda im: ImageDraw.Draw(im).text((360, 412), "AFTER THE DEFEAT", font=font(700, 24), fill=W_, anchor="mm"))
     k1 = spring(u - .2, 13, 7)
     if k1 > .5:
-        card(img, 560, you(), "YOU  #0", 99, 108, ease_in_out(clamp((u - .8) / 1.4)), G_)
-    k2 = spring(u - 1.6, 13, 7)
+        card(img, 560, you(), "YOU  #0", 99, 108, ease_in_out(clamp((u - .6) / 1.2)), G_)
+    k2 = spring(u - 1.3, 13, 7)
     if k2 > .5:
-        card(img, 800, leo(), "LEO  #9", 40, 46, ease_in_out(clamp((u - 2.2) / 1.4)), T_)
+        card(img, 800, leo(), "LEO  #9", 40, 46, ease_in_out(clamp((u - 1.8) / 1.2)), T_)
     return img
 
 
 def s12_bond(t, u, T):
     """Leo walks up to YOU and faces him · close-up, a small smile · fist bump; TRUST — FIRST STEP"""
-    if u < 0.6:
+    if u < 1.3:
         img, c = world(0.0, 1.7, 470, 20.0)
-        lz = lerp(5.2, 4.0, ease_out(clamp(u / .5)))
-        actors(img, c, [(-0.3, lz, leo(pose="run" if u < .45 else "stand", phase=t * 1.6, mouth="flat"), 0, 1.6),
+        lz = lerp(7.0, 4.0, ease_out(clamp(u / 1.2)))
+        actors(img, c, [(-0.3, lz, leo(pose="run" if u < 1.1 else "stand", phase=t * 1.6, mouth="flat"), 0, 1.6),
                         (0.6, 2.6, you(view="back", pose="stand"), 0, 1.6)])
         return zcam(img, 1.0 + .03 * u, 360, 700)
-    if u < 1.9:
+    if u < 3.3:
         img, c = world(0.0, 1.7, 470, 20.0)
         img = blurbg(img, 5, 90)
-        m = "smile" if (u > 1.3 and int(u * 6) % 2) else ("open" if int(u * 6) % 2 else "flat")
+        m = "smile" if (u > 2.4 and int(u * 6) % 2) else ("open" if int(u * 6) % 2 else "flat")
         ep6.face_closeup(img, leo(mouth=m, gloves=True), int(32 + 1.2 * u), 360, 1680)
         bars()
         return zcam(img, 1.0 + .02 * u, 360, 820)
-    v = u - 1.9
+    v = u - 3.3
     img, c = world(0.0, 1.6, 500, 20.0)
     actors(img, c, [(-0.75, 3.4, leo(pose="stand", mouth="smile", look=1), 0, 1.6),
                     (0.75, 3.4, you(pose="stand", mouth="smile", look=-1), 0, 1.6)])
@@ -733,59 +769,42 @@ def s12_bond(t, u, T):
         fx = x + s * lerp(70, 16, min(1, k))
         d.rounded_rectangle([fx - 16, y - 14, fx + 16, y + 14], 6, fill=(205, 150, 110) if s < 0 else (240, 196, 160), outline=OL, width=4)
     if k > .8:
-        impact_lines(img, x, y, 2.05, u, 10)
+        impact_lines(img, x, y, 3.45, u, 10)
     plate("TRUST — FIRST STEP", T_, spring(v - .35, 13, 7), 1010, 42, sub="LOST THE MATCH. GAINED A PARTNER.")
     return zcam(img, 1.05, 360, 760)
 
 
-def s13_black(t, u, T):
-    img = Image.new("RGBA", (FW, FH), (4, 4, 8, 255))
-    txt = "TO BE CONTINUED..."
-    n = int(len(txt) * clamp((u - .4) / 1.0))
-    ui(lambda im: ImageDraw.Draw(im).text((360, 640), txt[:n], font=font(800, 46), fill=W_, anchor="mm"))
-    return img
+def silhouette(sp):
+    """an unrevealed new player: the sprite's shape filled dark"""
+    a = sp.getchannel("A")
+    out = Image.new("RGBA", sp.size, (18, 20, 34, 255))
+    out.putalpha(a)
+    return out
 
 
-def mini(kind):
-    bg, c = world(0.0, 2.3, 430, 14.0)
-    sprite_at(bg, c, kai(pose="ready"), 0.6, 8.0)
-    if kind == "A":
-        pretty_arc(bg, c, arc((0.5, 3.6, .1), (-2.6, 9.4, .1), apex=0), 1.0, col=T_)
-        sprite_at(bg, c, leo(view="back", pose="run", phase=.3), -2.8, 9.0)
-        sprite_at(bg, c, you(view="back", pose="run", phase=.1), 0.0, 3.0)
-    else:
-        sprite_at(bg, c, leo(view="back", pose="stand"), -3.0, 7.0)
-        pretty_arc(bg, c, arc((0.5, 3.6, .1), (1.6, 14.0, 1.0), apex=.4), 1.0)
-        sprite_at(bg, c, you(view="back", pose="run", phase=.2), 0.0, 3.0)
-    return bg.crop((60, 300, 660, 1120)).resize((240, 328), Image.NEAREST).crop((0, 40, 240, 250))
-
-
-def s14_vote(t, u, T):
+def s13_teaser(t, u, T):
+    """short announcement: NEXT — 4 VS 4. YOU and Leo, two unknown players slide in beside them"""
     img = ep6.navy_bg().convert("RGBA")
-    ui(lambda im: (ImageDraw.Draw(im).text((360, 318), "YOU CHOSE TRUST.", font=font(800, 38), fill=T_, anchor="mm"),
-                   ImageDraw.Draw(im).text((360, 364), "IT COST YOU THE MATCH. WHAT NOW?", font=font(700, 24), fill=W_, anchor="mm")))
-    for i, (x, kind, title, col, s1, s2) in enumerate(((200, "A", "A — TOGETHER", T_, "LEARN LEO'S RUNS.", "BEAT THE TRAP TOGETHER."),
-                                                       (520, "B", "B — ALONE", Y_, "NEVER PASS AGAIN.", "WIN IT YOURSELF."))):
-        k = spring(u - i * .15, 13, 7)
-        if k < .05:
-            continue
-        d = ImageDraw.Draw(img)
-        w, h = 148 * k, 180 * k
-        d.rounded_rectangle([x - w, 650 - h, x + w, 650 + h], 22, fill=NAVY, outline=col, width=6)
-        if k > .7:
-            img.alpha_composite(mini(kind), (x - 120, 490))
-            ui(lambda im, x=x, title=title, col=col, s1=s1, s2=s2: (
-                ImageDraw.Draw(im).text((x, 752), title, font=font(800, 30), fill=col, anchor="mm", stroke_width=3, stroke_fill=OL),
-                ImageDraw.Draw(im).text((x, 864), s1, font=font(800, 17), fill=col, anchor="mm"),
-                ImageDraw.Draw(im).text((x, 888), s2, font=font(700, 16), fill=(220, 224, 240), anchor="mm")))
-    word = "A" if int(u / 1.2) % 2 == 0 else "B"
+    s_ = 9
+    row = [(-1, you(mouth="smile")), (1, leo(mouth="smile"))]
+    for side, sp in row:
+        big = sp.resize((sp.width * s_, sp.height * s_), Image.NEAREST)
+        img.alpha_composite(big, (360 + side * 100 - big.width // 2, 980 - big.height))
+    k = ease_out(clamp((u - .7) / .6))
+    for side, sp in ((-1, you()), (1, leo())):
+        big = silhouette(sp).resize((sp.width * s_, sp.height * s_), Image.NEAREST)
+        x = 360 + side * lerp(560, 300, k)
+        img.alpha_composite(big, (int(x - big.width // 2), 980 - big.height))
 
-    def box(im):
+    def f(im):
         d = ImageDraw.Draw(im)
-        d.text((360, 924), "YOUR CHOICE DECIDES EP18.", font=font(800, 22), fill=W_, anchor="mm")
-        d.rounded_rectangle([110, 948, 610, 1008], 30, fill=(12, 16, 40), outline=(230, 232, 245), width=4)
-        d.text((142, 978), "COMMENT:  " + word + ("|" if int(t * 4) % 2 else ""), font=font(800, 28), fill=Y_, anchor="lm")
-    ui(box)
+        a = clamp(u / .4)
+        if a > 0:
+            d.text((360, 400), "NEW FORMAT", font=font(800, 34), fill=W_, anchor="mm")
+        if u > 1.4:
+            kk = spring(u - 1.4, 13, 7)
+            d.text((360, 500), "NEXT: 4 VS 4", font=font(900, max(8, int(78 * min(1.1, kk)))), fill=Y_, anchor="mm", stroke_width=6, stroke_fill=OL)
+    ui(f)
     return img
 
 
@@ -804,11 +823,11 @@ def s_outro(t, u, T):
     return img
 
 
-SCENE_FNS = [s01_trust, s02_save, s03_2v2, s04_kai, s05_choice, s06_trap, s07_var, s08_real, s09_price, s10_last,
-             s11_rank, s12_bond, s14_vote, s13_black]
+SCENE_FNS = [s01_trust, s02_save, s03_2v2, s04_kai, s05_choice, s06_trap, s07_var, s08_real, s09_restart, s10_attack,
+             s11_rank, s12_bond, s13_teaser]
 SCENES = [(a, b - a, f) for (a, b, *_), f in zip(LINES, SCENE_FNS)] + [(PLAN_END, TOTAL - PLAN_END, s_outro)]
-UI_SCENES = {s01_trust, s07_var, s11_rank, s13_black, s14_vote, s_outro}
-NO_CLOCK = {s01_trust, s11_rank, s13_black, s14_vote, s_outro, s12_bond}
+UI_SCENES = {s01_trust, s07_var, s11_rank, s13_teaser, s_outro}
+NO_CLOCK = {s01_trust, s11_rank, s12_bond, s13_teaser, s_outro}
 
 
 def scene_at(t):
@@ -849,7 +868,7 @@ def _render(t):
     UI.clear()
     VIEW[:] = [1.0, 360.0, 640.0]
     img = fn(t, u, T).convert("RGB")
-    if fn not in NO_CLOCK and t < PLAN_END and not ((fn is s06_trap and u > 1.7) or (fn is s10_last and u > 2.5)):
+    if fn not in NO_CLOCK and t < PLAN_END and not ((fn is s06_trap and u > 1.7) or (fn is s10_attack and u > 3.4)):
         clock(t)
     return i, fn, u, T, img
 
@@ -881,10 +900,10 @@ def frame(t):
     return img.convert("RGB")
 
 
-MULTI = {s02_save: [.15, .85], s03_2v2: [.75], s04_kai: [.2, .85], s05_choice: [.15, .48, .85], s06_trap: [.05, .17, .3, .52, .7, .9],
-         s07_var: [.35, .9], s08_real: [.15, .4, .8], s09_price: [.2, .45, .6, .9], s10_last: [.12, .3, .55, .8],
-         s11_rank: [.85], s12_bond: [.1, .45, .85], s14_vote: [.8]}
-NOTE = {0: "YOU CHOSE TRUST.", 6: "VAR CHECK — OFFSIDE", 13: "TO BE CONTINUED..."}
+MULTI = {s01_trust: [.6], s02_save: [.05, .2, .45, .9], s03_2v2: [.75], s04_kai: [.2, .85], s05_choice: [.15, .48, .85],
+         s06_trap: [.05, .17, .3, .52, .7, .9], s07_var: [.35, .9], s08_real: [.15, .4, .8], s09_restart: [.15, .4, .6, .9],
+         s10_attack: [.08, .22, .3, .45, .6, .9], s11_rank: [.85], s12_bond: [.15, .5, .9], s13_teaser: [.85]}
+NOTE = {0: "YOU CHOSE TRUST.", 6: "VAR CHECK — OFFSIDE"}
 
 
 def storyboard(out):
