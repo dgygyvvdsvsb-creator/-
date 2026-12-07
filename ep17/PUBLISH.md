@@ -34,3 +34,8 @@ Pinned comment: `1️⃣ YES — trust was worth it  /  2️⃣ NO — should ha
 2. `vidiq_video_upload` (localFile) → uploadId.
 3. `vidiq_social_post_draft_create` with the texts above → show the draft to the creator.
 4. `vidiq_social_post_publish` only after the creator says go.
+
+## Prepared 2026-12-07
+- vidIQ uploads: TikTok `e6536acf-cb4d-4bf6-9dc8-a5a8c218f438`, YouTube `ac24de0c-2393-4c38-88e6-5dd107bb66ce`.
+- Draft post `c7d04c6b-7efd-4ea3-a4d8-5d4b72a9922e` (revision `6897afdc-c3684e5c`), both destinations ready, planned 22:00 Berlin.
+- NOT published: waiting for the creator's go.
