@@ -104,7 +104,7 @@ def crowd(d):
 bed = crowd(E.TOTAL + 1)
 t = np.arange(len(bed)) / SR
 lvl = np.interp(t, [0, 3, 7, 11, 16, 21.0, 21.8, 22.6, 23.3, 25, 29, 35, 36.4, 38.2, 39.3, 39.8, 40.5, 42, 46, 99],
-                   [.25, .45, .5, .4, .45, .6, .9, .95, .55, .15, .35, .45, .6, .8, .95, .5, .7, .3, 0, 0])
+                   [.25, .45, .5, .4, .45, .6, .9, .95, .55, .15, .35, .45, .8, .8, .95, .5, .7, .3, 0, 0])
 fx[:len(bed)] += (bed[:N] * lvl[:N] * .5).astype(np.float32)
 put(fx, 22.75, crowd(1.4) * np.linspace(1, 0, int(1.4 * SR)) ** 1.5, .9)          # groan at the flag
 put(fx, 39.85, crowd(1.6) * np.linspace(1, 0, int(1.6 * SR)) ** 1.2, .8)           # groan: Dante holds it
@@ -130,8 +130,11 @@ put(fx, 23.45, whistle(.55), 1.0)                                # whistle
 put(fx, 24.25, whistle(.3), .8)                                  # arm up
 put(fx, 25.2, ping(1320), .5); put(fx, 25.45, ping(1320), .5)    # VAR beeps
 put(fx, 27.2, stamp(), 1.0); put(fx, 27.2, boom(), .6)           # OFFSIDE
-put(fx, 35.25, kick(), .7); put(fx, 35.3, whoosh(1.0), .45)      # Dante rushes the free kick from the offence spot
-put(fx, 36.4, touch(), 1.0)                                      # it drops to YOU: first touch
+put(fx, 34.6, kick(), .6)                                        # Dante plays the free kick short to Kai
+put(fx, 34.7, whoosh(.5), .35)                                   # YOU sprints into the lane
+put(fx, 35.22, kick(), 1.0); put(fx, 35.22, stamp(), .5)         # YOU steals it in front of Kai
+put(fx, 35.3, crowd(1.2) * np.linspace(1, 0, int(1.2 * SR)), .9)  # the crowd jumps
+put(fx, 35.8, touch(), .6); put(fx, 36.4, touch(), .5)           # YOU carries it
 put(fx, 38.2, kick(), .7)                                        # YOU waits, Leo level: the pass
 put(fx, 39.3, kick(), 1.0); put(fx, 39.32, whoosh(.45), .7)      # Leo's shot
 put(fx, 39.8, catch(), 1.2)                                      # Dante holds it

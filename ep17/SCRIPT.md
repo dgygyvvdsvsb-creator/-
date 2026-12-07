@@ -1,7 +1,12 @@
 # EP17 — TRUST (final script)
 
 Score all episode: 0–1 (purple's goal was off-screen); nobody scores. Voice: George (ElevenLabs). No text above players.
-Offside at the pass: Leo 21.67 m > Kai 19.4 m and > ball 16.95 m; Dante 25.2 m is last. Free kick from Leo's spot (-2.72, 21.67). Last pass: Leo level with Kai (onside).
+Offside geometry, from `python3 src/check17.py` (distance from our end; the goal line is at 26 m). Contact frame t = 21.30 s:
+- Kai: body 19.40 m; yellow VAR line at his back foot 19.25 m (second-last opponent).
+- Leo: body 21.67 m (sprint from 19.2 m, 0.75 s at 3.3 m/s); red VAR line at his leading foot 21.92 m.
+- Ball: 16.95 m. Dante: 25.20 m (last opponent).
+- Offence spot / free kick: (-2.72, 21.67).
+- Last pass: Leo level with Kai (onside).
 
 | # | time | caption / voice | picture |
 |---|---|---|---|
@@ -13,7 +18,7 @@ Offside at the pass: Leo 21.67 m > Kai 19.4 m and > ball 16.95 m; Dante 25.2 m i
 | 6 | 21–25 | YOU PLAY IT— KAI STEPS UP. | slow-mo trap; flag; whistle; arm up |
 | 7 | 25–29 | (stamp) OFFSIDE. | VAR freeze on contact |
 | 8 | 29–34 | KAI: "I DIDN'T CHASE HIM. I WAITED FOR YOU." | Leo looks back; YOU's face; Kai facing YOU |
-| 9 | 34–37 | FREE KICK FROM WHERE LEO STOOD. DANTE RUSHES IT… IT DROPS TO YOU. | ring at the offence spot; Dante's short clearance; YOU controls; 90+3 |
+| 9 | 34–37 | FREE KICK FROM WHERE LEO STOOD. DANTE PLAYS IT SHORT… YOU STEAL IT. | ring at the offence spot; Dante plays it short across to Kai (2.4, 19.8); YOU reads it, sprints into the lane and steals it in front of Kai at (0.45, 20.51), left foot; 90+3 |
 | 10 | 37–42 | THIS TIME YOU WAIT. LEO IS LEVEL. PASS. DANTE HOLDS IT. FULL TIME. | yellow→green line; pass; shot; catch; whistle; YOU AND LEO LOSE · FT 0–1 |
 | 11 | 42–46 | YOU DROP TO ONE HUNDRED EIGHT. LEO TO FORTY-SIX. | #99 → #108, #40 → #46 |
 | 12 | 46–51 | LEO: "WE LOST. BUT YOU PASSED TO ME. FIRST TIME YOU REALLY TRUSTED ME." | Leo walks up, close-up, fist bump; TRUST — FIRST STEP |

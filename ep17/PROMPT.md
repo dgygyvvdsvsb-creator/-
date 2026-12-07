@@ -14,7 +14,7 @@ YOU (#0) and Leo (#9; our goalkeeper playing outfield, keeps his gloves), green 
 6. **21–25 · THE TRAP.** Slow-mo: at contact Kai steps up, the yellow line moves with him, Leo is beyond it. Flag, whistle, the referee's arm up.
 7. **25–29 · OFFSIDE.** VAR freeze on contact: yellow line on Kai (second-last), Dante deeper (last), red line on Leo beyond both ball and Kai. **OFFSIDE.**
 8. **29–34 · KAI.** Leo looks back at YOU; YOU's face; Kai, calm, facing YOU: **"I DIDN'T CHASE HIM. I WAITED FOR YOU."**
-9. **34–37 · FREE KICK FROM THE SPOT.** 90+3. Indirect free kick from where Leo stood at the moment of the pass. Dante rushes it; the short clearance drops to YOU.
+9. **34–37 · FREE KICK FROM THE SPOT.** 90+3. Indirect free kick from where Leo stood at the moment of the pass. Dante plays it short across to Kai. YOU reads it, sprints into the lane and steals it in front of Kai (the foot nearer the ball). Kai stops and turns; YOU has the ball. Dante never passes to YOU.
 10. **37–42 · THIS TIME YOU WAIT.** Behind YOU: Leo is beyond Kai, so YOU holds. Leo checks back level, the line turns green, YOU passes. Behind Leo: the shot, Dante catches it. Final whistle. **YOU AND LEO LOSE · FULL TIME 0–1.**
 11. **42–46 · RANKING.** YOU **#99 → #108**, Leo **#40 → #46** (red down arrows).
 12. **46–51 · LEO.** Facing YOU: **"WE LOST. BUT YOU PASSED TO ME. FIRST TIME YOU REALLY TRUSTED ME."** Fist bump. **TRUST — FIRST STEP.**
