@@ -103,20 +103,20 @@ def crowd(d):
 # ---------------------------------------------------------------- crowd bed: tense, swells at the pass, groans at the flag, hushed at VAR
 bed = crowd(E.TOTAL + 1)
 t = np.arange(len(bed)) / SR
-lvl = np.interp(t, [0, 3, 7, 11, 16, 21.0, 21.8, 22.6, 23.3, 25, 29, 35, 36.5, 38.5, 39.0, 40.6, 42, 46, 99],
-                   [.25, .45, .5, .4, .45, .6, .9, .95, .55, .15, .35, .45, .6, .95, .5, .7, .3, 0, 0])
+lvl = np.interp(t, [0, 3, 7, 11, 16, 21.0, 21.8, 22.6, 23.3, 25, 29, 35, 36.4, 38.2, 39.3, 39.8, 40.5, 42, 46, 99],
+                   [.25, .45, .5, .4, .45, .6, .9, .95, .55, .15, .35, .45, .6, .8, .95, .5, .7, .3, 0, 0])
 fx[:len(bed)] += (bed[:N] * lvl[:N] * .5).astype(np.float32)
 put(fx, 22.75, crowd(1.4) * np.linspace(1, 0, int(1.4 * SR)) ** 1.5, .9)          # groan at the flag
-put(fx, 39.1, crowd(1.6) * np.linspace(1, 0, int(1.6 * SR)) ** 1.2, .8)           # groan: Dante holds it
+put(fx, 39.85, crowd(1.6) * np.linspace(1, 0, int(1.6 * SR)) ** 1.2, .8)           # groan: Dante holds it
 
-for a, b, bpm in ((0, 3, 80), (16, 21, 112), (25, 29, 70), (48, 51, 66)):
+for a, b, bpm in ((0, 3, 80), (16, 21, 112), (25, 29, 70), (47.5, 49.4, 66)):
     x = a
     while x < b:
         put(fx, x, heart(), .7); put(fx, x + .22, heart(), .45); x += 60 / bpm
 
 put(fx, 0.2, stamp(), .7)                                         # YOU CHOSE TRUST
-put(fx, 3.05, catch(), .8); put(fx, 3.05, whoosh(.5), .6)         # fingertip
-for tt in (4.6, 5.6, 6.5):
+put(fx, 3.25, catch(), .8); put(fx, 3.0, whoosh(.5), .6)         # fingertip
+for tt in (4.75, 5.6, 6.4):
     put(fx, tt, touch(), .35)                                     # rebound bounces / YOU controls it
 for a, b, P in ((7, 11, .55), (13.4, 16, .6), (16, 18, .55), (19.0, 21.2, .55)):
     x = math.ceil(a / P) * P
@@ -130,32 +130,32 @@ put(fx, 23.45, whistle(.55), 1.0)                                # whistle
 put(fx, 24.25, whistle(.3), .8)                                  # arm up
 put(fx, 25.2, ping(1320), .5); put(fx, 25.45, ping(1320), .5)    # VAR beeps
 put(fx, 27.2, stamp(), 1.0); put(fx, 27.2, boom(), .6)           # OFFSIDE
-put(fx, 35.1, kick(), .5); put(fx, 35.2, whoosh(1.2), .5)       # Dante's long kick, the ball in the air
-put(fx, 36.45, touch(), 1.0)                                     # it drops to YOU: first touch
-put(fx, 36.9, kick(), .7)                                        # the last pass
-put(fx, 38.5, kick(), 1.0); put(fx, 38.52, whoosh(.5), .7)       # Leo's shot
-put(fx, 39.05, catch(), 1.2)                                     # Dante holds it
-put(fx, 40.7, whistle(.35), 1.0); put(fx, 41.1, whistle(.35), 1.0); put(fx, 41.5, whistle(.9), 1.0)   # full time
-put(fx, 40.9, boom(), .6)                                        # YOU AND LEO LOSE
+put(fx, 35.25, kick(), .7); put(fx, 35.3, whoosh(1.0), .45)      # Dante rushes the free kick from the offence spot
+put(fx, 36.4, touch(), 1.0)                                      # it drops to YOU: first touch
+put(fx, 38.2, kick(), .7)                                        # YOU waits, Leo level: the pass
+put(fx, 39.3, kick(), 1.0); put(fx, 39.32, whoosh(.45), .7)      # Leo's shot
+put(fx, 39.8, catch(), 1.2)                                      # Dante holds it
+put(fx, 40.5, whistle(.35), 1.0); put(fx, 40.9, whistle(.35), 1.0); put(fx, 41.3, whistle(.9), 1.0)   # full time
+put(fx, 40.6, boom(), .6)                                        # YOU AND LEO LOSE
 for k in range(9):
-    put(fx, 42.8 + k * .155, tone(1500 - 60 * k, .05, .02), .35)  # YOU's rank ticking down
-put(fx, 44.3, ping(440), .8)
+    put(fx, 42.6 + k * .13, tone(1500 - 60 * k, .05, .02), .35)  # YOU drops 99 -> 108
+put(fx, 43.85, ping(440), .8)
 for k in range(6):
-    put(fx, 44.2 + k * .23, tone(1400 - 60 * k, .05, .02), .35)
-put(fx, 45.7, ping(415), .8)
-put(fx, 50.1, touch(), 1.0); put(fx, 50.1, ping(990), .6)        # fist bump
-put(fx, 50.3, stamp(), .5)                                       # TRUST — FIRST STEP
-for i in range(2):
-    put(fx, 51.2 + i * .15, ping(660 + 220 * i), .8)             # vote cards
-put(fx, 60.0, boom(), .9)                                        # black
-put(fx, 64.9, ping(1320), .7)                                    # follow tap
+    put(fx, 43.8 + k * .2, tone(1400 - 60 * k, .05, .02), .35)   # Leo drops 40 -> 46
+put(fx, 45.05, ping(415), .8)
+put(fx, 49.45, touch(), 1.0); put(fx, 49.45, ping(990), .6)      # fist bump
+put(fx, 51.05, whoosh(.5), .6)                                   # silhouettes slide in
+put(fx, 51.75, boom(), .8); put(fx, 51.75, stamp(), .6)          # NEXT: 4 VS 4
+put(fx, 52.4, ping(1320), .5)
+put(fx, 55.0, boom(), .7)                                        # outro
+put(fx, 55.9, ping(1320), .7)                                    # follow tap
 
 # ---------------------------------------------------------------- music: D-minor pad + soft pulse; builds to the pass, cuts out in the slow-mo, sad after the loss
 chords = [(146.8, 174.6, 220), (116.5, 146.8, 174.6), (130.8, 164.8, 196), (110, 138.6, 164.8)]   # Dm Bb C A
 bar = 60 / 90 * 4
 x = 0.0
 k = 0
-while x < 64.0:
+while x < 57.0:
     for f in chords[k % 4]:
         n = int(bar * SR)
         tt = np.arange(n) / SR
@@ -166,7 +166,7 @@ while x < 64.0:
         put(mu, x + j * bar / beats, tone(chords[k % 4][0] / 2, .25, .1), .3 if 11 <= x < 21 else .18)
     x += bar; k += 1
 tm = np.arange(N) / SR
-mu *= np.interp(tm, [0, 3, 11, 20.8, 21.3, 29, 30, 42, 44, 51, 60, 64, 67, 73],
+mu *= np.interp(tm, [0, 3, 11, 20.8, 21.3, 29, 30, 42, 44, 51, 55, 56.6, 60, 73],
                     [.5, .8, .9, 1, 0, 0, .6, .6, .7, .7, .5, 0, 0, 0]).astype(np.float32)
 
 if __name__ == "__main__":

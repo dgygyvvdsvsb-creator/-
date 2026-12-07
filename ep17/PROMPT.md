@@ -1,26 +1,22 @@
-# EPISODE 17 — TRUST (prompt v3, user's final text)
-**Maximum runtime: 67 seconds.** Continue directly from the final frozen moment of EP16 — one continuous match, not a new game.
-Style: no text labels above players. Scenes 1–7 come from the user's latest prompt. Scenes 8–14 come from the user's previous prompt, because the latest message stopped after scene 7.
+# EPISODE 17 — TRUST (final prompt)
+**Runtime: 57 seconds (limit 67).** Continue directly from EP16's final frozen moment: same match, same save. Dante's dive is identical in EP16 and EP17 (fingertip save to screen-right); the first frame is pixel-identical to EP16's freeze.
+Style: no text above players; pitch lines visible; the ball sits by the kicking foot and is hidden by the body when a player is seen from behind; kicks use the foot next to the ball; nobody runs on the spot; our players (YOU, Leo) attack the far goal and are seen from behind; characters face whoever they address; the keeper never handles outside the box.
 
-## CAST
-YOU (#0) and Leo (#9), green · Kai (#1), purple, the only outfield defender · Dante (#11), purple, goalkeeper · Referee (black, whistle) · Assistant referee (touchline, flag). 2v2 only.
-**Score for the whole episode: 0–1.** Purple scored earlier, off-screen. Nobody scores in EP17.
+## CAST — strict 2v2
+YOU (#0) and Leo (#9; our goalkeeper playing outfield, keeps his gloves), green · Kai (#1), purple, the only defender · Dante (#11), purple, goalkeeper · Referee (black) · Assistant referee (flag).
+**Score 0–1 all episode** (purple scored earlier, off-screen). Nobody scores. The audience chose **TRUST**. Exactly one offside: Kai's trap.
 
-1. **THE AUDIENCE CHOSE (0–3 s).** EP16's frozen moment: the shot flying, Dante stretching. Yellow stamp: **YOU CHOSE TRUST.**
-2. **THE SAVE (3–7 s).** Dante's fingertips push it wide. The ball stays in play and rolls back to YOU, who collects it near the right side of the box. Clock **90+1**, score **0–1**.
-3. **THE LAST 2v2 (7–11 s).** YOU on the ball. Leo is ahead and level with Kai, so he is onside. Dante is in goal.
-4. **KAI GIVES HIM SPACE (11–16 s).** Kai sees YOU keep looking at Leo and deliberately drops back. The pass looks safe, but Kai is inviting it.
-5. **YOU MAKES HIS CHOICE (16–21 s).** Leo starts his run. YOU looks at the goal, then at Leo. Flash: **NOT THIS TIME.** (EP16). YOU trusts Leo and commits to the pass.
-6. **THE TRAP CLOSES (21–25 s).** In slow motion, close up: at contact Kai steps forward and the yellow line moves with him. Leo is beyond it. Then three inserts: the assistant raises the flag, the referee blows the whistle, and the referee raises one arm.
-7. **THE OFFSIDE PROOF (25–29 s).** Freeze at the moment the ball leaves YOU's foot, with the pitch lines visible. A yellow VAR line runs through Kai (second-last opponent). Dante is deeper (last opponent). Leo is beyond the line, nearer the goal line than both the ball and Kai. **OFFSIDE.** The trap should be readable from the picture alone.
-8. **KAI EXPLAINS (29–35 s).** Leo stops and looks back. YOU turns to Kai. Kai, calm and facing YOU: **"I DIDN'T CHASE HIM. I WAITED FOR YOU."**
-9. **THE LAST CHANCE (35–42 s).** 90+3. Dante takes the indirect free kick as a long clearance, and the ball drops out of the sky to YOU. Low behind YOU: Leo and Kai stand level on one green line, so Leo is onside, and YOU plays the last pass. Behind Leo: his shot, and Dante catches it at his chest. Close-up of Dante holding the ball. Final whistle, still 0–1. **YOU AND LEO LOSE.** Every kick uses the foot next to the ball. When a player is seen from behind, the ball ahead of him is hidden by his body.
-10. **RANKING (42–48 s).** YOU **#99 → #108**, Leo **#40 → #46**, both with red down arrows.
-11. **A NEW CONNECTION (48–51 s).** Leo faces YOU: **"WE LOST. BUT YOU PASSED TO ME. FIRST TIME YOU REALLY TRUSTED ME."** Fist bump. **TRUST — FIRST STEP.**
-12. **VOTE (51–60 s).** **YOU CHOSE TRUST. IT COST YOU THE MATCH. WHAT NOW?**
-    - A — TOGETHER: Learn Leo's runs. Beat the trap together.
-    - B — ALONE: Never pass again. Win it yourself.
-
-    **YOUR CHOICE DECIDES EP18. COMMENT A OR B.**
-13. **TO BE CONTINUED (60–64 s).** Black screen.
-14. **OUTRO (64–67 s).** PART 18 · FOLLOW (SUBSCRIBE on YouTube).
+1. **0–3 · TRUST.** EP16's frozen frame. Stamp: **YOU CHOSE TRUST.**
+2. **3–7 · THE SAVE.** The same dive carries on: fingertips push it to screen-right, Dante falls, the ball stays in play and comes back to YOU on the right of the box. 90+1 · 0–1.
+3. **7–11 · TWO AGAINST TWO.** YOU on the ball, Leo level with Kai (onside), Dante in goal.
+4. **11–16 · KAI READS YOU.** Kai sees YOU looking for Leo and drops back on purpose. The pass looks safe.
+5. **16–21 · THE CHOICE.** Leo checks toward the ball, then sprints. Flash: **NOT THIS TIME.** YOU trusts him.
+6. **21–25 · THE TRAP.** Slow-mo: at contact Kai steps up, the yellow line moves with him, Leo is beyond it. Flag, whistle, the referee's arm up.
+7. **25–29 · OFFSIDE.** VAR freeze on contact: yellow line on Kai (second-last), Dante deeper (last), red line on Leo beyond both ball and Kai. **OFFSIDE.**
+8. **29–34 · KAI.** Leo looks back at YOU; YOU's face; Kai, calm, facing YOU: **"I DIDN'T CHASE HIM. I WAITED FOR YOU."**
+9. **34–37 · FREE KICK FROM THE SPOT.** 90+3. Indirect free kick from where Leo stood at the moment of the pass. Dante rushes it; the short clearance drops to YOU.
+10. **37–42 · THIS TIME YOU WAIT.** Behind YOU: Leo is beyond Kai, so YOU holds. Leo checks back level, the line turns green, YOU passes. Behind Leo: the shot, Dante catches it. Final whistle. **YOU AND LEO LOSE · FULL TIME 0–1.**
+11. **42–46 · RANKING.** YOU **#99 → #108**, Leo **#40 → #46** (red down arrows).
+12. **46–51 · LEO.** Facing YOU: **"WE LOST. BUT YOU PASSED TO ME. FIRST TIME YOU REALLY TRUSTED ME."** Fist bump. **TRUST — FIRST STEP.**
+13. **51–55 · TEASER.** **NEXT TIME… FOUR AGAINST FOUR.** Two silhouettes join YOU and Leo. **NEW FORMAT · NEXT: 4 VS 4.**
+14. **55–57 · OUTRO.** SEE YOU IN PART 18 · FOLLOW.
