@@ -32,7 +32,7 @@ LINES = [
     (22.0, 25.0, "YOU PLAY IT— / KAI STEPS UP.", {"PLAY", "UP."}, R_),
     (25.0, 29.0, "", set(), R_),                                                 # VAR + OFFSIDE stamp
     (29.0, 35.0, "KAI: / \"I DIDN'T CHASE HIM. / I WAITED FOR YOU.\"", {"KAI:", "WAITED", "YOU.\""}, R_),
-    (35.0, 38.5, "ONE LONG BALL. / ZERO–ONE.", {"LONG", "ZERO–ONE."}, R_),
+    (35.0, 38.5, "THEY KILL THE CLOCK… / YOU WIN IT BACK.", {"CLOCK…", "BACK."}, R_),
     (38.5, 42.0, "ONE LAST PASS. / LEO SHOOTS— / DANTE HOLDS IT. / FULL TIME.", {"PASS.", "HOLDS", "FULL"}, R_),
     (42.0, 48.0, "YOU DROP TO FIFTY-SEVEN. / LEO TO SEVENTY-ONE.", {"FIFTY-SEVEN.", "SEVENTY-ONE."}, R_),
     (48.0, 54.0, "LEO: / \"WE LOST. / BUT YOU PASSED TO ME. / FIRST TIME / YOU REALLY TRUSTED ME.\"", {"LEO:", "PASSED", "TRUSTED"}, T_),
@@ -146,14 +146,14 @@ def bars(k=1.0):
 def score_at(t):
     if t >= 41.0:
         return "FT  0–1"
-    if t >= 37.6:
-        return "90+2  0–1"
-    return "90+1  0–0"
+    if t >= 35.0:
+        return "90+3  0–1"
+    return "90+1  0–1"
 
 
 def clock(t):
     txt = score_at(t)
-    col = R_ if "0–1" in txt else Y_
+    col = R_
 
     def f(im):
         d = ImageDraw.Draw(im)
@@ -534,27 +534,23 @@ def s08_real(t, u, T):
 
 
 def s09_price(t, u, T):
-    """purple free kick: Dante goes long while YOU and Leo are upfield; Kai runs onto it — empty net. 0–1"""
-    img, c = world(0.0, 2.3, 430, 15.0)
-    long_ = arc((1.0, 0.6, 7.5), (0.6, 8.8, .1), apex=0, n=30)
-    shot = arc((0.6, 9.6, .1), (1.4, 15.2, .7), apex=.2, n=30)
-    kz = 3.2 + 2.6 * min(u, 2.3)
-    acts = [(0.2, kz, kai(view="back", pose="kick" if 2.2 < u < 2.55 else "run", phase=t * 3.0), 0, 1.6)]
-    if u < 1.5:
-        b = at(long_, clamp(u / 1.5))
-    elif u < 2.3:
-        b = (0.6, lerp(8.8, kz + .5, clamp((u - 1.5) / .8)), .11 + .3 * abs(math.sin((u - 1.5) * 6)) * (1 - clamp((u - 1.5) / .8)))
+    """purple free kick: Dante plays it short to Kai, Kai shields it and kills the clock; YOU presses… and pokes it away"""
+    img, c = world(0.6, 2.6, 430, 15.0)
+    pass_in = arc((0.2, 13.6, .1), (0.9, 8.6, .1), apex=0, n=20)
+    yz = lerp(5.0, 8.1, ease_out(clamp(u / 2.4)))              # YOU closes him down
+    kx = .9 + .35 * math.sin(u * 3.0) * (1 if u < 2.6 else 0)   # Kai rolls the ball side to side, body between
+    acts = [(0.2, 14.0, dante(pose="kick" if u < .3 else "ready"), 0, 1.6),
+            (kx, 8.4, kai(view="back", pose="stand" if u < 2.6 else "run", phase=t * 2, look=-1 if int(u * 2) % 2 else 0), 0, 1.6),
+            (lerp(-2.4, -0.2, ease_out(clamp(u / 2.4))), yz, you(view="back", pose="run" if u < 2.6 else "kickL", phase=t * 2.6), 0, 1.6)]
+    if u < .8:
+        b = at(pass_in, clamp(u / .8))
+    elif u < 2.65:
+        b = (kx - .3, 8.75, .11)                                   # shielded: Kai's back to YOU, ball on the far side of him
     else:
-        b = at(shot, clamp((u - 2.35) / .5))
+        b = (lerp(kx - .3, -2.0, clamp((u - 2.65) / .5)), lerp(8.75, 9.4, clamp((u - 2.65) / .5)), .11)
     acts.append((b[0], b[1], "ball", b[2], 0))
     actors(img, c, acts)
-    if u > .4:
-        x, y = c.p(0.0, 15.0, 2.3)
-        pass                                   # no labels over players (user rule)
-    if u > 2.85:
-        plate("0–1", R_, spring(u - 2.85, 15, 7), 640, 90)
-    sh = shake(u, 2.85, .3, 10)
-    return zcam(img, 1.0 + .03 * u, 360, 680, dx=sh[0], dy=sh[1])
+    return zcam(img, 1.0 + .03 * u, 360, 700)
 
 
 def s10_last(t, u, T):

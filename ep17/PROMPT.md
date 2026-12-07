@@ -9,7 +9,7 @@ Style rules carried over: NO text labels above players at all, pitch lines alway
 - **Kai (#1)**, purple, blond spiky hair: the **defender**.
 - **Dante (#11)**, purple, gloves: the **goalkeeper**.
 - **Referee** (new): black kit, whistle. **Assistant referee** (new): on the touchline with a flag.
-- Score at the start: 0–0 (nobody has scored yet), 90:00 + stoppage time.
+- Score at the start: 0–1 — purple scored once earlier (never shown); nobody scores in EP17, 90:00 + stoppage time.
 
 ### SCENE 1 — THE AUDIENCE DECIDED (0–3.5 s)
 Yellow stamp: **YOU CHOSE TRUST.** Over EP16's frozen strike.
@@ -38,7 +38,7 @@ Leo stops and looks back at YOU. YOU turns to Kai. Kai jogs back calmly and neve
 YOU realizes that his wish to pass was used against him. This is the only offside of the match.
 
 ### SCENE 9 — THE PRICE (35–42 s)
-Purple gets an indirect free kick from where Leo stood. Dante plays it long straight away while YOU and Leo are both upfield. Kai runs onto it and scores: **0–1**.
+Purple gets an indirect free kick from where Leo stood. Dante plays it short to Kai, who shields the ball with his back to YOU and kills the clock (90+3). YOU presses and pokes it away. No goal: it stays **0–1**.
 Last attack: YOU passes to Leo again, and Leo is onside this time. Leo shoots and Dante catches it. The referee blows the final whistle.
 Plate: **YOU AND LEO LOSE.**
 
