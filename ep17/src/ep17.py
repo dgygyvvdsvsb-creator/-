@@ -301,7 +301,7 @@ def s02_save(t, u, T):
         Yd = lerp(.9, .25, ease_in_out(f))
         Xd = lerp(1.05, 1.5, f)
         ground_shadow(img, c, Xd, Zd, .5)
-        put(img, c, dante(pose="reach" if f < .6 else "lying", mouth="open"), Xd, Zd, Yd, rot=rot if f < .6 else 0)
+        put(img, c, dante(pose="reach", mouth="open"), Xd, Zd, Yd, rot=rot)
         P0 = at(CURL, .97)
         out = arc(P0, (5.6, 8.2, .1), apex=.5, n=30)
         a = clamp(u / 1.2)
@@ -322,11 +322,11 @@ def s02_save(t, u, T):
     hx = lerp(3.0, 4.2, clamp(v / 1.8))
     view = "front" if v < 1.8 else "back"
     acts = [(0.0, 25.2, dante(pose="ready"), 0, 1.6),
-            (-1.4, 20.6, kai(pose="run", phase=t * 2.6), 0, 1.6),
-            (-3.6, 20.8, leo(pose="run", phase=t * 2.6), 0, 1.6),
+            (-1.4, 20.6, kai(pose="ready"), 0, 1.6),
+            (-3.6, 20.8, leo(pose="ready", look=1), 0, 1.6),
             (hx, hz, you(view=view, pose="run" if v < 1.8 else "stand", phase=t * 2.8), 0, 1.6),
             (bx, bz if v < 1.8 else hz + .35, "ball", .11, 0)]
-    acts.append((5.4, 22.0, ref(pose="run", phase=t * 2), 0, 1.6))
+    acts.append((5.4, 22.0, ref(pose="stand"), 0, 1.6))
     actors(img, c, acts)
     if v > 1.7:
         pass                                   # no labels over players (user rule)
@@ -341,14 +341,35 @@ def setup(t):
     step = ease_out(clamp((t - (PASS_T - .45)) / .4))
     kai_ = (lerp(-1.4, -0.6, drop), 20.5 + .9 * drop - 2.0 * step)
     # Leo: times his run along Kai's line (onside), then bursts beyond as the pass is played
-    burst = clamp((t - (PASS_T - .5)) / 1.6)
-    leo_ = (lerp(-3.6, -2.6, clamp((t - 16.3) / 5.0)), 20.5 + .9 * drop + 3.0 * burst)
-    # YOU: on the ball at the right side of the box, carries it a little, plays the pass at PASS_T
-    you_ = (4.2, 15.6 + .5 * clamp((t - 7) / (PASS_T - 7)))
+    leo_ = leo_xz(t, drop)
+    # YOU: holds the ball at the right side of the box, two quick steps into the pass at PASS_T
+    you_ = (4.2, 15.6 + .5 * ease_in_out(clamp((t - (PASS_T - .7)) / .5)))
     return {"kai": kai_, "leo": leo_, "you": you_, "dante": (0.0, 25.2), "ref": (-6.5, 17.5)}
 
 
 PASS_T = 21.3                                       # contact frame
+CHECK0, CHECK1, GO = 16.3, 17.6, PASS_T - .75          # Leo: check run toward the ball, wait, then the run in behind
+
+
+def leo_xz(t, drop):
+    if t < CHECK0:                                   # level with Kai, shadowing his drop
+        return (-3.6, 20.5 + .9 * drop)
+    if t < CHECK1:                                   # short check run toward the ball (facing the camera)
+        k = ease_in_out((t - CHECK0) / (CHECK1 - CHECK0))
+        return (lerp(-3.6, -3.0, k), lerp(21.4, 19.2, k))
+    if t < GO:
+        return (-3.0, 19.2)
+    dt = min(t - GO, 1.6)                            # sprint in behind
+    return (lerp(-3.0, -2.4, dt / 1.6), 19.2 + 3.3 * dt)
+
+
+def leo_look(t):
+    """sprite args for Leo in the build-up: run cycle only while he moves"""
+    if CHECK0 <= t < CHECK1:
+        return dict(view="front", pose="run", phase=t * 2.8)
+    if t >= GO:
+        return dict(view="back", pose="run", phase=t * 2.8)
+    return dict(view="back", pose="ready", look=1)
 PASS = arc((4.55, 16.95, .1), (-2.2, 24.6, .1), apex=.0, n=40)
 
 
@@ -362,15 +383,14 @@ def build(t, u, cx=360, cy=640, z=1.0, freeze=False):
     yx, yz = P["you"]
     kicking = PASS_T - .25 <= t < PASS_T + .35
     if t < PASS_T or freeze:
-        ball = (yx + .35, yz + (.85 if freeze or t > PASS_T - .5 else touch(t, .55, .3, .4)), .11)
+        ball = (4.55, 16.95 if freeze or t > PASS_T - .7 else 16.2, .11)          # still at YOU's foot
     else:
         ball = at(PASS, pass_a(t))
-    leo_pose = "run" if t > 17.5 else "stand"
     acts = [(*P["dante"], dante(pose="ready"), 0, 1.6),
             (*P["kai"], kai(pose="run" if 13.6 < t < 15.4 or PASS_T - .45 < t < PASS_T + .2 else "ready", phase=t * 2.4, look=1 if t < PASS_T - .5 else 0), 0, 1.6),
-            (*P["leo"], leo(view="back", pose=leo_pose, phase=t * 2.8, look=1 if t < 17.5 else 0), 0, 1.6),
-            (yx, yz, you(view="back", pose="kickL" if kicking else ("stand" if freeze else "run"), phase=t * 1.6), 0, 1.6),
-            (*P["ref"], ref(pose="run", phase=t * 1.6), 0, 1.6),
+            (*P["leo"], leo(**leo_look(t)), 0, 1.6),
+            (yx, yz, you(view="back", pose="kickL" if kicking else ("run" if PASS_T - .7 <= t < PASS_T - .25 and not freeze else "stand"), phase=t * 2.8, look=-1 if 11 < t < 20 and int(t / 1.5) % 2 else 0), 0, 1.6),
+            (*P["ref"], ref(pose="stand"), 0, 1.6),
             (ball[0], ball[1], "ball", ball[2], 0)]
     actors(img, c, acts)
     return img, c, P
@@ -557,8 +577,8 @@ def s08_real(t, u, T):
     """Leo stops and looks back at YOU · YOU looks at Kai · Kai, calm, facing YOU, jogging back: 'I waited for you.'"""
     if u < 1.8:
         img, c = world(-1.0, 1.7, 470, 19.0)
-        lz = 8.6 - .3 * clamp(u / .6)
-        actors(img, c, [(-2.6, lz, leo(pose="stand" if u > .6 else "run", phase=t * 2, mouth="sad"), 0, 1.6),
+        lz = 8.3
+        actors(img, c, [(-2.6, lz, leo(pose="stand", mouth="sad"), 0, 1.6),
                         (-0.2, 18.2, dante(pose="ready"), 0, 1.6),
                         (-2.0, 14.5, "ball", .11, 0)])
         return zcam(img, 1.0 + .03 * u, 360, 700)
@@ -605,11 +625,11 @@ def s10_last(t, u, T):
         img, c = tv(.0)
         pz = lerp(12.5, 13.3, clamp(u / 1))
         acts = [(0.0, 25.0, dante(pose="catch" if u > 1.45 else "ready"), 0, 1.6),
-                (-0.4, 18.6, kai(pose="run", phase=t * 3), 0, 1.6),
-                (-3.0, 15.0 + 1.0 * u, leo(view="back", pose="kickL" if .95 < u < 1.2 else "run", phase=t * 2.8), 0, 1.6),
+                (-0.4, 18.6, kai(pose="ready"), 0, 1.6),
+                (-3.0, 14.4 + 2.4 * min(u, 1.0), leo(view="back", pose="kickL" if .95 < u < 1.2 else ("run" if u < .95 else "stand"), phase=t * 2.8), 0, 1.6),
                 (2.6, pz, you(view="back", pose="kickL" if u < .3 else "stand"), 0, 1.6)]
-        p1 = arc((2.95, pz + .85, .1), (-2.6, 16.2, .1), apex=0, n=20)
-        p2 = arc((-2.6, 16.2, .1), (0.0, 24.8, 1.1), apex=.4, n=20)
+        p1 = arc((2.95, pz + .85, .1), (-2.6, 16.6, .1), apex=0, n=20)
+        p2 = arc((-2.6, 17.1, .1), (0.0, 24.8, 1.1), apex=.4, n=20)
         if u < .9:
             b = at(p1, clamp(u / .7))
         else:
