@@ -36,7 +36,9 @@ steps = [d(build_ball(7 + i / FPS), build_ball(7 + (i + 1) / FPS)) for i in rang
 assert max(steps) < .6, max(steps)
 print(f"  ok  build-up + pass: biggest ball move per frame {max(steps):.2f} m (no teleport)")
 # the pass ends at Leo's feet; s08 starts from there
-near(E.at(E.PASS, 1.0)[:2], E.BALL_AFTER, .05, "pass end = ball at Leo's feet in s08")
+near(E.at(E.PASS, 1.0)[:2], E.BALL_AFTER, .05, "pass end = where the ball lies in s08")
+assert E.BALL_AFTER[1] > E.LEO_AFTER[1], "the over-hit pass runs past Leo (he never controls it)"
+print(f"  ok  the pass runs {E.BALL_AFTER[1] - E.LEO_AFTER[1]:.2f} m past Leo, nobody touches it before Dante")
 near(E.leo_xz(40.0, 1.0), E.LEO_AFTER, .05, "Leo after his run = Leo in s08")
 near(E.setup(30.0)["kai"], E.KAI_AFTER, .01, "Kai after the trap = Kai in s08")
 # s08: Dante walks out, lifts the ball where it lies (inside his box: goal line 26, box 11 m deep)
@@ -47,6 +49,10 @@ sx, sz = E.offence_spot()
 b0 = E.s09_ball(0.0)
 near(b0[:2], (E.dante_carry_pos()[0], E.dante_carry_pos()[1] - .25), .01, "s09 opens with the ball in Dante's hands (s08 end)")
 near(E.s09_ball(.5)[:2], (sx, sz), .01, "ball put down on the offence spot")
+assert all(E.s09_ball(u / 100)[:2] == (sx, sz) for u in range(35, int(E.FK_A0 * 100))), "ball moves before the kick"
+print("  ok  the ball stays still on the spot until Dante kicks it")
+dc = E.dante_carry_pos()
+near(dc, (sx, sz), .5, "Dante stands right beside the ball when he kicks it")
 # s09: every frame of the ball, no teleport
 pts = [E.s09_ball(i / FPS) for i in range(3 * FPS + 1)]
 st = [d(pts[i], pts[i + 1]) for i in range(len(pts) - 1)]
@@ -54,7 +60,12 @@ print(f"  ok  s09 ball: biggest move per frame {max(st):.2f} m (no teleport)")
 assert max(st) < .6
 near(E.s09_ball(E.FK_A1)[:2], E.FK_RX, .01, "free kick reaches Kai's first touch")
 near(E.s09_ball(E.TACKLE_U)[:2], E.FK_RX, .01, "YOU's poke takes it off Kai's foot")
-near(E.YOU_TACKLE, E.FK_RX, 1.0, "YOU is at the ball when he pokes it")
+near(E.YOU_TACKLE, E.FK_RX, .6, "YOU is at the ball when he pokes it")
+near(E.KAI_RX, E.FK_RX, .55, "Kai is at the ball when it reaches him")
+assert E.FK_RX[0] < E.YOU_TACKLE[0], "the ball is on YOU's screen-left -> left-leg poke (kickL)"
+assert E.FK_RX[1] > E.KAI_RX[1], "the ball arrives on Dante's side of Kai (he faces it)"
+assert d(E.KAI_RX, E.YOU_TACKLE) > .8, "Kai and YOU do not overlap"
+assert E.LOOSE_END[0] > E.YOU_END[0], "the controlled ball is on YOU's screen-right -> right-leg touch (kick)"
 near(E.s09_ball(3.0)[:2], E.LOOSE_END, .01, "loose ball stops where YOU controls it")
 near(E.YOU_END, E.LOOSE_END, .6, "YOU stands at the ball at the end of s09")
 # s09 end = s10 opening (s10 part A camera: local z = broadcast z - 11)
