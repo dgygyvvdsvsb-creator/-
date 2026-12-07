@@ -1,4 +1,4 @@
-# EP17 — publish plan (ready, waiting for the voice-over)
+# EP17 — publish plan (voiced, draft ready, waiting for the creator's go)
 
 Video to upload: the voiced cut (not yet made). Current picture lock: `out/EP17_novoice_v6.mp4` (57 s, 1080×1920).
 Planned time: 22:00 Berlin, the day after EP16 (daily, no gaps). Same as EP16: YouTube public, category 17 (Sports);
@@ -36,6 +36,7 @@ Pinned comment: `1️⃣ YES — trust was worth it  /  2️⃣ NO — should ha
 4. `vidiq_social_post_publish` only after the creator says go.
 
 ## Prepared 2026-12-07
-- vidIQ uploads: TikTok `e6536acf-cb4d-4bf6-9dc8-a5a8c218f438`, YouTube `ac24de0c-2393-4c38-88e6-5dd107bb66ce`.
-- Draft post `c7d04c6b-7efd-4ea3-a4d8-5d4b72a9922e` (revision `6897afdc-c3684e5c`), both destinations ready, planned 22:00 Berlin.
+- vidIQ uploads (v2, with the fist bump): TikTok `a41e3da1-7f25-49a3-9457-0b6eb906db94`, YouTube `da4148e1-007e-43e4-b9b6-f43230bf1f69`.
+  (Old v1 uploads, no longer used: TikTok `e6536acf-…`, YouTube `ac24de0c-…`.)
+- Draft post `c7d04c6b-7efd-4ea3-a4d8-5d4b72a9922e` (revision `8177f7d4-9144fcb9`), both destinations ready, planned 22:00 Berlin.
 - NOT published: waiting for the creator's go.
