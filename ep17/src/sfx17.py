@@ -103,11 +103,11 @@ def crowd(d):
 # ---------------------------------------------------------------- crowd bed: tense, swells at the pass, groans at the flag, hushed at VAR
 bed = crowd(E.TOTAL + 1)
 t = np.arange(len(bed)) / SR
-lvl = np.interp(t, [0, 3, 7, 11, 16, 21.0, 21.8, 22.6, 23.3, 25, 29, 35, 38.5, 40.6, 42, 46, 99],
-                   [.25, .45, .5, .4, .45, .6, .9, .95, .55, .15, .35, .45, .6, .9, .3, 0, 0])
+lvl = np.interp(t, [0, 3, 7, 11, 16, 21.0, 21.8, 22.6, 23.3, 25, 29, 35, 36.5, 38.5, 39.0, 40.6, 42, 46, 99],
+                   [.25, .45, .5, .4, .45, .6, .9, .95, .55, .15, .35, .45, .6, .95, .5, .7, .3, 0, 0])
 fx[:len(bed)] += (bed[:N] * lvl[:N] * .5).astype(np.float32)
 put(fx, 22.75, crowd(1.4) * np.linspace(1, 0, int(1.4 * SR)) ** 1.5, .9)          # groan at the flag
-put(fx, 40.7, crowd(1.6) * np.linspace(1, 0, int(1.6 * SR)) ** 1.2, .7)           # sigh at full time
+put(fx, 39.1, crowd(1.6) * np.linspace(1, 0, int(1.6 * SR)) ** 1.2, .8)           # groan: Dante holds it
 
 for a, b, bpm in ((0, 3, 80), (16, 21, 112), (25, 29, 70), (48, 51, 66)):
     x = a
@@ -130,14 +130,12 @@ put(fx, 23.45, whistle(.55), 1.0)                                # whistle
 put(fx, 24.25, whistle(.3), .8)                                  # arm up
 put(fx, 25.2, ping(1320), .5); put(fx, 25.45, ping(1320), .5)    # VAR beeps
 put(fx, 27.2, stamp(), 1.0); put(fx, 27.2, boom(), .6)           # OFFSIDE
-put(fx, 35.0, touch(), .6); put(fx, 35.8, touch(), .5)           # free kick short, Kai's first touch
-for x in np.arange(36.2, 37.6, .45):
-    put(fx, x, touch(), .3)                                      # Kai rolling it under his sole
-put(fx, 37.66, touch(), .9); put(fx, 37.66, whoosh(.3), .5)      # YOU pokes it away
-put(fx, 38.55, kick(), .6)                                       # last pass
-put(fx, 39.45, kick(), 1.0)                                      # Leo's shot
-put(fx, 40.0, catch(), 1.1)                                      # Dante holds it
-put(fx, 40.6, whistle(.35), 1.0); put(fx, 41.05, whistle(.35), 1.0); put(fx, 41.5, whistle(1.0), 1.0)   # full time
+put(fx, 35.1, kick(), .5); put(fx, 35.2, whoosh(1.2), .5)       # Dante's long kick, the ball in the air
+put(fx, 36.45, touch(), 1.0)                                     # it drops to YOU: first touch
+put(fx, 36.9, kick(), .7)                                        # the last pass
+put(fx, 38.5, kick(), 1.0); put(fx, 38.52, whoosh(.5), .7)       # Leo's shot
+put(fx, 39.05, catch(), 1.2)                                     # Dante holds it
+put(fx, 40.7, whistle(.35), 1.0); put(fx, 41.1, whistle(.35), 1.0); put(fx, 41.5, whistle(.9), 1.0)   # full time
 put(fx, 40.9, boom(), .6)                                        # YOU AND LEO LOSE
 for k in range(9):
     put(fx, 42.8 + k * .155, tone(1500 - 60 * k, .05, .02), .35)  # YOU's rank ticking down

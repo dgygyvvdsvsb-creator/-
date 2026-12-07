@@ -13,8 +13,8 @@ Offside: Kai (defender) is the second-last opponent and Dante (keeper) the last.
 | 6 | 21.0–25.0 | YOU PLAY IT— KAI STEPS UP. | SLOW-MO close: yellow line moves with Kai, contact, Leo past it (red zone); flag; whistle; referee's arm up |
 | 7 | 25.0–29.0 | (stamp) OFFSIDE. | VAR freeze on contact: yellow line on Kai, red on Leo |
 | 8 | 29.0–35.0 | KAI: "I DIDN'T CHASE HIM. I WAITED FOR YOU." | Leo looks back; YOU's face; Kai calm, facing YOU |
-| 9 | 35.0–38.5 | THEY KILL THE CLOCK… YOU WIN IT BACK. | free kick short; Kai shields; YOU pokes it away; 90+3 |
-| 10 | 38.5–42.0 | ONE LAST PASS. LEO SHOOTS— DANTE HOLDS IT. FULL TIME. | onside pass, shot, catch; final whistle; YOU AND LEO LOSE · 0–1 |
+| 9 | 35.0–38.2 | DANTE KICKS IT LONG… IT DROPS TO YOU. LEO IS LEVEL. ONE LAST PASS. | long clearance drops to YOU; low behind YOU: Leo & Kai on one green line (onside), YOU passes |
+| 10 | 38.2–42.0 | LEO SHOOTS— DANTE HOLDS IT. FULL TIME. | behind Leo: shot, Dante catches at his chest; Dante close-up with the ball; final whistle, YOU AND LEO LOSE · 0–1 |
 | 11 | 42.0–48.0 | YOU DROP TO ONE HUNDRED EIGHT. LEO TO FORTY-SIX. | #99 → #108, #40 → #46 |
 | 12 | 48.0–51.0 | LEO: "WE LOST. BUT YOU PASSED TO ME. FIRST TIME YOU REALLY TRUSTED ME." | Leo walks up, close-up, fist bump; TRUST — FIRST STEP |
 | 13 | 51.0–60.0 | WHAT NOW? A — TOGETHER. B — ALONE. COMMENT A OR B. | vote screen |
