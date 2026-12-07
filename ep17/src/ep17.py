@@ -20,24 +20,24 @@ W_, Y_, G_, R_, B_, T_ = (250, 250, 250), C_Y, C_G, C_R, C_B, (60, 210, 190)
 GREEN, PURPLE, WHITE, BLK = (40, 168, 74), (130, 70, 200), (245, 245, 250), (34, 34, 42)
 NAVY = (14, 20, 50)
 REFK = (28, 28, 32)
-G = 34.0                       # their goal line in the broadcast shots (camera at Z=0, high in the stand)
+G = 26.0                       # their goal line in the broadcast shots (camera at Z=0, high in the stand)
 
 # ------------------------------------------------------------------ script  (start, end, text with / chunks, key words, key colour)
 LINES = [
-    (0.0, 3.5, "", set(), Y_),                                                   # YOU CHOSE TRUST stamp speaks
-    (3.5, 7.0, "DANTE GETS A FINGERTIP. / IT COMES BACK / TO YOU.", {"FINGERTIP.", "YOU."}, R_),
+    (0.0, 3.0, "", set(), Y_),                                                   # YOU CHOSE TRUST stamp speaks
+    (3.0, 7.0, "DANTE GETS A FINGERTIP. / IT COMES BACK / TO YOU.", {"FINGERTIP.", "YOU."}, R_),
     (7.0, 11.0, "TWO AGAINST TWO. / LAST CHANCE.", {"TWO.", "LAST"}, Y_),
-    (11.0, 17.0, "KAI SEES YOU / LOOKING FOR LEO… / SO HE LEAVES THE LANE OPEN. / ON PURPOSE.", {"KAI", "LEO…", "OPEN.", "PURPOSE."}, R_),
-    (17.0, 22.0, "LAST TIME / YOU WENT ALONE. / THIS TIME… / YOU TRUST HIM.", {"ALONE.", "TRUST"}, T_),
-    (22.0, 25.0, "YOU PLAY IT— / KAI STEPS UP.", {"PLAY", "UP."}, R_),
+    (11.0, 16.0, "KAI SEES YOU / LOOKING FOR LEO… / SO HE DROPS BACK. / THE PASS LOOKS SAFE.", {"KAI", "LEO…", "BACK.", "SAFE."}, R_),
+    (16.0, 21.0, "LAST TIME / YOU WENT ALONE. / THIS TIME… / YOU TRUST HIM.", {"ALONE.", "TRUST"}, T_),
+    (21.0, 25.0, "YOU PLAY IT— / KAI STEPS UP.", {"PLAY", "UP."}, R_),
     (25.0, 29.0, "", set(), R_),                                                 # VAR + OFFSIDE stamp
     (29.0, 35.0, "KAI: / \"I DIDN'T CHASE HIM. / I WAITED FOR YOU.\"", {"KAI:", "WAITED", "YOU.\""}, R_),
     (35.0, 38.5, "THEY KILL THE CLOCK… / YOU WIN IT BACK.", {"CLOCK…", "BACK."}, R_),
     (38.5, 42.0, "ONE LAST PASS. / LEO SHOOTS— / DANTE HOLDS IT. / FULL TIME.", {"PASS.", "HOLDS", "FULL"}, R_),
-    (42.0, 48.0, "YOU DROP TO FIFTY-SEVEN. / LEO TO SEVENTY-ONE.", {"FIFTY-SEVEN.", "SEVENTY-ONE."}, R_),
-    (48.0, 54.0, "LEO: / \"WE LOST. / BUT YOU PASSED TO ME. / FIRST TIME / YOU REALLY TRUSTED ME.\"", {"LEO:", "PASSED", "TRUSTED"}, T_),
-    (54.0, 57.0, "", set(), Y_),                                                 # TO BE CONTINUED
-    (57.0, 64.0, "A — TOGETHER. / B — ALONE. / COMMENT A OR B.", {"TOGETHER.", "ALONE.", "A", "B."}, Y_),
+    (42.0, 48.0, "YOU DROP TO ONE HUNDRED EIGHT. / LEO TO FORTY-SIX.", {"EIGHT.", "FORTY-SIX."}, R_),
+    (48.0, 51.0, "LEO: / \"WE LOST. / BUT YOU PASSED TO ME. / FIRST TIME / YOU REALLY TRUSTED ME.\"", {"LEO:", "PASSED", "TRUSTED"}, T_),
+    (51.0, 60.0, "WHAT NOW? / A — TOGETHER. / B — ALONE. / COMMENT A OR B.", {"NOW?", "TOGETHER.", "ALONE.", "A", "B."}, Y_),
+    (60.0, 64.0, "", set(), Y_),                                                 # TO BE CONTINUED
 ]
 PLAN_END, TOTAL = 64.0, 67.0
 
@@ -58,6 +58,21 @@ def dante(**kw):
 
 def kai(**kw):
     return person(Kit(PURPLE, BLK, PURPLE, 1), skin="light", hair="blond", style="spiky", **kw)
+
+
+def ref_signal(up=True):
+    """referee facing the camera, whistle in his mouth, ONE arm straight up (offside / indirect free kick signal)"""
+    base = ref(pose="stand", mouth="open")
+    if not up:
+        return base
+    out = base.copy()
+    d = ImageDraw.Draw(out)
+    d.rectangle([18, 20, 23, 29], fill=(0, 0, 0, 0))            # take the hanging right arm away
+    d.line([(18, 19), (18, 29)], fill=OL)                         # close the torso edge
+    d.rectangle([18, 1, 21, 20], fill=OL)                         # the raised arm: outline …
+    d.rectangle([19, 5, 20, 19], fill=REFK)                       # … black sleeve …
+    d.rectangle([19, 2, 20, 4], fill=(205, 150, 110))             # … hand at the top
+    return out
 
 
 def ref(**kw):
@@ -300,18 +315,18 @@ def s02_save(t, u, T):
         return zcam(img, lerp(1.35, 1.1, ease_out(clamp(u / 1.0))), x, y, dx=sh[0], dy=sh[1])
     v = u - 1.5
     img, c = tv(1.5)
-    br = arc((6.5, 28.0, .1), (3.6, 15.3, .1), apex=0, n=20)
+    br = arc((6.2, 22.5, .1), (4.5, 16.0, .1), apex=0, n=20)
     a = ease_out(clamp(v / 1.7))
     bx, bz, _ = at(br, a)
-    hz = lerp(20.5, 15.0, ease_out(clamp(v / 1.8)))
-    hx = lerp(2.0, 3.4, clamp(v / 1.8))
+    hz = lerp(20.0, 15.6, ease_out(clamp(v / 1.8)))
+    hx = lerp(3.0, 4.2, clamp(v / 1.8))
     view = "front" if v < 1.8 else "back"
-    acts = [(0.0, 33.2, dante(pose="ready"), 0, 1.6),
-            (-1.4, 25.0, kai(pose="run", phase=t * 2.6), 0, 1.6),
-            (-4.0, 25.5, leo(pose="run", phase=t * 2.6), 0, 1.6),
+    acts = [(0.0, 25.2, dante(pose="ready"), 0, 1.6),
+            (-1.4, 20.6, kai(pose="run", phase=t * 2.6), 0, 1.6),
+            (-3.6, 20.8, leo(pose="run", phase=t * 2.6), 0, 1.6),
             (hx, hz, you(view=view, pose="run" if v < 1.8 else "stand", phase=t * 2.8), 0, 1.6),
             (bx, bz if v < 1.8 else hz + .35, "ball", .11, 0)]
-    acts.append((7.5, 27.0, ref(pose="run", phase=t * 2), 0, 1.6))
+    acts.append((5.4, 22.0, ref(pose="run", phase=t * 2), 0, 1.6))
     actors(img, c, acts)
     if v > 1.7:
         pass                                   # no labels over players (user rule)
@@ -321,20 +336,20 @@ def s02_save(t, u, T):
 # ------------------------------------------------------------------ the 2v2 build-up (one continuous geometry, s03–s07)
 def setup(t):
     """positions on the broadcast pitch from 7 s to 25 s: returns dict of (X,Z)"""
-    # Kai: level with Leo, then drifts toward YOU (opens the lane), then STEPS UP at the pass
-    drift = ease_in_out(clamp((t - 12.5) / 2.5))
-    step = ease_out(clamp((t - 22.05) / .4))
-    kai_ = (lerp(-1.6, 0.9, drift), 23.2 - 1.7 * step)
-    # Leo: holds level with Kai, starts his run at 17.5
-    run = clamp((t - 17.5) / 7.5)
-    leo_ = (lerp(-4.4, -3.6, run), 23.2 + 6.0 * run ** 1.1)
-    # YOU: carries it slowly toward the box, plays the pass at 22.3
-    you_ = (3.4, 15.0 + .55 * clamp((t - 7) / 15.3))
-    return {"kai": kai_, "leo": leo_, "you": you_, "dante": (0.0, 33.2), "ref": (5.6, 25.5)}
+    # Kai: level with Leo, DROPS BACK to invite the pass, then STEPS UP just as the pass is struck
+    drop = ease_in_out(clamp((t - 13.6) / 1.8))
+    step = ease_out(clamp((t - (PASS_T - .45)) / .4))
+    kai_ = (lerp(-1.4, -0.6, drop), 20.5 + .9 * drop - 2.0 * step)
+    # Leo: times his run along Kai's line (onside), then bursts beyond as the pass is played
+    burst = clamp((t - (PASS_T - .5)) / 1.6)
+    leo_ = (lerp(-3.6, -2.6, clamp((t - 16.3) / 5.0)), 20.5 + .9 * drop + 3.0 * burst)
+    # YOU: on the ball at the right side of the box, carries it a little, plays the pass at PASS_T
+    you_ = (4.2, 15.6 + .5 * clamp((t - 7) / (PASS_T - 7)))
+    return {"kai": kai_, "leo": leo_, "you": you_, "dante": (0.0, 25.2), "ref": (-6.5, 17.5)}
 
 
-PASS_T = 22.3                                       # contact frame
-PASS = arc((3.75, 15.85, .1), (-3.9, 30.5, .1), apex=.0, n=40)
+PASS_T = 21.3                                       # contact frame
+PASS = arc((4.55, 16.95, .1), (-2.2, 24.6, .1), apex=.0, n=40)
 
 
 def pass_a(t):
@@ -352,7 +367,7 @@ def build(t, u, cx=360, cy=640, z=1.0, freeze=False):
         ball = at(PASS, pass_a(t))
     leo_pose = "run" if t > 17.5 else "stand"
     acts = [(*P["dante"], dante(pose="ready"), 0, 1.6),
-            (*P["kai"], kai(pose="run" if 12.5 < t < 15 or 22.05 < t < 22.6 else "ready", phase=t * 2.4, look=1 if t < 22 else 0), 0, 1.6),
+            (*P["kai"], kai(pose="run" if 13.6 < t < 15.4 or PASS_T - .45 < t < PASS_T + .2 else "ready", phase=t * 2.4, look=1 if t < PASS_T - .5 else 0), 0, 1.6),
             (*P["leo"], leo(view="back", pose=leo_pose, phase=t * 2.8, look=1 if t < 17.5 else 0), 0, 1.6),
             (yx, yz, you(view="back", pose="kickL" if kicking else ("stand" if freeze else "run"), phase=t * 1.6), 0, 1.6),
             (*P["ref"], ref(pose="run", phase=t * 1.6), 0, 1.6),
@@ -394,8 +409,8 @@ def s04_kai(t, u, T):
         def arrow(im, x=x, y=y):
             x, y = tp(x, y)
             d = ImageDraw.Draw(im)
-            d.line([(x - 30, y - 30), (x + 50, y - 30)], fill=R_, width=7)
-            d.polygon([(x + 62, y - 30), (x + 44, y - 42), (x + 44, y - 18)], fill=R_)
+            d.line([(x, y - 10), (x, y - 60)], fill=R_, width=7)
+            d.polygon([(x, y - 74), (x - 12, y - 54), (x + 12, y - 54)], fill=R_)
         ui(arrow)
     if u > 3.8:
         x, y = c.p(-1.0, 19.5, .1)
@@ -431,21 +446,42 @@ def s05_choice(t, u, T):
 
 
 def s06_trap(t, u, T):
-    """contact → Kai steps up one stride, Leo is caught beyond him; flag up (insert), whistle (insert)"""
-    if u < 1.15:
-        img, c, P = build(t, u)
-        if u > .05:
-            x, y = c.p(*P["kai"], 2.4)
+    """SLOW MOTION, close: Kai steps up one stride as the pass is struck — the yellow line moves with him, Leo is past it.
+    then: flag up (insert), whistle (insert), the referee's arm up (insert)"""
+    if u < 1.7:
+        tt = PASS_T - .55 + u * 1.3 / 1.7                  # 1.3 s of play stretched over 1.7 s; contact at u ≈ .72
+        img, c, P = build(tt, u)
+        kz = P["kai"][1] - .15                             # Kai's back foot: the offside line follows him
+        lz = P["leo"][1] + .25
+        ov = Image.new("RGBA", img.size, (0, 0, 0, 0))
+        d = ImageDraw.Draw(ov)
+        after = tt >= PASS_T
+        if after and lz > kz:
+            d.polygon([c.p(-9, kz), c.p(9, kz), c.p(9, lz), c.p(-9, lz)], fill=(240, 80, 80, 70))
+            d.line([c.p(-9, lz), c.p(9, lz)], fill=(240, 80, 80, 235), width=5)
+        d.line([c.p(-9, kz), c.p(9, kz)], fill=(250, 206, 40, 235), width=6)
+        img.alpha_composite(ov)
+        actors(img, c, [(*P["kai"], kai(pose="run" if tt < PASS_T + .2 else "ready", phase=tt * 2.4), 0, 1.6),
+                        (*P["leo"], leo(view="back", pose="run", phase=tt * 2.8), 0, 1.6)])
+        if PASS_T <= tt < PASS_T + .35:                    # the contact
+            x, y = c.p(P["you"][0] + .35, P["you"][1] + .85, .1)
+            impact_lines(img, x, y, PASS_T, tt, 12)
+        x, y = c.p(*P["kai"], 1.0)
 
-            def up(im, x=x, y=y):
-                x, y = tp(x, y)
-                d = ImageDraw.Draw(im)
-                d.line([(x, y + 10), (x, y - 50)], fill=R_, width=8)
-                d.polygon([(x, y - 66), (x - 14, y - 44), (x + 14, y - 44)], fill=R_)
-            ui(up)
-            pass                                   # no labels over players (user rule)
-        return zcam(img, 1.4 + .05 * u, 360, 700)
-    if u < 2.0:                                          # assistant referee on the touchline, flag up
+        def down(im, x=x, y=y, k=clamp((tt - (PASS_T - .5)) / .5)):
+            if k <= 0 or tt > PASS_T + .5:
+                return
+            x, y = tp(x, y)
+            d = ImageDraw.Draw(im)
+            x += 46
+            d.line([(x, y - 20), (x, y + 40)], fill=R_, width=8)
+            d.polygon([(x, y + 58), (x - 14, y + 36), (x + 14, y + 36)], fill=R_)
+        ui(down)
+        if after:
+            ui(lambda im: (ImageDraw.Draw(im).rounded_rectangle([20, 268, 160, 316], 10, fill=(10, 14, 32), outline=W_, width=3),
+                           ImageDraw.Draw(im).text((90, 292), "SLOW-MO", font=font(800, 20), fill=W_, anchor="mm")))
+        return zcam(img, 1.6, 400, 730)
+    if u < 2.4:                                          # assistant referee on the touchline, flag up
         img, c = world(0.0, 1.5, 560, None, goal=False)
         img = blurbg(img, 3, 40)
         sp = ref(pose="stand", look=1)
@@ -453,18 +489,28 @@ def s06_trap(t, u, T):
         big = sp.resize((sp.width * s, sp.height * s), Image.NEAREST)
         img.alpha_composite(big, (360 - big.width // 2 + 80, 1280 - big.height + 200))
         hx, hy = 360 - big.width // 2 + 80 + 3 * s, 1280 - big.height + 200 + (10 + 14) * s
-        flag(img, hx, hy, s, up=ease_out(clamp((u - 1.15) / .3)))
+        flag(img, hx, hy, s, up=ease_out(clamp((u - 1.7) / .3)))
         pass                                   # no labels over players (user rule)
         return zcam(img, 1.0, 360, 640)
+    if u >= 3.2:                                          # referee signals the offence: whistle in, one arm straight up
+        img, c = world(0.0, 1.5, 560, None, goal=False)
+        img = blurbg(img, 4, 60)
+        sp = ref_signal(up=ease_out(clamp((u - 3.2) / .25)) > .5)
+        s_ = 20
+        big = sp.resize((sp.width * s_, sp.height * s_), Image.NEAREST)
+        x0, y0 = 360 - big.width // 2, 1280 - big.height + 120
+        img.alpha_composite(big, (x0, y0))
+        whistle_waves(x0 + 15 * s_, y0 + 15 * s_, clamp((u - 3.2) / .3))
+        return zcam(img, 1.0 + .03 * (u - 3.2), 360, 700)
     img, c = world(0.0, 1.5, 560, None, goal=False)       # referee: whistle
     img = blurbg(img, 4, 60)
     ep6.face_closeup(img, ref(mouth="open"), 34, 360, 1680)
     x, y = 470, 900
     d = ImageDraw.Draw(img)
     d.rounded_rectangle([x - 40, y - 18, x + 30, y + 18], 8, fill=(200, 205, 215), outline=OL, width=5)
-    whistle_waves(x + 30, y, clamp((u - 2.0) / .3))
+    whistle_waves(x + 30, y, clamp((u - 2.4) / .3))
     bars()
-    return zcam(img, 1.0 + .04 * (u - 2.0), 360, 820)
+    return zcam(img, 1.0 + .04 * (u - 2.4), 360, 820)
 
 
 def s07_var(t, u, T):
@@ -557,13 +603,13 @@ def s10_last(t, u, T):
     """one last pass — Leo onside this time — shot, Dante holds it; final whistle; YOU AND LEO LOSE"""
     if u < 2.0:
         img, c = tv(.0)
-        pz = lerp(17.0, 18.0, clamp(u / 1))
-        acts = [(0.0, 33.0, dante(pose="catch" if u > 1.45 else "ready"), 0, 1.6),
-                (-0.4, 25.0, kai(pose="run", phase=t * 3), 0, 1.6),
-                (-3.0, 22.0 + 1.4 * u, leo(view="back", pose="kickL" if .95 < u < 1.2 else "run", phase=t * 2.8), 0, 1.6),
+        pz = lerp(12.5, 13.3, clamp(u / 1))
+        acts = [(0.0, 25.0, dante(pose="catch" if u > 1.45 else "ready"), 0, 1.6),
+                (-0.4, 18.6, kai(pose="run", phase=t * 3), 0, 1.6),
+                (-3.0, 15.0 + 1.0 * u, leo(view="back", pose="kickL" if .95 < u < 1.2 else "run", phase=t * 2.8), 0, 1.6),
                 (2.6, pz, you(view="back", pose="kickL" if u < .3 else "stand"), 0, 1.6)]
-        p1 = arc((2.95, pz + .85, .1), (-2.6, 23.5, .1), apex=0, n=20)
-        p2 = arc((-2.6, 23.5, .1), (0.0, 32.8, 1.1), apex=.4, n=20)
+        p1 = arc((2.95, pz + .85, .1), (-2.6, 16.2, .1), apex=0, n=20)
+        p2 = arc((-2.6, 16.2, .1), (0.0, 24.8, 1.1), apex=.4, n=20)
         if u < .9:
             b = at(p1, clamp(u / .7))
         else:
@@ -573,7 +619,7 @@ def s10_last(t, u, T):
         if u < 1.0:
             pass                                   # no labels over players (user rule)
         if u > 1.5:
-            x, y = c.p(0.0, 33.0, 2.0)
+            x, y = c.p(0.0, 25.0, 2.0)
             pass                                   # no labels over players (user rule)
         return zcam(img, 1.4 + .04 * u, 340, 690)
     img, c = world(0.0, 1.5, 560, None, goal=False)
@@ -615,29 +661,29 @@ def s11_rank(t, u, T):
     ui(lambda im: ImageDraw.Draw(im).text((360, 412), "AFTER THE DEFEAT", font=font(700, 24), fill=W_, anchor="mm"))
     k1 = spring(u - .2, 13, 7)
     if k1 > .5:
-        card(img, 560, you(), "YOU  #0", 50, 57, ease_in_out(clamp((u - .8) / 1.4)), G_)
+        card(img, 560, you(), "YOU  #0", 99, 108, ease_in_out(clamp((u - .8) / 1.4)), G_)
     k2 = spring(u - 1.6, 13, 7)
     if k2 > .5:
-        card(img, 800, leo(), "LEO  #9", 64, 71, ease_in_out(clamp((u - 2.2) / 1.4)), T_)
+        card(img, 800, leo(), "LEO  #9", 40, 46, ease_in_out(clamp((u - 2.2) / 1.4)), T_)
     return img
 
 
 def s12_bond(t, u, T):
     """Leo walks up to YOU and faces him · close-up, a small smile · fist bump; TRUST — FIRST STEP"""
-    if u < 1.8:
+    if u < 0.6:
         img, c = world(0.0, 1.7, 470, 20.0)
-        lz = lerp(8.0, 4.0, ease_out(clamp(u / 1.6)))
-        actors(img, c, [(-0.3, lz, leo(pose="run" if u < 1.5 else "stand", phase=t * 1.6, mouth="flat"), 0, 1.6),
+        lz = lerp(5.2, 4.0, ease_out(clamp(u / .5)))
+        actors(img, c, [(-0.3, lz, leo(pose="run" if u < .45 else "stand", phase=t * 1.6, mouth="flat"), 0, 1.6),
                         (0.6, 2.6, you(view="back", pose="stand"), 0, 1.6)])
         return zcam(img, 1.0 + .03 * u, 360, 700)
-    if u < 4.3:
+    if u < 1.9:
         img, c = world(0.0, 1.7, 470, 20.0)
         img = blurbg(img, 5, 90)
-        m = "smile" if (u > 3.0 and int(u * 6) % 2) else ("open" if int(u * 6) % 2 else "flat")
+        m = "smile" if (u > 1.3 and int(u * 6) % 2) else ("open" if int(u * 6) % 2 else "flat")
         ep6.face_closeup(img, leo(mouth=m, gloves=True), int(32 + 1.2 * u), 360, 1680)
         bars()
         return zcam(img, 1.0 + .02 * u, 360, 820)
-    v = u - 4.3
+    v = u - 1.9
     img, c = world(0.0, 1.6, 500, 20.0)
     actors(img, c, [(-0.75, 3.4, leo(pose="stand", mouth="smile", look=1), 0, 1.6),
                     (0.75, 3.4, you(pose="stand", mouth="smile", look=-1), 0, 1.6)])
@@ -648,7 +694,7 @@ def s12_bond(t, u, T):
         fx = x + s * lerp(70, 16, min(1, k))
         d.rounded_rectangle([fx - 16, y - 14, fx + 16, y + 14], 6, fill=(205, 150, 110) if s < 0 else (240, 196, 160), outline=OL, width=4)
     if k > .8:
-        impact_lines(img, x, y, 4.45, u, 10)
+        impact_lines(img, x, y, 2.05, u, 10)
     plate("TRUST — FIRST STEP", T_, spring(v - .35, 13, 7), 1010, 42, sub="LOST THE MATCH. GAINED A PARTNER.")
     return zcam(img, 1.05, 360, 760)
 
@@ -678,7 +724,7 @@ def mini(kind):
 def s14_vote(t, u, T):
     img = ep6.navy_bg().convert("RGBA")
     ui(lambda im: (ImageDraw.Draw(im).text((360, 318), "YOU CHOSE TRUST.", font=font(800, 38), fill=T_, anchor="mm"),
-                   ImageDraw.Draw(im).text((360, 364), "IT COST YOU THE MATCH.", font=font(700, 24), fill=W_, anchor="mm")))
+                   ImageDraw.Draw(im).text((360, 364), "IT COST YOU THE MATCH. WHAT NOW?", font=font(700, 24), fill=W_, anchor="mm")))
     for i, (x, kind, title, col, s1, s2) in enumerate(((200, "A", "A — TOGETHER", T_, "LEARN LEO'S RUNS.", "BEAT THE TRAP TOGETHER."),
                                                        (520, "B", "B — ALONE", Y_, "NEVER PASS AGAIN.", "WIN IT YOURSELF."))):
         k = spring(u - i * .15, 13, 7)
@@ -720,7 +766,7 @@ def s_outro(t, u, T):
 
 
 SCENE_FNS = [s01_trust, s02_save, s03_2v2, s04_kai, s05_choice, s06_trap, s07_var, s08_real, s09_price, s10_last,
-             s11_rank, s12_bond, s13_black, s14_vote]
+             s11_rank, s12_bond, s14_vote, s13_black]
 SCENES = [(a, b - a, f) for (a, b, *_), f in zip(LINES, SCENE_FNS)] + [(PLAN_END, TOTAL - PLAN_END, s_outro)]
 UI_SCENES = {s01_trust, s07_var, s11_rank, s13_black, s14_vote, s_outro}
 NO_CLOCK = {s01_trust, s11_rank, s13_black, s14_vote, s_outro, s12_bond}
@@ -764,7 +810,7 @@ def _render(t):
     UI.clear()
     VIEW[:] = [1.0, 360.0, 640.0]
     img = fn(t, u, T).convert("RGB")
-    if fn not in NO_CLOCK and t < PLAN_END and not (fn in (s06_trap, s10_last) and u > 1.15):
+    if fn not in NO_CLOCK and t < PLAN_END and not ((fn is s06_trap and u > 1.7) or (fn is s10_last and u > 2.0)):
         clock(t)
     return i, fn, u, T, img
 
@@ -796,10 +842,10 @@ def frame(t):
     return img.convert("RGB")
 
 
-MULTI = {s02_save: [.15, .85], s03_2v2: [.75], s04_kai: [.2, .85], s05_choice: [.15, .48, .85], s06_trap: [.12, .2, .55, .85],
+MULTI = {s02_save: [.15, .85], s03_2v2: [.75], s04_kai: [.2, .85], s05_choice: [.15, .48, .85], s06_trap: [.05, .17, .3, .52, .7, .9],
          s07_var: [.35, .9], s08_real: [.15, .4, .8], s09_price: [.3, .65, .95], s10_last: [.2, .4, .9],
-         s11_rank: [.85], s12_bond: [.15, .5, .9], s14_vote: [.8]}
-NOTE = {0: "YOU CHOSE TRUST.", 6: "VAR CHECK — OFFSIDE", 12: "TO BE CONTINUED..."}
+         s11_rank: [.85], s12_bond: [.1, .45, .85], s14_vote: [.8]}
+NOTE = {0: "YOU CHOSE TRUST.", 6: "VAR CHECK — OFFSIDE", 13: "TO BE CONTINUED..."}
 
 
 def storyboard(out):
