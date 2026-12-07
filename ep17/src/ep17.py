@@ -398,15 +398,26 @@ def pass_a(t):
     return clamp((t - PASS_T) / 1.3)
 
 
-def build(t, u, cx=360, cy=640, z=1.0, freeze=False):
-    img, c = tv(.4)
+VAR_OFF = 7.0                                       # the VAR / slow-mo camera: same play, nearer and higher, so the depth gap reads
+
+
+def var_cam():
+    return world(1.0, 11.0, 30, G - VAR_OFF, stadium=False)
+
+
+def build(t, u, cx=360, cy=640, z=1.0, freeze=False, near=False):
+    img, c = var_cam() if near else tv(.4)
     P = setup(t)
+    if near:
+        P = {k: (v[0], v[1] - VAR_OFF) for k, v in P.items()}
     yx, yz = P["you"]
     kicking = PASS_T - .25 <= t < PASS_T + .35
     if t < PASS_T or freeze:
         ball = (4.55, 16.95 if freeze or t > PASS_T - .7 else 16.2, .11)          # still at YOU's foot
     else:
         ball = at(PASS, pass_a(t))
+    if near:
+        ball = (ball[0], ball[1] - VAR_OFF, ball[2])
     acts = [(*P["dante"], dante(pose="ready"), 0, 1.6),
             (*P["kai"], kai(pose="run" if 13.6 < t < 15.4 or PASS_T - .45 < t < PASS_T + .2 else "ready", phase=t * 2.4, look=1 if t < PASS_T - .5 else 0), 0, 1.6),
             (*P["leo"], leo(**leo_look(t)), 0, 1.6),
@@ -491,7 +502,7 @@ def s06_trap(t, u, T):
     then: flag up (insert), whistle (insert), the referee's arm up (insert)"""
     if u < 1.7:
         tt = PASS_T - .55 + u * 1.3 / 1.7                  # 1.3 s of play stretched over 1.7 s; contact at u ≈ .72
-        img, c, P = build(tt, u)
+        img, c, P = build(tt, u, near=True)
         kz = P["kai"][1] - .15                             # Kai's back foot: the offside line follows him
         lz = P["leo"][1] + .25
         ov = Image.new("RGBA", img.size, (0, 0, 0, 0))
@@ -521,7 +532,7 @@ def s06_trap(t, u, T):
         if after:
             ui(lambda im: (ImageDraw.Draw(im).rounded_rectangle([20, 268, 160, 316], 10, fill=(10, 14, 32), outline=W_, width=3),
                            ImageDraw.Draw(im).text((90, 292), "SLOW-MO", font=font(800, 20), fill=W_, anchor="mm")))
-        return zcam(img, 1.6, 400, 730)
+        return zcam(img, 1.0, 360, 640)
     if u < 2.4:                                          # assistant referee on the touchline, flag up
         img, c = world(0.0, 1.5, 560, None, goal=False)
         img = blurbg(img, 3, 40)
@@ -556,7 +567,7 @@ def s06_trap(t, u, T):
 
 def s07_var(t, u, T):
     """VAR: freeze on the contact frame; yellow line through Kai's back foot, red line on Leo; OFFSIDE"""
-    img, c, P = build(PASS_T, 0, freeze=True)
+    img, c, P = build(PASS_T, 0, freeze=True, near=True)
     img = dim(img, .35, (10, 14, 40, 40))
     kz = P["kai"][1] - .15                               # Kai's back foot
     lz = P["leo"][1] + .25                               # Leo's leading foot
@@ -589,8 +600,8 @@ def s07_var(t, u, T):
         dd.rounded_rectangle([20, 268, 190, 316], 10, fill=(10, 14, 32), outline=W_, width=3)
         dd.text((105, 292), "VAR · CHECK", font=font(800, 20), fill=W_, anchor="mm")
     ui(var)
-    stamp("OFFSIDE", R_, spring(u - 2.2, 15, 7), 1010, 80, fg=W_, rot=-5)
-    return zcam(img, 1.4, 340, 690)
+    stamp("OFFSIDE", R_, spring(u - 2.2, 15, 7), 1170, 80, fg=W_, rot=-5)
+    return zcam(img, 1.0, 360, 640)
 
 
 # ------------------------------------------------------------------ after the trap
