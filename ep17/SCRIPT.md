@@ -8,6 +8,9 @@ Offside geometry, from `python3 src/check17.py` (distance from our end; the goal
 - Offence spot / free kick: (-2.72, 21.67).
 - Last pass: Leo level with Kai (onside).
 
+Possession chain (checked frame by frame by `python3 src/check17.py`, ball never moves more than 0.6 m in one frame):
+rebound → YOU (4.55, 16.2) → pass → Leo's feet (-2.2, 24.6) → Dante's hands → put down on the spot → free kick → Kai's first touch (0.6, 18.2) → YOU's poke → loose ball → YOU (1.15, 16.6) → last pass → Leo → shot → Dante's catch.
+
 | # | time | caption / voice | picture |
 |---|---|---|---|
 | 1 | 0–3 | (stamp) YOU CHOSE TRUST. | EP16 freeze, pixel-identical |
@@ -17,8 +20,8 @@ Offside geometry, from `python3 src/check17.py` (distance from our end; the goal
 | 5 | 16–21 | LAST TIME YOU WENT ALONE. THIS TIME… YOU TRUST HIM. | Leo's check run and sprint; NOT THIS TIME flash |
 | 6 | 21–25 | YOU PLAY IT— KAI STEPS UP. | slow-mo trap; flag; whistle; arm up |
 | 7 | 25–29 | (stamp) OFFSIDE. | VAR freeze on contact |
-| 8 | 29–34 | KAI: "I DIDN'T CHASE HIM. I WAITED FOR YOU." | Leo looks back; YOU's face; Kai facing YOU |
-| 9 | 34–37 | FREE KICK FROM WHERE LEO STOOD. DANTE PLAYS IT SHORT… YOU STEAL IT. | ring at the offence spot; Dante plays it short across to Kai (2.4, 19.8); YOU reads it, sprints into the lane and steals it in front of Kai at (0.45, 20.51), left foot; 90+3 |
+| 8 | 29–34 | KAI: "I DIDN'T CHASE HIM. I WAITED FOR YOU." | the pass ended at Leo's feet (-2.2, 24.6); whistle gone, Leo stops and looks back; Dante walks out and picks the ball up (inside his box); YOU's face; Kai comes toward YOU (19.4 → 18.6), behind him Dante carries the ball to the offence spot and Leo backs off to (-3.6, 22.4) |
+| 9 | 34–37 | FREE KICK FROM WHERE LEO STOOD. DANTE PLAYS IT TO KAI… YOU PRESS. YOU WIN IT. | Dante puts the ball down on (-2.72, 21.67) and plays it short to Kai (0.6, 18.2); YOU presses from (4.2, 16.1) and pokes it off Kai's first touch with the foot nearer the ball; the ball runs loose to (1.15, 16.6); YOU gets there first and controls it; Kai recovers to his line (19.0), Leo drifts to (-2.2, 19.8), Dante backs into goal = the exact opening of scene 10; 90+3 |
 | 10 | 37–42 | THIS TIME YOU WAIT. LEO IS LEVEL. PASS. DANTE HOLDS IT. FULL TIME. | yellow→green line; pass; shot; catch; whistle; YOU AND LEO LOSE · FT 0–1 |
 | 11 | 42–46 | YOU DROP TO ONE HUNDRED EIGHT. LEO TO FORTY-SIX. | #99 → #108, #40 → #46 |
 | 12 | 46–51 | LEO: "WE LOST. BUT YOU PASSED TO ME. FIRST TIME YOU REALLY TRUSTED ME." | Leo walks up, close-up, fist bump; TRUST — FIRST STEP |

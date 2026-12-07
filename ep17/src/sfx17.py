@@ -130,11 +130,14 @@ put(fx, 23.45, whistle(.55), 1.0)                                # whistle
 put(fx, 24.25, whistle(.3), .8)                                  # arm up
 put(fx, 25.2, ping(1320), .5); put(fx, 25.45, ping(1320), .5)    # VAR beeps
 put(fx, 27.2, stamp(), 1.0); put(fx, 27.2, boom(), .6)           # OFFSIDE
-put(fx, 34.6, kick(), .6)                                        # Dante plays the free kick short to Kai
-put(fx, 34.7, whoosh(.5), .35)                                   # YOU sprints into the lane
-put(fx, 35.22, kick(), 1.0); put(fx, 35.22, stamp(), .5)         # YOU steals it in front of Kai
-put(fx, 35.3, crowd(1.2) * np.linspace(1, 0, int(1.2 * SR)), .9)  # the crowd jumps
-put(fx, 35.8, touch(), .6); put(fx, 36.4, touch(), .5)           # YOU carries it
+put(fx, 30.35, catch(), .7)                                      # Dante picks the ball up at Leo's feet
+put(fx, 34.3, touch(), .5)                                       # Dante puts it down on the offence spot
+put(fx, 34.75, kick(), .6)                                       # free kick, short to Kai
+put(fx, 34.8, whoosh(.5), .35)                                   # YOU presses
+put(fx, 35.3, touch(), .7)                                       # Kai's first touch
+put(fx, 35.45, kick(), 1.0); put(fx, 35.45, stamp(), .5)         # YOU pokes it away
+put(fx, 35.5, crowd(1.2) * np.linspace(1, 0, int(1.2 * SR)), .9)  # the crowd jumps
+put(fx, 36.35, touch(), .8)                                      # YOU controls the loose ball
 put(fx, 38.2, kick(), .7)                                        # YOU waits, Leo level: the pass
 put(fx, 39.3, kick(), 1.0); put(fx, 39.32, whoosh(.45), .7)      # Leo's shot
 put(fx, 39.8, catch(), 1.2)                                      # Dante holds it

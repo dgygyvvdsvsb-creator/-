@@ -32,7 +32,7 @@ LINES = [
     (21.0, 25.0, "YOU PLAY IT— / KAI STEPS UP.", {"PLAY", "UP."}, R_),
     (25.0, 29.0, "", set(), R_),                                                 # VAR + OFFSIDE stamp
     (29.0, 34.0, "KAI: / \"I DIDN'T CHASE HIM. / I WAITED FOR YOU.\"", {"KAI:", "WAITED", "YOU.\""}, R_),
-    (34.0, 37.0, "FREE KICK / FROM WHERE LEO STOOD. / DANTE PLAYS IT SHORT… / YOU STEAL IT.", {"WHERE", "SHORT…", "STEAL"}, T_),
+    (34.0, 37.0, "FREE KICK / FROM WHERE LEO STOOD. / DANTE PLAYS IT TO KAI… / YOU PRESS. / YOU WIN IT.", {"WHERE", "KAI…", "WIN"}, T_),
     (37.0, 42.0, "THIS TIME YOU WAIT. / LEO IS LEVEL. PASS. / DANTE HOLDS IT. / FULL TIME.", {"WAIT.", "LEVEL.", "HOLDS", "FULL"}, R_),
     (42.0, 46.0, "YOU DROP TO ONE HUNDRED EIGHT. / LEO TO FORTY-SIX.", {"EIGHT.", "FORTY-SIX."}, R_),
     (46.0, 51.0, "LEO: / \"WE LOST. / BUT YOU PASSED TO ME. / FIRST TIME / YOU REALLY TRUSTED ME.\"", {"LEO:", "PASSED", "TRUSTED"}, T_),
@@ -338,7 +338,7 @@ def s02_save(t, u, T):
         return zcam(img, lerp(z0, 1.12, k), lerp(gx, 400, k), lerp(gy, 640, k), dx=sh[0], dy=sh[1])
     v = u - 1.6
     img, c = tv(1.5)
-    br = arc((2.4, 25.4, .1), (4.5, 16.0, .1), apex=0, n=20)        # from the right post out to the right of the box
+    br = arc((2.4, 25.4, .1), (4.55, 16.2, .1), apex=0, n=20)        # from the right post out to the right of the box
     a = ease_out(clamp(v / 1.8))
     bx, bz, _ = at(br, a)
     run = clamp(v / 1.8)
@@ -348,8 +348,8 @@ def s02_save(t, u, T):
             (-1.4, 20.6, kai(pose="ready"), 0, 1.6),
             (-3.6, 20.8, leo(view="back", pose="ready", look=1), 0, 1.6),
             (hx, hz, you(view="back", pose="run" if run < 1 else "stand", phase=t * 2.8), 0, 1.6),
-            (bx, bz if run < 1 else 16.95, "ball", .11, 0),
-            (5.4, 22.0, ref(pose="stand"), 0, 1.6)]
+            (bx, bz, "ball", .11, 0),
+            (-6.5, 17.5, ref(pose="stand"), 0, 1.6)]
     actors(img, c, acts)
     return zcam(img, 1.35 + .02 * v, 400, 720)
 
@@ -413,7 +413,7 @@ def build(t, u, cx=360, cy=640, z=1.0, freeze=False, near=False):
     yx, yz = P["you"]
     kicking = PASS_T - .25 <= t < PASS_T + .35
     if t < PASS_T or freeze:
-        ball = (4.55, 16.95 if freeze or t > PASS_T - .7 else 16.2, .11)          # still at YOU's foot
+        ball = (4.55, 16.95 if freeze else 16.2 + .75 * ease_in_out(clamp((t - (PASS_T - .7)) / .5)), .11)   # at YOU's foot, moving with his steps
     else:
         ball = at(PASS, pass_a(t))
     if near:
@@ -605,14 +605,51 @@ def s07_var(t, u, T):
 
 
 # ------------------------------------------------------------------ after the trap
+# ---- possession chain after the trap (broadcast coordinates, goal line at G = 26 m) ----
+# the over-hit pass ends at Leo's feet; the whistle has gone; Leo leaves it, Dante (in his own box) picks it up,
+# carries it to the offence spot and puts it down; free kick short to Kai; YOU presses and pokes it off Kai's
+# first touch; the ball runs loose toward our half; YOU gets there first and controls it = the s10 opening.
+LEO_AFTER = (-2.4, 24.48)                           # leo_xz after the sprint (the pass reached him here)
+BALL_AFTER = (-2.2, 24.6)                           # end of PASS: stopped at Leo's feet
+DANTE_GOAL = (0.0, 25.2)
+KAI_AFTER = (-0.6, 19.4)                            # where the trap left him
+KAI_FK = (0.9, 18.6)                                # Kai jogs over to offer for the short free kick
+LEO_FK = (-3.6, 22.4)                               # Leo backs off the ball
+YOU_AFTER = (4.2, 16.1)                             # YOU after his pass
+FK_RX = (0.6, 18.2)                                 # Kai's first touch of the free kick
+YOU_TACKLE = (1.35, 17.75)                          # YOU's poke, from Kai's right
+LOOSE_END = (1.15, 16.6)                            # the loose ball stops here: YOU controls = s10 start
+YOU_END = (0.8, 16.2)
+KAI_LINE = (-0.2, 19.0)                             # Kai back on his line (s10, LZ_LINE)
+LEO_S10 = (-2.2, 19.8)                              # Leo a step beyond it (s10)
+DANTE_S10 = (0.0, 25.4)
+DANTE_PICK = (-1.75, 24.85)                         # Dante stands at the ball (goal side of it) to lift it
+
+
+def dante_carry_pos():
+    sx, sz = offence_spot()
+    return sx + .15, sz + .9
+
+
 def s08_real(t, u, T):
-    """Leo stops and looks back at YOU · YOU looks at Kai · Kai, calm, facing YOU, jogging back: 'I waited for you.'"""
+    """A: Leo has the ball at his feet after the whistle; he stops and looks back at YOU; Dante walks out of his goal
+    and picks it up (inside his own box). B: YOU's face. C: Kai, calm, comes toward YOU: 'I waited for you.' Behind
+    him Dante carries the ball to the offence spot and Leo backs off. Same broadcast coordinates as s06/s09."""
     if u < 1.8:
-        img, c = world(-1.0, 1.7, 470, 19.0)
-        lz = 8.3
-        actors(img, c, [(-2.6, lz, leo(pose="stand", mouth="sad"), 0, 1.6),
-                        (-0.2, 18.2, dante(pose="ready"), 0, 1.6),
-                        (-2.0, 14.5, "ball", .11, 0)])
+        off = LEO_AFTER[1] - 8.3                    # camera so that Leo stands 8.3 m in front of it
+        img, c = world(-1.4, 1.7, 470, G - off)
+        L = lambda xz: (xz[0], xz[1] - off)
+        dk = ease_in_out(clamp(u / 1.1))
+        dxz = (lerp(DANTE_GOAL[0], DANTE_PICK[0], dk), lerp(DANTE_GOAL[1], DANTE_PICK[1], dk))
+        pick = ease_in_out(clamp((u - 1.15) / .4))
+        if pick <= 0:
+            ball = (BALL_AFTER[0], BALL_AFTER[1], .11)
+        else:
+            ball = (lerp(BALL_AFTER[0], DANTE_PICK[0], pick), lerp(BALL_AFTER[1], DANTE_PICK[1] - .25, pick), lerp(.11, 1.0, pick))
+        bx, bz = L(ball[:2])
+        actors(img, c, [(*L(LEO_AFTER), leo(pose="stand", mouth="sad"), 0, 1.6),
+                        (*L(dxz), dante(pose="run" if 0 < dk < 1 else "catch", phase=t * 2.2), 0, 1.6),
+                        (bx, bz, "ball", ball[2], 0)])
         return zcam(img, 1.0 + .03 * u, 360, 700)
     if u < 3.2:
         img, c = world(0.0, 1.7, 470, 19.0)
@@ -620,14 +657,20 @@ def s08_real(t, u, T):
         ep6.face_closeup(img, you(mouth="flat", look=1), 34, 360, 1680, brows="worried")
         bars()
         return zcam(img, 1.0 + .03 * (u - 1.8), 360, 820)
-    v = u - 3.2
-    img, c = world(0.6, 1.7, 470, 19.0)
-    kz = 5.0 + .9 * v
-    actors(img, c, [(0.8, kz, kai(pose="run", phase=t * 1.2, mouth="smile"), 0, 1.6),
-                    (-2.6, 8.4, leo(view="back", pose="stand"), 0, 1.6),
-                    (-0.2, 18.2, dante(pose="ready"), 0, 1.6)])
-    if v > .3:
-        pass                                   # no labels over players (user rule)
+    v = u - 3.2                                     # 0 .. 1.8
+    k = ease_in_out(clamp(v / 1.6))
+    off = KAI_AFTER[1] - 6.0
+    img, c = world(0.0, 1.7, 470, G - off)
+    L = lambda xz: (xz[0], xz[1] - off)
+    kai_ = (lerp(KAI_AFTER[0], KAI_FK[0], k), lerp(KAI_AFTER[1], KAI_FK[1], k))
+    dc = dante_carry_pos()
+    dan = (lerp(DANTE_PICK[0], dc[0], k), lerp(DANTE_PICK[1], dc[1], k))
+    leo_ = (lerp(LEO_AFTER[0], LEO_FK[0], k), lerp(LEO_AFTER[1], LEO_FK[1], k))
+    moving = 0 < k < 1
+    actors(img, c, [(*L(kai_), kai(pose="run" if moving else "ready", phase=t * 1.2, mouth="smile"), 0, 1.6),
+                    (*L(leo_), leo(view="back", pose="run" if moving else "stand", phase=t * 1.4), 0, 1.6),
+                    (*L(dan), dante(pose="catch"), 0, 1.6),
+                    (*L((dan[0], dan[1] - .25)), "ball", 1.0, 0)])          # in Dante's hands
     return zcam(img, 1.0 + .03 * v, 360, 720)
 
 
@@ -636,9 +679,11 @@ def offence_spot():
     return leo_xz(PASS_T, 1.0)
 
 
-FK_KAI = (2.4, 19.8)                               # where Dante wants to play the short free kick
-FK_CUT = .62                                        # fraction of that pass where YOU cuts it out
-FK_A0, FK_A1 = .6, 1.6                              # u: the pass leaves Dante / would reach Kai
+FK_KAI = FK_RX
+FK_A0, FK_A1 = .75, 1.3                             # u: the free kick leaves Dante / reaches Kai's first touch
+TACKLE_U = 1.45                                     # YOU pokes it off Kai's first touch
+LOOSE_U1 = 2.2                                      # the loose ball stops at LOOSE_END
+CONTROL_U = 2.35                                    # YOU's controlling touch
 
 
 def fk_ball(u):
@@ -648,63 +693,86 @@ def fk_ball(u):
     return lerp(sx, FK_KAI[0], a), lerp(sz, FK_KAI[1], a), a
 
 
-def fk_cut_point():
+def s09_ball(u):
+    """the ball through the whole restart, never teleported: (x, z, y)"""
     sx, sz = offence_spot()
-    return lerp(sx, FK_KAI[0], FK_CUT), lerp(sz, FK_KAI[1], FK_CUT)
+    dx, dz = dante_carry_pos()
+    if u < .35:                                     # Dante puts it down on the spot
+        k = ease_in_out(u / .35)
+        return lerp(dx, sx, k), lerp(dz - .25, sz, k), lerp(1.0, .11, k)
+    if u < FK_A0:
+        return sx, sz, .11
+    if u < TACKLE_U:                                # the free kick, then Kai's first touch holds it
+        x, z, _ = fk_ball(u)
+        return x, z, .11
+    if u < LOOSE_U1:                                # poked loose: it runs toward our half, slowing
+        k = ease_out((u - TACKLE_U) / (LOOSE_U1 - TACKLE_U))
+        return lerp(FK_RX[0], LOOSE_END[0], k), lerp(FK_RX[1], LOOSE_END[1], k), .11
+    return LOOSE_END[0], LOOSE_END[1], .11
 
 
 def s09_restart(t, u, T):
-    """indirect free kick FROM THE SPOT OF THE OFFENCE: Dante plays it short to Kai; YOU reads it,
-    sprints into the lane and steals it in front of Kai (left foot, the ball comes from screen-left)"""
+    """indirect free kick FROM THE SPOT OF THE OFFENCE. Dante puts the ball down and plays it short to Kai.
+    YOU reads it and presses; as Kai takes his first touch YOU pokes it away (left foot: the ball is on his
+    screen-left); the ball runs loose toward our half; YOU chases, gets there first, controls it. Kai recovers
+    to his line, Leo drifts a step beyond it, Dante backs into his goal: the exact opening of s10."""
     img, c = tv(0.0)
     sx, sz = offence_spot()
     if u < 1.0:
         ring_on_grass(img, c, sx, sz, .7, col=Y_)
-    cut_u = FK_A0 + FK_CUT * (FK_A1 - FK_A0)        # 1.32
-    ix, iz = fk_cut_point()
-    # Dante: behind the ball (deeper), two steps, plays it at FK_A0
-    dk = ease_in_out(clamp(u / .5))
-    dx, dz = sx + .15, lerp(sz + .9, sz + .35, dk)
-    dpose = "kick" if FK_A0 - .1 < u < FK_A0 + .25 else ("run" if u < .5 else "ready")
-    # YOU: starts on the right, reads it the moment Dante steps up, sprints AWAY from the camera into the lane
-    yk = ease_in_out(clamp((u - .45) / (cut_u - .45)))
-    yx, yz = lerp(1.2, ix + .2, yk), lerp(16.4, iz - .15, yk)
-    if u > cut_u:                                   # carries it on a step, toward the goal
-        k = ease_out(clamp((u - cut_u) / 1.0))
-        yx, yz = lerp(ix + .2, ix + .3, k), lerp(iz - .15, iz + .45, k)
-    if FK_A0 - .2 < u < cut_u - .1 or cut_u + .25 < u < cut_u + 1.0:
-        ypose = "run"
-    elif cut_u - .1 <= u <= cut_u + .25:
-        ypose = "kickL"
-    else:
-        ypose = "stand"
-    # Kai: comes toward the ball, then stops and turns when it is stolen
-    kk = ease_in_out(clamp((u - .6) / .8))
-    kx, kz = lerp(3.4, FK_KAI[0] + .3, kk), lerp(19.2, FK_KAI[1], kk)
-    kpose = "run" if .6 < u < cut_u + .1 else "ready"
-    # the ball
+    dcx, dcz = dante_carry_pos()
+    # Dante: puts it down, steps in, plays it, then backs into his goal
     if u < FK_A0:
-        b = (sx, sz, .11)
-    elif u < cut_u:
-        bx, bz, _ = fk_ball(u); b = (bx, bz, .11)
+        dx, dz = dcx, lerp(dcz, sz + .35, ease_in_out(clamp((u - .35) / .35)))
+        dpose = "catch" if u < .3 else ("kick" if u > FK_A0 - .1 else "ready")
+        dview = "front"
     else:
-        k = ease_out(clamp((u - cut_u) / 1.0))
-        b = (lerp(ix, ix + .05, k), lerp(iz, iz + .65, k), .11)   # stays at YOU's left foot, ahead of him
+        k = ease_in_out(clamp((u - FK_A0 - .2) / 1.8))
+        dx, dz = lerp(dcx, DANTE_S10[0], k), lerp(sz + .35, DANTE_S10[1], k)
+        dpose = "kick" if u < FK_A0 + .2 else ("run" if k < 1 else "ready")
+        dview = "back" if 0 < k < 1 else "front"
+    # Kai: steps to receive, first touch, beaten by the poke, recovers to his line
+    if u < TACKLE_U:
+        k = ease_in_out(clamp((u - .3) / (FK_A1 - .3)))
+        kx, kz = lerp(KAI_FK[0], FK_RX[0] - .1, k), lerp(KAI_FK[1], FK_RX[1] + .35, k)
+        kpose = "run" if .3 < u < FK_A1 else "ready"
+    else:
+        k = ease_in_out(clamp((u - TACKLE_U - .25) / 1.0))
+        kx, kz = lerp(FK_RX[0] - .1, KAI_LINE[0], k), lerp(FK_RX[1] + .35, KAI_LINE[1], k)
+        kpose = "run" if 0 < k < 1 else "ready"
+    # YOU: presses from the right, pokes it, turns and chases it down
+    if u < TACKLE_U:
+        k = ease_in_out(clamp((u - .55) / (TACKLE_U - .55)))
+        yx, yz = lerp(YOU_AFTER[0], YOU_TACKLE[0], k), lerp(YOU_AFTER[1], YOU_TACKLE[1], k)
+        ypose = "kickL" if u > TACKLE_U - .12 else ("run" if .55 < u else "stand")
+    else:
+        k = ease_out(clamp((u - TACKLE_U - .1) / (CONTROL_U - TACKLE_U - .1)))
+        yx, yz = lerp(YOU_TACKLE[0], YOU_END[0], k), lerp(YOU_TACKLE[1], YOU_END[1], k)
+        if u < TACKLE_U + .15:
+            ypose = "kickL"
+        elif k < 1:
+            ypose = "run"
+        elif u < CONTROL_U + .2:
+            ypose = "kick"                          # controlling touch: the ball is on his screen-right
+        else:
+            ypose = "stand"
+    # Leo: backs off the ball, drifts to a step beyond Kai's line
+    lk = ease_in_out(clamp((u - .2) / 2.4))
+    lx, lz = lerp(LEO_FK[0], LEO_S10[0], lk), lerp(LEO_FK[1], LEO_S10[1], lk)
     rx = lerp(sx - 1.0, sx - 2.6, ease_in_out(clamp((u - .2) / 1.0)))
-    acts = [(dx, dz, dante(pose=dpose, phase=t * 2.6), 0, 1.6),
+    b = s09_ball(u)
+    acts = [(dx, dz, dante(view=dview, pose=dpose, phase=t * 2.6), 0, 1.6),
             (rx, sz + .6, ref(pose="run" if .2 < u < 1.2 else "stand", phase=t * 2), 0, 1.6),
             (kx, kz, kai(pose=kpose, phase=t * 2.4), 0, 1.6),
-            (-3.4, 17.2, leo(view="back", pose="ready", look=1), 0, 1.6),
-            (yx, yz, you(view="back", pose=ypose, phase=t * 3.0, look=-1 if u < cut_u else 0), 0, 1.6),
+            (lx, lz, leo(view="back", pose="run" if 0 < lk < 1 else "ready", phase=t * 2.2, look=1), 0, 1.6),
+            (yx, yz, you(view="back", pose=ypose, phase=t * 3.0, look=-1 if u < TACKLE_U else 0), 0, 1.6),
             (b[0], b[1], "ball", b[2], 0)]
     actors(img, c, acts)
-    if cut_u <= u < cut_u + .3:
-        x, y = c.p(ix, iz, .1)
-        impact_lines(img, x, y, cut_u, u, 12)
-    z = lerp(1.4, 1.6, ease_in_out(clamp((u - .9) / .6)))
-    gx, gy = c.p(ix, iz)
-    sh = shake(u, cut_u, .2, 6)
-    return zcam(img, z, lerp(340, gx, .5), lerp(700, gy, .5), dx=sh[0], dy=sh[1])
+    if TACKLE_U <= u < TACKLE_U + .3:
+        x, y = c.p(FK_RX[0], FK_RX[1], .1)
+        impact_lines(img, x, y, TACKLE_U, u, 12)
+    sh = shake(u, TACKLE_U, .2, 6)
+    return zcam(img, 1.4, 360, 700, dx=sh[0], dy=sh[1])
 
 
 LZ_LINE = 8.0                                       # Kai's line in the last-attack shot (goal at 15 m)
@@ -729,23 +797,23 @@ def s10_attack(t, u, T):
         if not level and lz > LZ_LINE + .05:
             dd.polygon([c.p(-9, LZ_LINE), c.p(9, LZ_LINE), c.p(9, lz), c.p(-9, lz)], fill=(240, 80, 80, 60))
         img.alpha_composite(ov)
-        pz = arc((1.15, 4.6, .1), (-2.0, 9.6, .1), apex=0, n=30)
+        pz = arc((LOOSE_END[0], LOOSE_END[1] - 11, .1), (-2.0, 9.6, .1), apex=0, n=30)
         acts = [(0.0, 14.4, dante(pose="ready"), 0, 1.6),
                 (-0.2, LZ_LINE, kai(pose="ready", look=-1), 0, 1.6),
                 (-2.2, lz, leo(view=lview, pose=lpose, phase=t * 2.8, look=1 if lview == "back" else 0), 0, 1.6),
-                (0.8, 4.2, you(view="back", pose="kick" if 1.15 < u < 1.5 else "stand", look=-1 if u < 1.1 else 0), 0, 1.6)]
-        b = (1.15, 4.6) if u < 1.25 else at(pz, clamp((u - 1.25) / .75))[:2]
+                (YOU_END[0], YOU_END[1] - 11, you(view="back", pose="kick" if 1.15 < u < 1.5 else "stand", look=-1 if u < 1.1 else 0), 0, 1.6)]
+        b = (LOOSE_END[0], LOOSE_END[1] - 11) if u < 1.25 else at(pz, clamp((u - 1.25) / .75))[:2]
         acts.append((b[0], b[1], "ball", .11, 0))
         actors(img, c, acts)
         return zcam(img, 1.0, 360, 640)
     if u < 3.4:
         w = u - 2.0
-        img, c = world(-0.5, 2.4, 430, 9.5)
-        shot = arc((-0.55, 3.95, .1), (0.15, 8.55, 1.05), apex=.45, n=30)
+        img, c = world(-1.2, 2.4, 430, 9.5)
+        shot = arc((-1.85, 3.95, .1), (0.15, 8.55, 1.05), apex=.45, n=30)
         a = clamp((w - .3) / .55)
         acts = [(0.15, 8.9, dante(pose="catch" if w > .75 else "ready"), 0, 1.6),
-                (-0.9, 3.6, leo(view="back", pose="kick" if .2 < w < .6 else "stand"), 0, 1.6)]
-        b = (-0.55, 3.95, .11) if a <= 0 else at(shot, a)
+                (-2.2, 3.6, leo(view="back", pose="kick" if .2 < w < .6 else "stand"), 0, 1.6)]
+        b = (-1.85, 3.95, .11) if a <= 0 else at(shot, a)
         acts.append((b[0], b[1], "ball", b[2], 0))        # depth-sorted: hidden by Leo's body, in front of Dante's chest
         actors(img, c, acts)
         if a >= 1:
