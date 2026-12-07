@@ -207,6 +207,12 @@ def person(kit=None, skin="light", hair="dark", style="short", pose="stand", vie
         arm(-1, 6, 12); arm(1, 11, 12)
     elif pose == "whisper":
         arm(-1, 1, 15); arm(1, 11, 6)
+    elif pose in ("fistL", "fistR"):   # fist bump: one arm punches out sideways (phase 0 = at the side .. 1 = full reach)
+        e = max(0.0, min(1.0, phase))
+        if pose == "fistR":
+            arm(-1, 1, 15); arm(1, round(lerp(16, 19, e)), round(lerp(15, 11, e)))
+        else:
+            arm(1, 16, 15); arm(-1, round(lerp(1, -1, e)), round(lerp(15, 11, e)))
     elif pose == "phone":
         arm(-1, 6, 12); arm(1, 11, 12)
         R(7, 10, 10, 13, (30, 32, 44)); R(8, 11, 9, 12, (120, 190, 255))

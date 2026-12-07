@@ -898,6 +898,9 @@ def s11_rank(t, u, T):
     return img
 
 
+BUMP_X = 0.52                                       # an arm's length apart: their fists meet at X = 0
+
+
 def s12_bond(t, u, T):
     """Leo walks up to YOU and faces him · close-up, a small smile · fist bump; TRUST — FIRST STEP"""
     if u < 1.3:
@@ -915,15 +918,12 @@ def s12_bond(t, u, T):
         return zcam(img, 1.0 + .02 * u, 360, 820)
     v = u - 3.3
     img, c = world(0.0, 1.6, 500, 20.0)
-    actors(img, c, [(-0.75, 3.4, leo(pose="stand", mouth="smile", look=1), 0, 1.6),
-                    (0.75, 3.4, you(pose="stand", mouth="smile", look=-1), 0, 1.6)])
+    e = ease_out(clamp(v / .15))                         # both punch out, the fists meet at v = .15 (t0 3.45)
+    recoil = .25 * math.exp(-max(0.0, v - .15) * 9) if v > .15 else 0.0
+    actors(img, c, [(-BUMP_X, 3.4, leo(pose="fistR", phase=e - recoil, mouth="smile", look=1), 0, 1.6),
+                    (BUMP_X, 3.4, you(pose="fistL", phase=e - recoil, mouth="smile", look=-1), 0, 1.6)])
     x, y = c.p(0.0, 3.4, 1.05)
-    k = spring(v - .15, 16, 7)
-    d = ImageDraw.Draw(img)
-    for s in (-1, 1):                                    # two fists meeting
-        fx = x + s * lerp(70, 16, min(1, k))
-        d.rounded_rectangle([fx - 16, y - 14, fx + 16, y + 14], 6, fill=(205, 150, 110) if s < 0 else (240, 196, 160), outline=OL, width=4)
-    if k > .8:
+    if v > .15:
         impact_lines(img, x, y, 3.45, u, 10)
     plate("TRUST — FIRST STEP", T_, spring(v - .35, 13, 7), 1010, 42, sub="LOST THE MATCH. GAINED A PARTNER.")
     return zcam(img, 1.05, 360, 760)
