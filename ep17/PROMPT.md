@@ -2,14 +2,14 @@
 **Duration: 67 seconds. Vertical 9:16, pixel art, same engine and style as EP16.**
 
 Continue directly from the final frame of EP16: YOU's curled strike frozen in the air, Dante (#11) at full stretch. Do not restart the match.
-Style rules carried over: no names above characters (action labels are OK), pitch lines always visible, the ball stays by the foot and is drawn behind a player when it is farther away, characters face whoever they address.
+Style rules carried over: NO text labels above players at all, pitch lines always visible, the ball stays by the foot and is drawn behind a player when it is farther away, characters face whoever they address.
 
 ## Cast
 - **YOU (#0)**, green, wristband. **Leo (#9)**, green, curly black hair.
 - **Kai (#1)**, purple, blond spiky hair: the **defender**.
 - **Dante (#11)**, purple, gloves: the **goalkeeper**.
 - **Referee** (new): black kit, whistle. **Assistant referee** (new): on the touchline with a flag.
-- Score at the start: 1–1, 90:00 + stoppage time.
+- Score at the start: 0–0 (nobody has scored yet), 90:00 + stoppage time.
 
 ### SCENE 1 — THE AUDIENCE DECIDED (0–3.5 s)
 Yellow stamp: **YOU CHOSE TRUST.** Over EP16's frozen strike.
@@ -38,7 +38,7 @@ Leo stops and looks back at YOU. YOU turns to Kai. Kai jogs back calmly and neve
 YOU realizes that his wish to pass was used against him. This is the only offside of the match.
 
 ### SCENE 9 — THE PRICE (35–42 s)
-Purple gets an indirect free kick from where Leo stood. Dante plays it long straight away while YOU and Leo are both upfield. Kai runs onto it and scores: **1–2**.
+Purple gets an indirect free kick from where Leo stood. Dante plays it long straight away while YOU and Leo are both upfield. Kai runs onto it and scores: **0–1**.
 Last attack: YOU passes to Leo again, and Leo is onside this time. Leo shoots and Dante catches it. The referee blows the final whistle.
 Plate: **YOU AND LEO LOSE.**
 

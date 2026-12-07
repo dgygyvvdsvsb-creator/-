@@ -13,7 +13,7 @@ Offside logic: Kai (defender) is the second-last opponent and Dante (keeper) is 
 | 6 | 22.0–25.0 | YOU PLAY IT— / KAI STEPS UP. | contact; Kai one stride up; flag up; whistle | kick, WHISTLE |
 | 7 | 25.0–29.0 | OFFSIDE. | freeze on contact frame, yellow VAR line through Kai; red OFFSIDE stamp | VAR beep, stamp |
 | 8 | 29.0–35.0 | KAI: "I DIDN'T CHASE HIM. I WAITED FOR YOU." | Leo looks back; YOU faces Kai; Kai jogs back calm | crowd groan |
-| 9 | 35.0–38.5 | ONE LONG BALL. ONE–TWO. | free kick, Dante long, Kai scores; score 1–2 | kick, net, crowd |
+| 9 | 35.0–38.5 | ONE LONG BALL. ZERO–ONE. | free kick, Dante long, Kai scores; score 0–1 | kick, net, crowd |
 | 10 | 38.5–42.0 | ONE LAST PASS. LEO SHOOTS— / DANTE HOLDS IT. FULL TIME. | Leo onside, shot, Dante catches, final whistle; YOU AND LEO LOSE | kick, catch, long whistle |
 | 11 | 42.0–48.0 | YOU DROP TO FIFTY-SEVEN. LEO TO SEVENTY-ONE. | ranking board: #50→#57, #64→#71, red arrows | ping down x2 |
 | 12 | 48.0–54.0 | LEO: "WE LOST. BUT YOU PASSED TO ME. / FIRST TIME YOU REALLY TRUSTED ME." | Leo faces YOU, fist bump; green plate TRUST — FIRST STEP | soft pad |

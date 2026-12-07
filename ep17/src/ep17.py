@@ -32,7 +32,7 @@ LINES = [
     (22.0, 25.0, "YOU PLAY IT— / KAI STEPS UP.", {"PLAY", "UP."}, R_),
     (25.0, 29.0, "", set(), R_),                                                 # VAR + OFFSIDE stamp
     (29.0, 35.0, "KAI: / \"I DIDN'T CHASE HIM. / I WAITED FOR YOU.\"", {"KAI:", "WAITED", "YOU.\""}, R_),
-    (35.0, 38.5, "ONE LONG BALL. / ONE–TWO.", {"LONG", "ONE–TWO."}, R_),
+    (35.0, 38.5, "ONE LONG BALL. / ZERO–ONE.", {"LONG", "ZERO–ONE."}, R_),
     (38.5, 42.0, "ONE LAST PASS. / LEO SHOOTS— / DANTE HOLDS IT. / FULL TIME.", {"PASS.", "HOLDS", "FULL"}, R_),
     (42.0, 48.0, "YOU DROP TO FIFTY-SEVEN. / LEO TO SEVENTY-ONE.", {"FIFTY-SEVEN.", "SEVENTY-ONE."}, R_),
     (48.0, 54.0, "LEO: / \"WE LOST. / BUT YOU PASSED TO ME. / FIRST TIME / YOU REALLY TRUSTED ME.\"", {"LEO:", "PASSED", "TRUSTED"}, T_),
@@ -98,7 +98,7 @@ def chip(x, y, text, col, size=20):
 
 def chip_at(c, X, Z, text, col, up=1.7):
     x, y = c.p(X, Z, up)
-    chip(x, y - 22, text, col)
+    pass                                   # no labels over players (user rule)
 
 
 def stamp(text, col, k, y=640, size=72, fg=None, rot=0):
@@ -145,15 +145,15 @@ def bars(k=1.0):
 
 def score_at(t):
     if t >= 41.0:
-        return "FT  1–2"
+        return "FT  0–1"
     if t >= 37.6:
-        return "90+2  1–2"
-    return "90+1  1–1"
+        return "90+2  0–1"
+    return "90+1  0–0"
 
 
 def clock(t):
     txt = score_at(t)
-    col = R_ if "1–2" in txt else Y_
+    col = R_ if "0–1" in txt else Y_
 
     def f(im):
         d = ImageDraw.Draw(im)
@@ -294,7 +294,7 @@ def s02_save(t, u, T):
         if u < .5:
             x, y = c.p(*P0)
             impact_lines(img, x, y, 0.0, u, 12)
-            chip(x - 20, y - 70, "FINGERTIP SAVE", R_)
+            pass                                   # no labels over players (user rule)
         x, y = c.p(1.2, 8.0, .8)
         sh = shake(u, 0.0, .25, 10)
         return zcam(img, lerp(1.35, 1.1, ease_out(clamp(u / 1.0))), x, y, dx=sh[0], dy=sh[1])
@@ -314,7 +314,7 @@ def s02_save(t, u, T):
     acts.append((7.5, 27.0, ref(pose="run", phase=t * 2), 0, 1.6))
     actors(img, c, acts)
     if v > 1.7:
-        chip_at(c, hx, hz, "BALL BACK", G_)
+        pass                                   # no labels over players (user rule)
     return zcam(img, 1.35 + .02 * v, 400, 720)
 
 
@@ -365,11 +365,11 @@ def s03_2v2(t, u, T):
     """wide: YOU on the ball, Leo level with Kai (onside), Dante on his line, the referee on the right"""
     img, c, P = build(t, u)
     if u > .6:
-        chip_at(c, *P["leo"], "LEVEL · ONSIDE", G_)
+        pass                                   # no labels over players (user rule)
     if u > 1.4:
-        chip_at(c, *P["kai"], "DEFENDER", R_, up=2.4)
+        pass                                   # no labels over players (user rule)
     if u > 2.2:
-        chip_at(c, *P["dante"], "KEEPER", R_)
+        pass                                   # no labels over players (user rule)
     return zcam(img, 1.4 + .03 * u, 360, 700)
 
 
@@ -399,7 +399,7 @@ def s04_kai(t, u, T):
         ui(arrow)
     if u > 3.8:
         x, y = c.p(-1.0, 19.5, .1)
-        chip(x, y + 26, "LOOKS OPEN…", T_)
+        pass                                   # no labels over players (user rule)
     return zcam(img, 1.4 + .03 * u, 360, 700)
 
 
@@ -407,7 +407,7 @@ def s05_choice(t, u, T):
     """Leo goes; YOU's eyes: goal → Leo; flash of EP16 'NOT THIS TIME'; YOU sets to pass"""
     if u < 1.6:
         img, c, P = build(t, u)
-        chip_at(c, *P["leo"], "GO!", T_)
+        pass                                   # no labels over players (user rule)
         return zcam(img, 1.55, 380, 720)
     if u < 3.0:
         img, c = tv(0)
@@ -426,7 +426,7 @@ def s05_choice(t, u, T):
     actors(img, c, [(*P["you"], you(view="back", pose="stand", look=-1), 0, 1.6)])
     if u > 3.8:
         x, y = c.p(*P["you"], 1.9)
-        chip(x, y - 22, "TRUST", T_)
+        pass                                   # no labels over players (user rule)
     return zcam(img, 1.45, 400, 720)
 
 
@@ -443,7 +443,7 @@ def s06_trap(t, u, T):
                 d.line([(x, y + 10), (x, y - 50)], fill=R_, width=8)
                 d.polygon([(x, y - 66), (x - 14, y - 44), (x + 14, y - 44)], fill=R_)
             ui(up)
-            chip(x, y - 96, "STEP UP", R_)
+            pass                                   # no labels over players (user rule)
         return zcam(img, 1.4 + .05 * u, 360, 700)
     if u < 2.0:                                          # assistant referee on the touchline, flag up
         img, c = world(0.0, 1.5, 560, None, goal=False)
@@ -454,7 +454,7 @@ def s06_trap(t, u, T):
         img.alpha_composite(big, (360 - big.width // 2 + 80, 1280 - big.height + 200))
         hx, hy = 360 - big.width // 2 + 80 + 3 * s, 1280 - big.height + 200 + (10 + 14) * s
         flag(img, hx, hy, s, up=ease_out(clamp((u - 1.15) / .3)))
-        chip(240, 420, "FLAG UP", Y_, 28)
+        pass                                   # no labels over players (user rule)
         return zcam(img, 1.0, 360, 640)
     img, c = world(0.0, 1.5, 560, None, goal=False)       # referee: whistle
     img = blurbg(img, 4, 60)
@@ -490,12 +490,12 @@ def s07_var(t, u, T):
     actors(img, c, [(*P["kai"], kai(pose="run", phase=0), 0, 1.6), (*P["leo"], leo(view="back", pose="run", phase=.3), 0, 1.6)])
     if u > .9:
         x, y = c.p(6.0, kz)
-        chip(min(620, x), y + 22, "2ND-LAST DEFENDER", Y_, 17)
+        pass                                   # no labels over players (user rule)
     if u > 1.6:
         x, y = c.p(-6.5, lz)
-        chip(max(110, x), y - 26, "ATTACKER BEYOND", R_, 17)
+        pass                                   # no labels over players (user rule)
         bx, by = c.p(*P["you"], 0)
-        chip(bx, by + 30, "BALL STILL ON THE BOOT", W_, 16)
+        pass                                   # no labels over players (user rule)
 
     def var(im):
         dd = ImageDraw.Draw(im)
@@ -529,12 +529,12 @@ def s08_real(t, u, T):
                     (-2.6, 8.4, leo(view="back", pose="stand"), 0, 1.6),
                     (-0.2, 18.2, dante(pose="ready"), 0, 1.6)])
     if v > .3:
-        chip_at(c, 0.8, kz, "NEVER CHASED", R_, up=2.0)
+        pass                                   # no labels over players (user rule)
     return zcam(img, 1.0 + .03 * v, 360, 720)
 
 
 def s09_price(t, u, T):
-    """purple free kick: Dante goes long while YOU and Leo are upfield; Kai runs onto it — empty net. 1–2"""
+    """purple free kick: Dante goes long while YOU and Leo are upfield; Kai runs onto it — empty net. 0–1"""
     img, c = world(0.0, 2.3, 430, 15.0)
     long_ = arc((1.0, 0.6, 7.5), (0.6, 8.8, .1), apex=0, n=30)
     shot = arc((0.6, 9.6, .1), (1.4, 15.2, .7), apex=.2, n=30)
@@ -550,9 +550,9 @@ def s09_price(t, u, T):
     actors(img, c, acts)
     if u > .4:
         x, y = c.p(0.0, 15.0, 2.3)
-        chip(x, y - 30, "EMPTY NET", R_)
+        pass                                   # no labels over players (user rule)
     if u > 2.85:
-        plate("1–2", R_, spring(u - 2.85, 15, 7), 640, 90)
+        plate("0–1", R_, spring(u - 2.85, 15, 7), 640, 90)
     sh = shake(u, 2.85, .3, 10)
     return zcam(img, 1.0 + .03 * u, 360, 680, dx=sh[0], dy=sh[1])
 
@@ -575,10 +575,10 @@ def s10_last(t, u, T):
         acts.append((b[0], b[1], "ball", b[2], 0))
         actors(img, c, acts)
         if u < 1.0:
-            chip_at(c, -3.0, 22.0 + 1.4 * u, "ONSIDE", G_)
+            pass                                   # no labels over players (user rule)
         if u > 1.5:
             x, y = c.p(0.0, 33.0, 2.0)
-            chip(x, y - 40, "HELD", R_)
+            pass                                   # no labels over players (user rule)
         return zcam(img, 1.4 + .04 * u, 340, 690)
     img, c = world(0.0, 1.5, 560, None, goal=False)
     img = blurbg(img, 4, 60)
@@ -587,7 +587,7 @@ def s10_last(t, u, T):
     big = sp.resize((sp.width * s, sp.height * s), Image.NEAREST)
     img.alpha_composite(big, (360 - big.width // 2, 1280 - big.height + 120))
     whistle_waves(470, 760, clamp((u - 2.0) / .3))
-    plate("YOU AND LEO LOSE.", R_, spring(u - 2.4, 14, 7), 520, 44, sub="FULL TIME · 1–2")
+    plate("YOU AND LEO LOSE.", R_, spring(u - 2.4, 14, 7), 520, 44, sub="FULL TIME · 0–1")
     return zcam(img, 1.0, 360, 640)
 
 
