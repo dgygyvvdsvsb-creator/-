@@ -39,4 +39,5 @@ Pinned comment: `1️⃣ YES — trust was worth it  /  2️⃣ NO — should ha
 - vidIQ uploads (v2, with the fist bump): TikTok `a41e3da1-7f25-49a3-9457-0b6eb906db94`, YouTube `da4148e1-007e-43e4-b9b6-f43230bf1f69`.
   (Old v1 uploads, no longer used: TikTok `e6536acf-…`, YouTube `ac24de0c-…`.)
 - Draft post `c7d04c6b-7efd-4ea3-a4d8-5d4b72a9922e` (revision `8177f7d4-9144fcb9`), both destinations ready, planned 22:00 Berlin.
-- NOT published: waiting for the creator's go.
+- YouTube: uploaded 2026-12-07, private until 22:00 Berlin (21:00 UTC), then public: https://www.youtube.com/watch?v=930qqz1pTvY
+- TikTok: the creator uploads it by hand (file `out/EP17_TikTok.mp4`); the vidIQ TikTok destination stays an unpublished draft.
