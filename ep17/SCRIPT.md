@@ -21,7 +21,7 @@ rebound → YOU (4.55, 16.2) → pass → runs past Leo, stops in the box (-1.4,
 | 6 | 21–25 | YOU PLAY IT— KAI STEPS UP. | slow-mo trap; flag; whistle; arm up |
 | 7 | 25–29 | (stamp) OFFSIDE. | VAR freeze on contact |
 | 8 | 29–34 | KAI: "I DIDN'T CHASE HIM. I WAITED FOR YOU." | the over-hit pass runs 1.1 m past Leo (he pulled up at (-2.51, 23.49) as the flag went) and stops in the box at (-1.4, 24.6); Leo looks back at YOU; Dante walks out looking at the ball and picks it up; YOU's face; Kai comes toward YOU (19.4 → 18.6); behind him Dante carries the ball to the offence spot, Leo backs off to (-4.6, 23.8); the referee stays wide left |
-| 9 | 34–37 | FREE KICK FROM WHERE LEO STOOD. DANTE PLAYS IT TO KAI… YOU PRESS. YOU WIN IT. | Dante puts the ball on (-2.72, 21.67), it stays still; he steps back, looks at Kai, who has stopped and turned to face him; Dante steps in and plays it with the foot next to the ball; Kai tracks it in, it reaches him at (0.45, 18.2); YOU, watching the ball, presses at Kai's right shoulder and pokes it off his first touch (left foot, the ball is on his screen-left); the ball runs loose toward our half; YOU turns, runs it down, gets goal-side, turns back and controls it with the right foot at (1.15, 16.6); Kai backs off to his line facing the ball, Leo walks back down the left watching YOU then turns to the goal, Dante backs into goal = scene 10 opening; 90+3 |
+| 9 | 34–37 | FREE KICK. DANTE TO KAI… YOU WIN IT! (the yellow ring marks where Leo stood) | Dante puts the ball on (-2.72, 21.67), it stays still; he steps back, looks at Kai, who has stopped and turned to face him; Dante steps in and plays it with the foot next to the ball; Kai tracks it in, it reaches him at (0.45, 18.2); YOU, watching the ball, presses at Kai's right shoulder and pokes it off his first touch (left foot, the ball is on his screen-left); the ball runs loose toward our half; YOU turns, runs it down, gets goal-side, turns back and controls it with the right foot at (1.15, 16.6); Kai backs off to his line facing the ball, Leo walks back down the left watching YOU then turns to the goal, Dante backs into goal = scene 10 opening; 90+3 |
 | 10 | 37–42 | THIS TIME YOU WAIT. LEO IS LEVEL. PASS. DANTE HOLDS IT. FULL TIME. | yellow→green line; pass; shot; catch; whistle; YOU AND LEO LOSE · FT 0–1 |
 | 11 | 42–46 | YOU DROP TO ONE HUNDRED EIGHT. LEO TO FORTY-SIX. | #99 → #108, #40 → #46 |
 | 12 | 46–51 | LEO: "WE LOST. BUT YOU PASSED TO ME. FIRST TIME YOU REALLY TRUSTED ME." | Leo walks up, close-up, fist bump; TRUST — FIRST STEP |
@@ -30,3 +30,7 @@ rebound → YOU (4.55, 16.2) → pass → runs past Leo, stops in the box (-1.4,
 
 Teams (unchanged since EP1): YOU #0 and Leo #9 in GREEN; Kai #1 and Dante #11 in PURPLE; referee in black.
 Sprites have front and back views only; head direction is set with `look` (front: eyes, back: head over the shoulder).
+
+Voice: George (ElevenLabs, eleven_v4), one take `src/vo/george.mp3`, cut per line by word timings (`src/vo/lines.json`),
+placed by `src/mix17.py` at tempo 1.1 (`python3 mix17.py ../out/mix17.wav 1.1`); line 9 starts 0.4 s before its cut.
+Kai's and Leo's quotes are read without the "KAI:" / "LEO:" labels (the labels stay in the captions).

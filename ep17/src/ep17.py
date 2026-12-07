@@ -32,7 +32,7 @@ LINES = [
     (21.0, 25.0, "YOU PLAY IT— / KAI STEPS UP.", {"PLAY", "UP."}, R_),
     (25.0, 29.0, "", set(), R_),                                                 # VAR + OFFSIDE stamp
     (29.0, 34.0, "KAI: / \"I DIDN'T CHASE HIM. / I WAITED FOR YOU.\"", {"KAI:", "WAITED", "YOU.\""}, R_),
-    (34.0, 37.0, "FREE KICK / FROM WHERE LEO STOOD. / DANTE PLAYS IT TO KAI… / YOU PRESS. / YOU WIN IT.", {"WHERE", "KAI…", "WIN"}, T_),
+    (34.0, 37.0, "FREE KICK. / DANTE TO KAI… / YOU WIN IT!", {"KICK.", "KAI…", "WIN"}, T_),
     (37.0, 42.0, "THIS TIME YOU WAIT. / LEO IS LEVEL. PASS. / DANTE HOLDS IT. / FULL TIME.", {"WAIT.", "LEVEL.", "HOLDS", "FULL"}, R_),
     (42.0, 46.0, "YOU DROP TO ONE HUNDRED EIGHT. / LEO TO FORTY-SIX.", {"EIGHT.", "FORTY-SIX."}, R_),
     (46.0, 51.0, "LEO: / \"WE LOST. / BUT YOU PASSED TO ME. / FIRST TIME / YOU REALLY TRUSTED ME.\"", {"LEO:", "PASSED", "TRUSTED"}, T_),
