@@ -140,7 +140,7 @@ def new_A(**kw):
     view = kw.get("view", "front")
     ex = [_hair_A(view, kw.get("look", 0)), _boots((246, 196, 40))]
     kw["extra"] = ex + kw.get("extra", [])
-    return person(Kit(GREEN, WHITE, GREEN, 4), skin="nA_deep", hair="black", style="none", **kw)
+    return person(Kit(GREEN, WHITE, GREEN, 3), skin="nA_deep", hair="black", style="none", **kw)
 
 
 # ------------------------------------------------------------------ B — our team: top bun, shaved sides, socks rolled down, black boots
