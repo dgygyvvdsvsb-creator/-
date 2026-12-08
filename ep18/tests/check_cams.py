@@ -215,6 +215,114 @@ for name, path, tc, camkw in shots:
     check(.75 < min(areas) and max(areas) < 1.15, f"{name}: silhouette size stays the hero's in every phase ({min(areas):.2f} .. {max(areas):.2f} x the sprite)")
     check(max(darks) < 1.3, f"{name}: no dark blocks (dark pixels at most {max(darks):.2f} x the sprite's share)")
 
+# 2c. the team is alive (life.py): supporting players move, the hero stays exactly as he was
+import json, hashlib, subprocess
+from life import life_parts
+E = C.E
+REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+H = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "hero_hashes.json")))
+same = 0
+for key, hsh in H.items():
+    i, f = int(key[1]), int(key.split("_")[1])
+    bw = C.kick_path(i); kd = kick_dir(bw(C.KICK_C), bw(C.KICK_C + fr))
+    yc = kick_cam(C.BALL0, kd, dist=C.KICK_CAM_D, camH=C.KICK_CAM_H, hor=C.KICK_HOR)
+    lay, _ = C.body_layer(C.strike_body(f / 30, path=bw, contact=C.KICK_C), yc)
+    same += hashlib.sha256(lay.tobytes()).hexdigest() == hsh
+check(same == len(H), f"hero unchanged: {same}/{len(H)} hero frames pixel-identical to before this change")
+changed = subprocess.run(["git", "-C", REPO, "diff", "--name-only", "d2d23c5", "--"], capture_output=True, text=True).stdout.split()
+changed += subprocess.run(["git", "-C", REPO, "ls-files", "--others", "--exclude-standard"], capture_output=True, text=True).stdout.split()
+outside = [f for f in changed if not (f.startswith("ep18/") or f == "ep6/src/life.py" or f == "CINEMA_GUIDE.md")]
+check(not outside, "only ep18/, the new ep6/src/life.py and the guide changed (hero code cine.py and EP01-EP17 untouched)" + (f": {outside}" if outside else ""))
+users = subprocess.run(["grep", "-rl", "--include=*.py", "-e", "from life import", "-e", "import life", REPO], capture_output=True, text=True).stdout.split()
+check(all("/ep18/" in u for u in users), "no episode EP01-EP17 imports the new layer")
+# each supporting character, built from his own sprite parts, is still his sprite
+for name, mk, view, gl in (("Leo", E.leo, "back", True), ("Kai", E.kai, "front", False),
+                           ("Dante", E.dante, "front", True), ("referee", E.ref, "front", False)):
+    sp = mk(view=view, pose="stand")
+    bare = mk(view=view, pose="stand", gloves=False) if gl else None
+    a_ = Image.new("RGBA", (720, 1280), GREEN_BG); b_ = a_.copy()
+    sprite_at(a_, cam0, sp, 0.0, 4.0)
+    sb = stand_body(0.0, 4.0)
+    if gl:                                            # gloved hands end 1 px lower (see life.Player.arm2)
+        sb["haL"] = [sb["haL"][0], sb["haL"][1] - PX_M, sb["haL"][2]]; sb["haR"] = [sb["haR"][0], sb["haR"][1] - PX_M, sb["haR"][2]]
+    draw_body_kick(b_, cam0, life_parts(sp, bare), sb)
+    best = None
+    for dx in range(-3, 4):
+        for dy in range(-3, 4):
+            bb = Image.new("RGBA", b_.size, GREEN_BG); bb.alpha_composite(b_, (dx, dy))
+            d = ImageChops.difference(a_.convert("RGB"), bb.convert("RGB")).convert("L").point(lambda v: 255 if v > 30 else 0)
+            n = sum(1 for v in d.get_flattened_data() if v)
+            best = n if best is None else min(best, n)
+    area = sum(1 for v in sp.getchannel("A").get_flattened_data() if v) * (PX_M * cam0.k(4.0)) ** 2
+    check(best / area < .06, f"{name}: drawn from his own sprite parts = his sprite ({100 * best / area:.1f} % pixels differ, edge rounding)")
+TT = [i / 30 for i in range(int(C.TEAM_T * 30))]
+yc6 = C.TEAM_CAM
+for name, pl in C.TEAM.items():
+    rigs = [pl.rig(t) for t in TT]
+    # never frozen: the drawn player changes at least every 0.5 s
+    prev, run, longest = None, 0, 0
+    for t in TT:
+        lay = Image.new("RGBA", (720, 1280), (0, 0, 0, 0)); pl.draw(lay, yc6, t)
+        hsh = hashlib.md5(lay.tobytes()).hexdigest()
+        run = run + 1 if hsh == prev else 0
+        longest = max(longest, run); prev = hsh
+    check(longest < 15, f"{name}: never frozen on screen (longest still stretch {longest / 30:.2f} s)")
+    # a body that holds together and feet that don't slide
+    err = max(max(abs(math.dist(r["hip"], r["knee"]) - THIGH), abs(math.dist(r["phip"], r["pknee"]) - THIGH),
+                  abs(math.dist(r["knee"], r["toe"]) - SHIN), abs(math.dist(r["pknee"], r["pfoot"]) - SHIN),
+                  abs(math.dist(r["shL"], r["elL"]) - ARM1), abs(math.dist(r["shR"], r["elR"]) - ARM1),
+                  abs(math.dist(r["elL"], r["haL"]) - pl.arm2), abs(math.dist(r["elR"], r["haR"]) - pl.arm2)) for r in rigs)
+    check(err < 1e-3, f"{name}: limb lengths are the sprite's ({err * 1000:.2f} mm)")
+    sl = 0.0
+    for k in ("toe", "pfoot"):
+        for r0, r1 in zip(rigs, rigs[1:]):
+            if r0[k][1] < .003 and r1[k][1] < .003:
+                sl = max(sl, math.hypot(r1[k][0] - r0[k][0], r1[k][2] - r0[k][2]))
+    check(sl < 5e-4, f"{name}: feet on the grass never slide ({sl * 1000:.2f} mm)")
+# different rhythms: no two players sway together
+sw = {n: [.022 * math.sin(math.tau * t / pl.sway_T + pl.sway_ph) for t in TT] for n, pl in C.TEAM.items()}
+def corr(a, b):
+    ma, mb = sum(a) / len(a), sum(b) / len(b)
+    va = math.sqrt(sum((x - ma) ** 2 for x in a)); vb = math.sqrt(sum((x - mb) ** 2 for x in b))
+    return sum((x - ma) * (y - mb) for x, y in zip(a, b)) / (va * vb or 1)
+names = list(C.TEAM)
+cmax = max(abs(corr(sw[a], sw[b])) for i, a in enumerate(names) for b in names[i + 1:])
+pers = sorted(pl.sway_T for pl in C.TEAM.values())
+check(cmax < .8 and min(b - a for a, b in zip(pers, pers[1:])) > .01,
+      f"not one synchronous loop: own sway periods {', '.join(f'{p:.2f}' for p in pers)} s, max correlation {cmax:.2f}")
+# football logic of each role
+ball = lambda t: C._ball_xz(t)
+ref = C.TEAM["ref"]
+moved = max(math.dist(ref.path(t), C.REF0) for t in TT)
+amp = max(abs(r["pelvis"][0] - C.REF0[0]) for r in (ref.rig(t) for t in TT))
+check(moved < 1e-9 and .005 < amp < .05, f"referee (idle): stays on his spot, only small natural motion (sway {amp * 100:.1f} cm)")
+kai = C.TEAM["kai"]
+still_before = max(math.dist(kai.path(t), kai.path(0)) for t in TT if t < C.TEAM_C + .25)
+check(still_before < 1e-9, "defender: doesn't run without a reason (holds until the pass is played)")
+leo = C.TEAM["leo"]
+d0 = math.dist(kai.path(C.TEAM_C), leo.path(C.TEAM_C)); d1 = math.dist(kai.path(C.TEAM_T - .1), leo.path(C.TEAM_T - .1))
+check(d1 < d0 - .5, f"defender: reacts to the pass and closes down the receiver ({d0:.1f} m -> {d1:.1f} m)")
+def side_ok(pl):
+    good = n = 0
+    for t in TT:
+        g = pl.gaze(t); bx = ball(t - pl.lag)[0]; X = pl.path(t)[0]
+        if abs(bx - X) > 1.0 and (pl.view == "front"):
+            n += 1; good += g == (1 if bx > X else -1)
+    return good, n
+g, n = side_ok(kai)
+check(n == 0 or g / n > .9, f"defender: head follows the ball ({g}/{n} frames)")
+start = next(t for t in TT if math.dist(leo.path(t), leo.path(0)) > .02)
+arrive = C.TEAM_ARRIVE
+check(C.TEAM_C - .6 <= start < C.TEAM_C and math.dist(leo.path(arrive), ball(arrive)) < .5,
+      f"receiver: reads the pass and starts his run {C.TEAM_C - start:.2f} s before the kick, at the ball when it arrives ({math.dist(leo.path(arrive), ball(arrive)):.2f} m)")
+check(max(leo.stance(t) for t in TT if C.TEAM_C - .8 < t < C.TEAM_C) > .7, "receiver: gets into a ready stance before the pass")
+dn = C.TEAM["dante"]
+xs = [dn.path(t)[0] for t in TT]
+check(all(abs(dn.path(t)[1] - C.DANTE[1]) < 1e-9 for t in TT) and min(xs) < -.8 and max(abs(x) for x in xs) <= 1.2,
+      f"goalkeeper: stays on his line and shifts toward the ball's side ({min(xs):+.2f} m, ball goes left)")
+g, n = side_ok(dn)
+check(n == 0 or g / n > .9, f"goalkeeper: eyes on the ball ({g}/{n} frames)")
+
 # 3. tactics: board and perspective shot read the same positions; nobody overlaps
 for t in (0.0, .8, 1.6, 2.59):
     kai, leo = C.tactic_pos(t)

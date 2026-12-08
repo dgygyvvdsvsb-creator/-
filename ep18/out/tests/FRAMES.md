@@ -3,7 +3,27 @@
 All links are public raw links (open directly, no login). Video 30 fps, 1080×1920; frames here are 540×960 JPG,
 each with clip name, frame number and time burned in at the bottom.
 
-## Start here: the hero's look (version 3)
+## NEW: Test 6 — the team is alive (hero unchanged)
+
+A separate, light motion layer for everyone who is NOT the hero (`ep6/src/life.py`). The hero's kick code is not
+touched: his frames are pixel-identical to before (66/66, fingerprints in `ep18/tests/hero_hashes.json`).
+Same moment, same camera: BEFORE = supporting players as still sprites, AFTER = the life layer. Pass to Leo, contact at 1.40 s (frame 42).
+
+- Receiver (Leo, #9): ready stance before the pass, starts his run 0.47 s before the kick, meets the ball.
+- Defender (Kai): holds his position until the pass, then closes Leo down (2.3 m → 1.7 m); head follows the ball.
+- Goalkeeper (Dante): stays on his line, shifts with the ball (up to 1.05 m), eyes on the ball.
+- Idle (referee): breathing, weight shift, small foot adjustments, glances — no walking off his spot.
+- Every player has his own rhythm (seeded periods), no synchronous loop; feet stay planted (no sliding).
+
+- Before vs after, same moments: https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/review/team_before_after.png
+- After, close-up every 0.2 s: https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/review/team_players_after.png
+- Idle player (referee) every 0.25 s: https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/review/team_idle_referee.png
+- Video AFTER: https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/test_team.mp4
+- Video BEFORE: https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/test_team_before.mp4
+- Checks (section 2c = hero unchanged + supporting players, 162 OK, ALL OK): https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/checks_output.txt
+- Life layer code: https://github.com/dgygyvvdsvsb-creator/-/blob/ccr-1378bb09-wx2rsq/ep6/src/life.py · scene: https://github.com/dgygyvvdsvsb-creator/-/blob/ccr-1378bb09-wx2rsq/ep18/tests/cams.py (`team_scene`, `TEAM`)
+
+## The hero's look (version 3)
 
 The hero is now posed from his OWN sprite, cut at its joints (head, shirt, shorts, thighs, shins+boots, upper arms,
 forearms). Every joint length is measured on the sprite, every part is drawn at ONE scale (never stretched), turned
@@ -15,9 +35,9 @@ look shorter (foreshortening, ≥ 60 %), never longer.
 - All phases, diagonal pass to Leo (27°): https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/review/phases_test5_2_diagonal_left.png
 - All phases, pass right (60°): https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/review/phases_test5_3_diagonal_right.png
 - All phases, close-up of test 2 (camera 2.4 m, ankle height): https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/review/phases_test2_closeup.png
-- Automatic checks output (133 checks incl. look/proportion checks, ALL OK): https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/checks_output.txt
+- Automatic checks output (162 checks incl. look/proportion and team checks, ALL OK): https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/checks_output.txt
 
-- Full reel (all 5 tests, 20.7 s): https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/EP18_camera_tests.mp4
+- Full reel (all 6 tests, 24.1 s): https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/EP18_camera_tests.mp4
 - Rig + renderer code: https://github.com/dgygyvvdsvsb-creator/-/blob/ccr-1378bb09-wx2rsq/ep6/src/cine.py (sections 2c and 2e: `body_parts`, `stand_body`, `_blit`, `draw_body_kick`, `kick_body`)
 - Checks code: https://github.com/dgygyvvdsvsb-creator/-/blob/ccr-1378bb09-wx2rsq/ep18/tests/check_cams.py (section 2b = the look)
 
@@ -245,6 +265,244 @@ Every frame:
 - https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_kicks/test_kicks_sheet_04_frames_120-149.jpg
 - https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_kicks/test_kicks_sheet_05_frames_150-179.jpg
 - https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_kicks/test_kicks_sheet_06_frames_180-197.jpg
+
+## test_team
+
+Test 6 AFTER — supporting players alive (life layer), hero unchanged, 3.4 s; contact at 1.40 s (frame 42).
+
+- Video: https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/test_team.mp4
+- Folder: https://github.com/dgygyvvdsvsb-creator/-/tree/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team
+
+Contact sheets (30 frames = 1 s each):
+
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team/test_team_sheet_00_frames_000-029.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team/test_team_sheet_01_frames_030-059.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team/test_team_sheet_02_frames_060-089.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team/test_team_sheet_03_frames_090-101.jpg
+
+Every frame:
+
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team/test_team_f000.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team/test_team_f001.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team/test_team_f002.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team/test_team_f003.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team/test_team_f004.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team/test_team_f005.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team/test_team_f006.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team/test_team_f007.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team/test_team_f008.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team/test_team_f009.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team/test_team_f010.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team/test_team_f011.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team/test_team_f012.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team/test_team_f013.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team/test_team_f014.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team/test_team_f015.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team/test_team_f016.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team/test_team_f017.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team/test_team_f018.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team/test_team_f019.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team/test_team_f020.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team/test_team_f021.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team/test_team_f022.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team/test_team_f023.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team/test_team_f024.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team/test_team_f025.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team/test_team_f026.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team/test_team_f027.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team/test_team_f028.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team/test_team_f029.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team/test_team_f030.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team/test_team_f031.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team/test_team_f032.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team/test_team_f033.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team/test_team_f034.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team/test_team_f035.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team/test_team_f036.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team/test_team_f037.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team/test_team_f038.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team/test_team_f039.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team/test_team_f040.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team/test_team_f041.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team/test_team_f042.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team/test_team_f043.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team/test_team_f044.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team/test_team_f045.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team/test_team_f046.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team/test_team_f047.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team/test_team_f048.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team/test_team_f049.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team/test_team_f050.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team/test_team_f051.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team/test_team_f052.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team/test_team_f053.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team/test_team_f054.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team/test_team_f055.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team/test_team_f056.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team/test_team_f057.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team/test_team_f058.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team/test_team_f059.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team/test_team_f060.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team/test_team_f061.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team/test_team_f062.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team/test_team_f063.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team/test_team_f064.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team/test_team_f065.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team/test_team_f066.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team/test_team_f067.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team/test_team_f068.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team/test_team_f069.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team/test_team_f070.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team/test_team_f071.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team/test_team_f072.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team/test_team_f073.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team/test_team_f074.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team/test_team_f075.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team/test_team_f076.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team/test_team_f077.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team/test_team_f078.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team/test_team_f079.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team/test_team_f080.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team/test_team_f081.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team/test_team_f082.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team/test_team_f083.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team/test_team_f084.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team/test_team_f085.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team/test_team_f086.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team/test_team_f087.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team/test_team_f088.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team/test_team_f089.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team/test_team_f090.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team/test_team_f091.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team/test_team_f092.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team/test_team_f093.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team/test_team_f094.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team/test_team_f095.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team/test_team_f096.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team/test_team_f097.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team/test_team_f098.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team/test_team_f099.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team/test_team_f100.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team/test_team_f101.jpg
+
+## test_team_before
+
+Test 6 BEFORE — the same scene with supporting players as still sprites, 3.4 s (for comparison).
+
+- Video: https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/test_team_before.mp4
+- Folder: https://github.com/dgygyvvdsvsb-creator/-/tree/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team_before
+
+Contact sheets (30 frames = 1 s each):
+
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team_before/test_team_before_sheet_00_frames_000-029.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team_before/test_team_before_sheet_01_frames_030-059.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team_before/test_team_before_sheet_02_frames_060-089.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team_before/test_team_before_sheet_03_frames_090-101.jpg
+
+Every frame:
+
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team_before/test_team_before_f000.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team_before/test_team_before_f001.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team_before/test_team_before_f002.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team_before/test_team_before_f003.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team_before/test_team_before_f004.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team_before/test_team_before_f005.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team_before/test_team_before_f006.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team_before/test_team_before_f007.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team_before/test_team_before_f008.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team_before/test_team_before_f009.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team_before/test_team_before_f010.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team_before/test_team_before_f011.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team_before/test_team_before_f012.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team_before/test_team_before_f013.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team_before/test_team_before_f014.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team_before/test_team_before_f015.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team_before/test_team_before_f016.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team_before/test_team_before_f017.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team_before/test_team_before_f018.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team_before/test_team_before_f019.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team_before/test_team_before_f020.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team_before/test_team_before_f021.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team_before/test_team_before_f022.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team_before/test_team_before_f023.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team_before/test_team_before_f024.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team_before/test_team_before_f025.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team_before/test_team_before_f026.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team_before/test_team_before_f027.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team_before/test_team_before_f028.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team_before/test_team_before_f029.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team_before/test_team_before_f030.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team_before/test_team_before_f031.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team_before/test_team_before_f032.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team_before/test_team_before_f033.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team_before/test_team_before_f034.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team_before/test_team_before_f035.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team_before/test_team_before_f036.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team_before/test_team_before_f037.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team_before/test_team_before_f038.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team_before/test_team_before_f039.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team_before/test_team_before_f040.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team_before/test_team_before_f041.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team_before/test_team_before_f042.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team_before/test_team_before_f043.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team_before/test_team_before_f044.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team_before/test_team_before_f045.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team_before/test_team_before_f046.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team_before/test_team_before_f047.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team_before/test_team_before_f048.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team_before/test_team_before_f049.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team_before/test_team_before_f050.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team_before/test_team_before_f051.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team_before/test_team_before_f052.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team_before/test_team_before_f053.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team_before/test_team_before_f054.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team_before/test_team_before_f055.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team_before/test_team_before_f056.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team_before/test_team_before_f057.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team_before/test_team_before_f058.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team_before/test_team_before_f059.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team_before/test_team_before_f060.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team_before/test_team_before_f061.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team_before/test_team_before_f062.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team_before/test_team_before_f063.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team_before/test_team_before_f064.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team_before/test_team_before_f065.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team_before/test_team_before_f066.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team_before/test_team_before_f067.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team_before/test_team_before_f068.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team_before/test_team_before_f069.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team_before/test_team_before_f070.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team_before/test_team_before_f071.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team_before/test_team_before_f072.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team_before/test_team_before_f073.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team_before/test_team_before_f074.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team_before/test_team_before_f075.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team_before/test_team_before_f076.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team_before/test_team_before_f077.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team_before/test_team_before_f078.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team_before/test_team_before_f079.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team_before/test_team_before_f080.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team_before/test_team_before_f081.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team_before/test_team_before_f082.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team_before/test_team_before_f083.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team_before/test_team_before_f084.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team_before/test_team_before_f085.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team_before/test_team_before_f086.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team_before/test_team_before_f087.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team_before/test_team_before_f088.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team_before/test_team_before_f089.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team_before/test_team_before_f090.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team_before/test_team_before_f091.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team_before/test_team_before_f092.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team_before/test_team_before_f093.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team_before/test_team_before_f094.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team_before/test_team_before_f095.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team_before/test_team_before_f096.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team_before/test_team_before_f097.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team_before/test_team_before_f098.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team_before/test_team_before_f099.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team_before/test_team_before_f100.jpg
+- https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_team_before/test_team_before_f101.jpg
 
 ## test_strike
 

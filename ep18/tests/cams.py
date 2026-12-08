@@ -263,7 +263,116 @@ def clip_kicks(t):
     return label(out, "TEST 5 · WHOLE-BODY KICKS", f"{KICKS[i][0]}: {KICKS[i][1]}"), T
 
 
-CLIPS = {"push": clip_push, "strike": clip_strike, "top": clip_top, "phone": clip_phone, "kicks": clip_kicks}
+# ------------------------------------------------------------------ test 6: the team is alive (supporting players)
+# The hero's pass to Leo exactly as in test 5 (same functions, untouched). Around him, a separate light layer (life.py):
+# Leo reads the pass and starts his run, Kai defends, Dante shifts along his line, the referee just stands there.
+from life import Player
+from persp import ground_shadow
+TEAM_T, TEAM_C = 3.4, 1.4                                              # clip length, contact
+TEAM_PATH = kick_path(1, contact=TEAM_C)                                # the through pass into Leo's run
+TEAM_ARRIVE = TEAM_C + math.dist(BALL0[:2], KICKS[1][2][:2]) / 13.0    # ball reaches Leo's spot
+REF0 = (1.5, 20.6)
+
+
+def _ball_xz(t):
+    b = TEAM_PATH(t)
+    return b[0], b[1]
+
+
+def _leo_path(t):
+    u = ease_in_out(clamp((t - (TEAM_C - .55)) / (TEAM_ARRIVE + .03 - (TEAM_C - .55))))
+    pts = [(x, z, 0.0) for x, z in LEO_RUN]
+    return at(pts, u)[:2] if u > 0 else LEO_RUN[0]
+
+
+def _kai_path(t):                                                      # reacts .25 s after the pass, closes Leo down
+    u = ease_in_out(clamp((t - (TEAM_C + .25)) / 1.3))
+    return (lerp(KAI0[0], -3.0, u), lerp(KAI0[1], 21.4, u))
+
+
+def _dante_path(t):                                                    # keeper shifts toward the ball's side
+    bx = _ball_xz(t - .15)[0]
+    return (clamp(bx * .25, -1.2, 1.2), DANTE[1])
+
+
+TEAM = {
+    "leo": Player(lambda **kw: E.leo(**kw), "back", _leo_path, TEAM_T, seed=9, gloves=True,
+                  stance=lambda t: clamp((t - (TEAM_C - 1.0)) / .3) * (1 - clamp((t - TEAM_ARRIVE - .2) / .6)) * .8,
+                  look_at=_ball_xz),
+    "kai": Player(lambda **kw: E.kai(**kw), "front", _kai_path, TEAM_T, seed=1,
+                  stance=lambda t: .55 + .45 * clamp((t - (TEAM_C - .5)) / .4), look_at=_ball_xz),
+    "dante": Player(lambda **kw: E.dante(**kw), "front", _dante_path, TEAM_T, seed=11, gloves=True,
+                    stance=lambda t: .8 + .2 * clamp((t - (TEAM_C - .6)) / .4), look_at=_ball_xz),
+    "ref": Player(lambda **kw: E.ref(**kw), "front", lambda t: REF0, TEAM_T, seed=4, look_at=_ball_xz),
+}
+ROLES = {"leo": ("RECEIVER", (90, 220, 120)), "kai": ("DEFENDER", (190, 140, 255)),
+         "dante": ("GOALKEEPER", (190, 140, 255)), "ref": ("IDLE (referee)", (235, 235, 245)),
+         "you": ("HERO (unchanged)", (255, 214, 60))}
+TEAM_CAM = YawCam(-0.4, YOU0[1] - 4.4, 7.0, camH=3.6, hor=330)
+
+
+def team_scene(t, alive=True):
+    """the 720 image of test 6 and the screen points of each player's head (for the tags)"""
+    yc = TEAM_CAM
+    img = yaw_world(yc, Zg=G)
+    fc = yc.flat()
+    b = TEAM_PATH(t)
+    rig = strike_body(t, path=TEAM_PATH, contact=TEAM_C)
+    items, heads = [], {}
+    still = {"leo": E.leo(view="back", pose="stand", look=1), "kai": E.kai(pose="ready"),
+             "dante": E.dante(pose="ready"), "ref": E.ref(pose="stand")}
+    for name, pl in TEAM.items():
+        X, Z = pl.path(t) if alive else (pl.path(0.0) if name != "dante" else DANTE)
+        xr, zr = yc.to_cam(X, Z)
+        heads[name] = fc.p(xr, zr, 1.95)
+
+        def f(name=name, pl=pl, xr=xr, zr=zr):
+            ground_shadow(img, fc, xr, zr, .42)
+            if alive:
+                pl.draw(img, yc, t)
+            else:
+                sprite_at(img, fc, still[name], xr, zr)
+        items.append((zr, f))
+    bx, bz = yc.to_cam(b[0], b[1])
+    items.append((bz + .02, lambda: ball_at(img, fc, bx, bz, b[2])))
+    rc = body_to_cam(rig, yc)                                           # the hero: same call as draw_you_kick
+    rel = math.degrees(rig["face_t"]) - math.degrees(math.atan2(yc.sa, yc.ca))
+    side = 0 if abs(rel) < 12 else (1 if rel < 0 else -1)
+    rc["look_side"] = side if rig["look"] > .5 else 0
+    hz = rc["pelvis"][2]
+    items.append((hz, lambda: draw_body_kick(img, fc, PARTS, rc, None, heads=HEADS)))
+    heads["you"] = fc.p(rc["neck"][0], rc["neck"][2], rc["neck"][1] + .40)
+    for _, f in sorted(items, key=lambda it: -it[0]):
+        f()
+    return img, heads, rig
+
+
+def clip_team(t, alive=True):
+    img, heads, rig = team_scene(t, alive)
+    box = (0, 0, FW, FH)
+    out = grade_hd(img, t, box)
+    d = ImageDraw.Draw(out)
+    for name, (x, y) in heads.items():
+        txt, col = ROLES[name]
+        vx, vy = to_view(box, x, y)
+        vx, vy = vx * 1.5, vy * 1.5 - 30
+        fo = font(800, 24)
+        w = d.textlength(txt, font=fo)
+        vx = min(1070 - w / 2 - 12, max(10 + w / 2 + 12, vx))
+        d.rounded_rectangle([vx - w / 2 - 10, vy - 18, vx + w / 2 + 10, vy + 18], 9, fill=(12, 16, 40), outline=col, width=3)
+        d.text((vx, vy), txt, font=fo, fill=col, anchor="mm")
+    d.text((540, 1840), ("AFTER: " if alive else "BEFORE: ") + rig["phase"], font=font(900, 44),
+           fill=(255, 214, 60) if alive else (200, 200, 210), anchor="mm")
+    return label(out, "TEST 6 · THE TEAM IS ALIVE", "after: supporting players move  ·  hero unchanged"
+                 if alive else "before: supporting players as still sprites"), TEAM_T
+
+
+def clip_team_before(t):
+    return clip_team(t, alive=False)
+
+
+CLIPS = {"push": clip_push, "strike": clip_strike, "top": clip_top, "phone": clip_phone, "kicks": clip_kicks, "team": clip_team,
+         "team_before": clip_team_before}
 
 
 def render(name, out):

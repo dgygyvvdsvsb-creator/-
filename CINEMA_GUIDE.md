@@ -136,3 +136,10 @@ plant-side arm out wide, eyes on the ball) → FOLLOW (leg carries on toward the
 never slide. Checks: `ep18/tests/check_cams.py` (mechanics + the hero's look); review: `ep18/out/tests/FRAMES.md`.
 Limits: a true 90° side kick needs side-view sprites (step 7, postponed). For a chip the leg lifts at most 20°; the
 ball's height comes from the low contact point.
+Supporting players = a separate light layer, `ep6/src/life.py` (`Player`), test 6 in `ep18/tests/cams.py`. It never
+touches the hero's kick code (his frames are checked against `ep18/tests/hero_hashes.json`). Same sprite-part renderer,
+so everyone keeps his own sprite; gloved keepers take the shirt from the gloveless sprite and the gloves ride on the
+forearms. Idle: breathing, weight shift, small foot adjustments, head turns toward the ball. Roles: a defender holds
+until the pass, then closes down; a receiver gets ready and starts his run just before the kick; the keeper stays on
+his line and shifts with the ball. Each player has his own seeded rhythm (no synchronous loop); feet are planted
+(steps, never slides). Limits: front/back sprites only (no side-view run yet).
