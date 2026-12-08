@@ -99,8 +99,42 @@ SPR = {"YOU": you, "LEO": leo, "N3": N.new_A, "N8": N.new_B, "KAI": kai, "DANTE"
 GREEN = ("YOU", "LEO", "N3", "N8")
 
 
+GAZE = []          # (name, view, look, pose) of every sprite of the current still: the eye-contact audit
+
+
+def back_hold(sp):
+    """keeper seen from BEHIND, ball held in front of the chest with both hands (EP18 layer; style.person untouched).
+    style.person draws 'catch' for the front view only: in the back view its gloves land across the back, which reads
+    as arms crossed behind him. Here the elbows bend forward (short upper arms, forearms hidden by the body) and the
+    right glove shows on the outer side of the ball, which is drawn BEHIND the sprite (see held_ball)."""
+    out = sp.copy()
+    a = out.load()
+    for y in range(22, 29):
+        for x in list(range(0, 7)) + list(range(17, 24)):
+            if not (x == 6 and y < 26):
+                a[x, y] = (0, 0, 0, 0)
+    OLc, SK, GL, GLD, CUF, H = ((87, 71, 65, 255), (240, 196, 160, 255), (252, 140, 27, 255), (206, 98, 14, 255),
+                                (250, 250, 250, 255), (20, 50, 32, 255))
+    for x, col in ((3, OLc), (4, SK), (5, SK)):
+        a[x, 22] = col
+    a[4, 23] = a[5, 23] = OLc
+    for y in range(22, 26):
+        a[6, y] = H                                   # torso edges, no loose arm pixels left
+        a[17, y] = H
+    pix = {(18, 22): SK, (19, 22): SK, (20, 22): SK, (18, 23): OLc, (19, 23): OLc,
+           (20, 23): OLc, (21, 22): OLc, (22, 22): OLc, (23, 22): OLc,       # forearm forward-out
+           (21, 23): CUF, (22, 23): CUF, (23, 23): OLc,                     # cuff
+           (21, 24): GL, (22, 24): GL, (23, 24): OLc,                       # glove on the ball's outer side
+           (21, 25): GLD, (22, 25): GLD, (23, 25): OLc,
+           (21, 26): OLc, (22, 26): OLc}
+    for k, v in pix.items():
+        a[k] = v
+    return out
+
+
 def sprite(name, c, face="auto", **kw):
-    """face: world direction the player looks at: 'up' (+Z) / 'down' (-Z); default: his team's attack"""
+    """face: world direction the player looks at: 'up' (+Z) / 'down' (-Z); default: his team's attack.
+    pose 'hold' = keeper holding the ball in front of the chest: front view -> style 'catch', back view -> back_hold."""
     if face == "auto":
         face = "up" if name in GREEN else "down"
     view = "back" if (face == "up") != c.down else "front"
@@ -109,7 +143,24 @@ def sprite(name, c, face="auto", **kw):
         kw.setdefault("gloves", False)
     if name in ("YOU", "KAI"):
         kw.setdefault("gloves", True)
+    if kw.get("pose") == "catch" and kw["view"] == "back":
+        raise ValueError(f"{name}: 'catch' seen from behind draws the hands behind the back; use pose='hold'")
+    GAZE.append((name, kw["view"], kw.get("look", 0), kw.get("pose", "stand")))
+    if kw.get("pose") == "hold":
+        if kw["view"] == "back":
+            kw["pose"] = "stand"
+            return back_hold(SPR[name](**kw))
+        kw["pose"] = "catch"
     return SPR[name](**kw)
+
+
+def held_ball(c, X, Z, view):
+    """the ball in the keeper's hands, in front of his chest: behind him (farther from the camera) when we see his
+    back, peeking out at screen-right under the forearm; in front of him when we see his face"""
+    away = 1 if not c.down else -1                      # +Z is away from an 'up' camera
+    if view == "back":
+        return (X + .37 * away, Z + .22 * away, "ball", .56, 0)
+    return (X, Z - .22 * away, "ball", .92, 0)
 
 
 def pos(shot, t):
@@ -164,12 +215,15 @@ def team(shot, t, c, over=None, ball_y=.11, skip=(), ball=True):
             face = o.pop("face", "auto")
             v = speed(shot, n, t)
             o.setdefault("pose", "run" if v > 1.2 else "stand")
-            o.setdefault("phase", t * 2.8 + hash(n) % 7 * .13)
+            o.setdefault("phase", t * 2.8 + sum(map(ord, n)) % 7 * .13)   # deterministic (hash() is salted per run)
             view = o.get("view") or ("back" if ((face if face != "auto" else ("up" if n in GREEN else "down")) == "up") != c.down else "front")
             if "look" not in o:
                 dx = bx - c.p(x, z)[0]
                 o["look"] = 0 if abs(dx) < 60 or view == "back" else (1 if dx > 0 else -1)
             sp = sprite(n, c, face, **o)
+            if o.get("pose") == "hold" and ball:
+                acts.append(held_ball(c, x, z, view))
+                ball = False
         acts.append((x, z, sp, 0, 1.6))
     if ball:
         acts.append((b[0], b[1], "ball", ball_y, 0))
@@ -215,9 +269,11 @@ def grass_line(img, c, pts, col, w=10, dash=False):
 FR = []
 
 
-def still(fid, scene, sec, text, keys=(), kc=Y_, uiscene=False, chunk=-1):
+def still(fid, scene, sec, text, keys=(), kc=Y_, uiscene=False, chunk=-1, axis=None):
+    """axis: name -> why a face toward the lens is right here (his target really is on the camera's axis)"""
     def deco(fn):
-        FR.append(dict(fid=fid, scene=scene, sec=sec, text=text, keys=set(keys), kc=kc, fn=fn, ui=uiscene, chunk=chunk))
+        FR.append(dict(fid=fid, scene=scene, sec=sec, text=text, keys=set(keys), kc=kc, fn=fn, ui=uiscene, chunk=chunk,
+                       axis=axis or {}))
         return fn
     return deco
 
@@ -228,7 +284,8 @@ def f01():
     img = world(c)
     k = .55
     gx, gz, gy = lerp(-7.6, -9.4, k), lerp(9.5, 6.2, k), 1.25 + .7 * math.sin(k * math.pi)
-    acts = [(-9.6, 6, sprite("YOU", c, "up", gloves=False, pose="catch", mouth="open", look=0), 0, 1.6),
+    acts = [(-9.6, 6, sprite("YOU", c, "up", gloves=False, pose="catch", mouth="open",
+                                     look=look_at(c, (-9.6, 6), (gx, gz))), 0, 1.6),
             (-7.4, 9.6, sprite("LEO", c, "down", pose="fistL", phase=1.0, look=0), 0, 1.6)]
     draw_actors(img, c, acts)
     gloves_at(img, c, gx, gz, gy, spin=25)
@@ -335,7 +392,8 @@ def f07():
     c = SCam(-9.2, 17.0, 1.5, 520, f=1300)
     img = world(c)
     acts = [(-10.0, 21.5, sprite("DANTE", c, "up", pose="fistR", phase=1.0), 0, 1.6),
-            (-8.6, 25.5, sprite("KAI", c, "down", gloves=False, pose="catch", mouth="flat"), 0, 1.6)]
+            (-8.6, 25.5, sprite("KAI", c, "down", gloves=False, pose="catch", mouth="flat",
+                                          look=look_at(c, (-8.6, 25.5), (-10.0, 21.5))), 0, 1.6)]
     draw_actors(img, c, acts)
     gloves_at(img, c, -9.0, 24.6, 1.45, spin=-20)
     return img
@@ -407,7 +465,8 @@ def f09():
     return img
 
 
-@still("f10", 7, 24.0, "THEY START FAST. / #17 SHOOTS EARLY. / YOU CATCH IT.", keys=("#17", "EARLY."), kc=R_, chunk=1)
+@still("f10", 7, 24.0, "THEY START FAST. / #17 SHOOTS EARLY. / YOU CATCH IT.", keys=("#17", "EARLY."), kc=R_, chunk=1,
+       axis={"N17": "shoots at our goal, which is where the camera stands"})
 def f10():
     c = SCam(-1.0, -6.0, 3.0, 380, f=950)
     img = world(c)
@@ -421,15 +480,15 @@ def f10():
     return img
 
 
-@still("f11", 8, 27.8, "LEO RUNS. JUST LIKE BEFORE. / #8 IS FREE. SHORT.", keys=("LEO", "#8", "FREE."), kc=G_)
+@still("f11", 8, 27.8, "LEO RUNS. JUST LIKE BEFORE. / #8 IS FREE. SHORT.", keys=("LEO", "#8", "FREE."), kc=G_,
+       axis={"DANTE": "small, 20 m away; watches the ball in YOU's hands, on the axis"})
 def f11():
     c = SCam(-1.5, -3.0, 2.2, 400, f=900)
     img = world(c)
     t = 4.6
-    acts = team("8", t, c, ball=False, over={"YOU": dict(pose="stand", face="up"), "N8": dict(pose="celebrate", face="down", mouth="open"),
+    acts = team("8", t, c, over={"YOU": dict(pose="hold", face="up"), "N8": dict(pose="celebrate", face="down", mouth="open"),
                                  "DANTE": dict(pose="stand", face="down", look=0), "N3": dict(pose="stand", face="down")})
     draw_actors(img, c, acts)
-    ball_in_hand(img, c, *pos("8", t)[0]["YOU"])
     clock("1'  0–0")
     return img
 
@@ -438,14 +497,17 @@ def f11():
 def f11b():
     c = SCam(-0.6, -3.0, 5.5, 420, f=2400)
     img = world(c)
-    acts = team("8", 4.6, c, over={"DANTE": dict(pose="stand", face="down", look=0, mouth="flat")}, ball=False,
-                skip=("YOU", "N3", "N8"))
+    ps, _ = pos("8", 4.6)
+    acts = team("8", 4.6, c, over={"DANTE": dict(pose="stand", face="down", mouth="flat", look=look_at(c, ps["DANTE"], ps["LEO"])),
+                                   "N6": dict(face="down", look=look_at(c, ps["N6"], ps["LEO"]))}, ball=False,
+                skip=("YOU", "N3", "N8"))     # both read Leo's run, as the caption says
     draw_actors(img, c, acts)
     clock("1'  0–0")
     return img
 
 
-@still("f12b", 9, 32.0, "YOU GO LONG. / DANTE ALREADY KNOWS.", keys=("DANTE", "KNOWS."), kc=R_)
+@still("f12b", 9, 32.0, "YOU GO LONG. / DANTE ALREADY KNOWS.", keys=("DANTE", "KNOWS."), kc=R_,
+       axis={"DANTE": "chest control: the ball is at his chest, on the axis; sprites have no look-down (finding 2, v1)"})
 def f12b():
     c = SCam(3.8, 19.5, .9, 600, f=1300)
     img = world(c)
@@ -456,7 +518,8 @@ def f12b():
     return img
 
 
-@still("f12", 9, 31.0, "YOU GO LONG. / DANTE ALREADY KNOWS.", keys=("DANTE", "KNOWS."), kc=R_)
+@still("f12", 9, 31.0, "YOU GO LONG. / DANTE ALREADY KNOWS.", keys=("DANTE", "KNOWS."), kc=R_,
+       axis={"KAI": "his goal is behind the camera line; far", "DANTE": "the long ball comes over the camera at him"})
 def f12():
     c = SCam(1.3, -4.0, 2.2, 470, f=1500)
     img = world(c)
@@ -470,7 +533,8 @@ def f12():
     return img
 
 
-@still("f13", 10, 35.2, "ONLY #3 IS BACK. / HE CLOSES THE PASS. / DANTE GOES HIMSELF.", keys=("#3", "DANTE"), kc=R_)
+@still("f13", 10, 35.2, "ONLY #3 IS BACK. / HE CLOSES THE PASS. / DANTE GOES HIMSELF.", keys=("#3", "DANTE"), kc=R_,
+       axis={"DANTE": "runs with the ball straight at our goal = at the camera"})
 def f13():
     c = SCam(1.5, 1.6, 1.1, 560, f=1100)
     img = world(c)
@@ -507,7 +571,8 @@ def f14():
     return img
 
 
-@still("f15", 12, 38.6, "YOU SAVE IT… / #6 IS ALREADY THERE.", keys=("SAVE",), kc=G_, chunk=0)
+@still("f15", 12, 38.6, "YOU SAVE IT… / #6 IS ALREADY THERE.", keys=("SAVE",), kc=G_, chunk=0,
+       axis={"N3": "small, runs back toward our goal = toward the camera behind the net"})
 def f15():
     c = SCam(2.2, -4.5, 1.3, 520, f=1100)
     img = world(c)
@@ -545,7 +610,8 @@ def f17():
     return img
 
 
-@still("f18", 14, 49.0, "LEO IS OPEN. / #8 DOESN'T SEE HIM.", keys=("LEO", "OPEN.", "DOESN'T"), kc=R_)
+@still("f18", 14, 49.0, "LEO IS OPEN. / #8 DOESN'T SEE HIM.", keys=("LEO", "OPEN.", "DOESN'T"), kc=R_,
+       axis={"KAI": "keeper in his goal, watches the ball coming his way", "N6": "far, chases toward the ball"})
 def f18():
     c = SCam(-2.5, 9.0, 8.0, 300)
     img = world(c)
@@ -584,18 +650,29 @@ def f20():
     return zcam(img, 1.1, 360, 760)
 
 
-@still("f21", 16, 58.8, "KAI GOES LONG. / LEO WINS IT.", keys=("LEO", "WINS"), kc=G_)
+@still("f21", 16, 58.8, "KAI GOES LONG. / LEO WINS IT.", keys=("LEO", "WINS"), kc=G_,
+       axis={"KAI": "far; watches his own long ball land", "N6": "far; runs toward the header"})
 def f21():
-    c = SCam(-0.2, 31.0, 4.5, 360, down=True, f=1400)
+    """behind Leo and Dante, looking up the pitch toward Kai: the long ball comes AT the viewer and at them, in front
+    of their faces. Before: a down camera (front view) with the ball behind the camera -> both seemed to look at us."""
+    c = SCam(-0.1, 13.5, 3.0, 430, f=1150)
     img = world(c)
-    t = 1.7
+    t = 1.62
     ps, b = pos("16", t)
-    acts = team("16", t, c, over={"LEO": dict(pose="ready", face="up", mouth="flat", look=0), "DANTE": dict(pose="ready", face="up", look=0)},
-                ball_y=2.3)
-    acts = [(x, z, sp, (.55 if (x, z) == ps["LEO"] else .15 if (x, z) == ps["DANTE"] else Y), h) for x, z, sp, Y, h in acts]
+    lx, lz = ps["LEO"]
+    acts = team("16", t, c, ball=False, over={"LEO": dict(pose="ready", face="up", mouth="open"),
+                                              "DANTE": dict(pose="ready", face="up")})
+    acts = [(x, z, sp, (.55 if (x, z) == ps["LEO"] else .25 if (x, z) == ps["DANTE"] else Y), h) for x, z, sp, Y, h in acts]
+    acts.append((lx + .15, lz + .55, "ball", 2.25, 0))     # dropping onto Leo's forehead, half a metre in front of him
     draw_actors(img, c, acts)
     clock("5'  0–1")
-    return zcam(img, 1.25, 360, 640)
+    return img
+
+
+def look_at(c, src, dst):
+    """front-view head turn from the screen positions: -1 screen-left, +1 screen-right (back view: 0)"""
+    dx = c.p(*dst)[0] - c.p(*src)[0]
+    return 0 if abs(dx) < 25 else (1 if dx > 0 else -1)
 
 
 def palm(sp):
@@ -620,26 +697,15 @@ def palm(sp):
     return out
 
 
-def ball_in_hand(img, c, X, Z):
-    """keeper seen from behind, holding the ball in his right hand by the hip (screen right): never arms behind the back"""
-    s = 1.6 * c.k(Z) / 31.0
-    x, y = c.p(X, Z)
-    from persp import draw_ball
-    r = max(6, .16 * c.k(Z))
-    draw_ball(img, x + 8.2 * s, y - 11.5 * s, r / 6.5)
-
-
 def s17_world(t=3.2, palm_on=True, cam=None):
     c = cam or SCam(1.0, 0.3, 2.0, 430, f=1100)
     img = world(c)
     n3 = palm(N.new_A(pose="stand", view="front", look=0)) if palm_on else dict(pose="stand", face="down")
-    acts = team("17", t, c, ball=False, over={"YOU": dict(pose="stand", face="up"), "N3": n3,
+    acts = team("17", t, c, over={"YOU": dict(pose="hold", face="up"), "N3": n3,
                                   "DANTE": dict(pose="ready", face="down"), "N17": dict(pose="ready", face="up"),
                                   "N6": dict(pose="ready", face="down"), "N8": dict(face="down", pose="stand"),
                                   "LEO": dict(face="down", pose="stand")})
     draw_actors(img, c, acts)
-    if c.depth(5) > .6:
-        ball_in_hand(img, c, 0, 5)
     return img, c
 
 
@@ -652,12 +718,20 @@ def f22():
 
 @still("f23", 17, 63.7, "YOU SEE HIM. / NOBODY ELSE DOES.", keys=("YOU", "HIM."), kc=Y_)
 def f23():
-    c = SCam(2.4, 8.6, 1.3, 520, f=1100)
+    """over YOU's shoulder: #3 asks for the ball from YOU (his eyes on the keeper, who is in frame), the others watch
+    the ball in YOU's hands or their own man. Before: #3 alone, front view, look 0 -> he stared into the lens."""
+    c = SCam(0.9, 2.0, 1.8, 560, f=1000)
     img = world(c)
     ps, b = pos("17", 3.2)
-    acts = [(x, z, sprite(n, c, "down" if n != "N17" else "up", pose="ready"), 0, 1.6) for n, (x, z) in ps.items()
-            if n in ("N6", "DANTE", "LEO", "KAI")]
-    acts.append((2.0, 12.0, palm(N.new_A(pose="stand", view="front", look=0)), 0, 1.6))
+    acts = team("17", 3.2, c, skip=("N3", "N8", "N17"),
+                over={"YOU": dict(pose="hold", face="up"), "KAI": dict(pose="stand", face="down"),
+                      "LEO": dict(pose="run", face="up"), "DANTE": dict(pose="ready", face="down"),
+                      "N6": dict(pose="ready", face="down")})
+    lk = look_at(c, ps["N3"], ps["YOU"])
+    n3 = palm(N.new_A(pose="stand", view="front", look=-lk or 1))   # the open palm on the side of the keeper
+    if lk < 0:
+        n3 = n3.transpose(Image.FLIP_LEFT_RIGHT)
+    acts.append((*ps["N3"], n3, 0, 1.6))
     draw_actors(img, c, acts)
     clock("5'  0–1")
     return img
@@ -688,10 +762,88 @@ def f24():
     return img
 
 
+
+# ------------------------------------------------------------------ sequence strips (stills in a row, not animation)
+def _at(path, t):
+    for (t0, *a), (t1, *b) in zip(path, path[1:]):
+        if t0 <= t <= t1:
+            k = 0 if t1 == t0 else (t - t0) / (t1 - t0)
+            return tuple(lerp(u, v, k) for u, v in zip(a, b))
+    return tuple(path[-1][1:]) if t > path[-1][0] else tuple(path[0][1:])
+
+
+SEQ = {
+    "catch_s07": dict(shot="7", cam=SCam(-1.0, -6.0, 3.0, 380, f=950), crop=(110, 380, 610, 1000),
+                      keys=[3.6, 3.9, 4.15, 4.4, 4.6],
+                      you=[(3.6, "ready"), (4.15, "ready"), (4.4, "hold"), (4.6, "hold")],
+                      ball=[(3.6, -8, 16.5, .11), (4.15, -2.6, 6.6, .55), (4.4, .3, 1.42, .56), (4.6, .3, 1.42, .56)],
+                      over={"N3": dict(face="up")}),
+    "save_s12": dict(shot="12", cam=SCam(2.2, -4.5, 1.3, 520, f=1100), crop=(60, 330, 660, 990),
+                     keys=[.3, .45, .55, .8, 1.1], skip=("KAI",), goal=True,
+                     you=[(.3, "ready"), (.45, "dive"), (.55, "dive"), (.8, "lying"), (1.1, "lying")],
+                     ball=[(0, -2, 10, .11), (.55, 1.8, .4, .45), (.8, 2.3, 1.8, .35), (1.15, 3, 4, .11)],
+                     over={"N3": dict(face="down"), "N6": dict(face="down")}),
+    "header_s16": dict(shot="16", cam=SCam(-0.1, 13.5, 3.0, 430, f=1150), crop=(60, 330, 660, 990),
+                       keys=[1.3, 1.5, 1.62, 1.72, 1.95],
+                       leo=[(1.3, 0), (1.5, .35), (1.62, .55), (1.72, .5), (1.95, 0)],
+                       dante=[(1.3, 0), (1.5, .15), (1.62, .25), (1.72, .2), (1.95, 0)],
+                       ball=[(1.3, -.4, 26.0, 3.6), (1.5, -.5, 22.6, 2.9), (1.62, -.45, 20.95, 2.25),
+                             (1.72, -.5, 20.0, 2.0), (1.95, -.45, 17.6, .9)]),
+}
+
+
+def strip(name):
+    q = SEQ[name]
+    c = q["cam"]
+    tiles = []
+    for t in q["keys"]:
+        img = world(c)
+        if q.get("goal"):
+            goals(img, c, False)
+        ps, _ = pos(q["shot"], t)
+        over = {k: dict(v) for k, v in q.get("over", {}).items()}
+        pose = None
+        for t0, p in q.get("you", []):
+            if t >= t0:
+                pose = p
+        if pose:
+            over["YOU"] = dict(pose=pose, face="up")
+        bx, bz, by = _at(q["ball"], t)
+        if pose == "hold":
+            over["YOU"]["pose"] = "hold"
+        for who in ("leo", "dante"):
+            if who in q:
+                over[who.upper()] = dict(pose="ready", face="up")
+        acts = team(q["shot"], t, c, over=over, ball=pose == "hold", skip=q.get("skip", ()))
+        if pose != "hold":
+            acts.append((bx, bz, "ball", by, 0))
+        for who in ("leo", "dante"):
+            if who in q:
+                y = _at([(a, b) for a, b in q[who]], t)[0]
+                acts = [(x, z, sp, y if (x, z) == ps[who.upper()] else Y, h) for x, z, sp, Y, h in acts]
+        draw_actors(img, c, acts)
+        if q.get("goal"):
+            goals(img, c, True)
+        tile = img.convert("RGB").crop(q["crop"])
+        d = ImageDraw.Draw(tile)
+        d.rectangle([0, 0, tile.width, 44], fill=(10, 14, 32))
+        d.text((14, 22), f"t = {t:.2f} s   {pose or ''}", font=font(800, 24), fill=Y_, anchor="lm")
+        tiles.append(tile)
+    W, H = tiles[0].size
+    sh = Image.new("RGB", (len(tiles) * (W + 10) + 10, H + 70), (24, 26, 36))
+    for i, tl in enumerate(tiles):
+        sh.paste(tl, (10 + i * (W + 10), 10))
+    ImageDraw.Draw(sh).text((14, H + 40), f"{name}: sequence check (stills, not animation)", font=font(800, 22), fill=W_, anchor="lm")
+    return sh
+
+
 # ------------------------------------------------------------------ assemble
 def render(fr):
     E.UI.clear(); E.VIEW[:] = [1.0, 360.0, 640.0]
+    GAZE.clear()
     img = fr["fn"]().convert("RGB")
+    fr["eye"] = [f"{n} ({p})" for n, v, lk, p in GAZE
+                 if v == "front" and lk == 0 and p not in ("dive", "lying") and n not in fr["axis"]]
     img = demo.post(ep6.grade(img), fr["sec"], fr["ui"]).convert("RGBA")
     lay = Image.new("RGBA", img.size, (0, 0, 0, 0))
     for f in E.UI:
@@ -732,6 +884,11 @@ if __name__ == "__main__":
         im = render(fr)
         im.save(os.path.join(out, f"{fr['fid']}_s{fr['scene']:02d}.png"))
         done.append((fr, im))
+    for fr, _ in done:
+        if fr.get("eye"):
+            print("EYE-CONTACT CHECK", fr["fid"], fr["eye"])
     if not only:
+        for k in SEQ:
+            strip(k).save(os.path.join(out, f"EP18_seq_{k}.png"))
         print(sheet(done[:12], os.path.join(out, "EP18_test_stills_1.png")))
         print(sheet(done[12:], os.path.join(out, "EP18_test_stills_2.png")))
