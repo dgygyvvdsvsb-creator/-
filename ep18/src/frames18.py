@@ -585,16 +585,7 @@ def f17():
 @still("f18", 14, 49.0, "LEO IS OPEN. / #8 DOESN'T SEE HIM.", keys=("LEO", "OPEN.", "DOESN'T"), kc=R_,
        axis={"KAI": "keeper in his goal, watches the ball coming his way", "N6": "far, chases toward the ball"})
 def f18():
-    c = SCam(-2.5, 9.0, 8.0, 300)
-    img = world(c)
-    goals(img, c, False)
-    t = 3.0
-    acts = team("14", t, c, ball=False, over={"N8": dict(pose="kick", phase=.85), "LEO": dict(pose="run", mouth="open", look=1),
-                                  "KAI": dict(pose="ready"), "N17": dict(pose="run", face="up"),
-                                  "N6": dict(pose="run", face="down"), "DANTE": dict(pose="run", face="up")})
-    draw_actors(img, c, acts)
-    x8, z8 = pos("14", t)[0]["N8"]
-    ball_at(img, c, x8 + .45, z8 + .1, .15)
+    img, c = shot14(2.55)                                      # #8 between touches, head down, Leo free
     clock("5'  0–1")
     return zcam(img, 1.3, 330, 700)
 
@@ -667,6 +658,55 @@ def palm(sp):
         a[k] = v
     a[17, 22] = a[17, 23] = EDGE
     return out
+
+
+# ------------------------------------------------------------------ dribbling: separate touches, the ball runs ahead
+def _path(shot, who):
+    return next(x for x in P.SHOTS if x["id"] == shot)["paths"][who]
+
+
+def _dir(path, t, t0, t1):
+    a, b = P.at(path, max(t0, t - .06)), P.at(path, min(t1, t + .06))
+    dx, dz = b[0] - a[0], b[1] - a[1]
+    n = math.hypot(dx, dz)
+    return (dx / n, dz / n) if n > 1e-6 else (0.0, -1.0)
+
+
+def dribble(shot, who, t, t0, t1, c, touch=.5, lead=.3):
+    """ball of a player who dribbles from t0 to t1 along his storyboard path.
+    Each touch (every ~`touch` s, the interval fitted to the run) kicks the ball from his foot to the point his
+    foot will reach at the next touch. The ball leaves fast and slows on the grass (ease-out), so between touches it
+    rolls up to ~0.6 m ahead of him and he catches up; its speed and direction come from his own movement, so
+    turns and accelerations carry over. Returns (x, z, u): u = 0 at a touch .. 1 just before the next one."""
+    path = _path(shot, who)
+    n = max(1, round((t1 - t0) / touch))
+    dt = (t1 - t0) / n
+    sgn = screen_dir(c, 1)
+
+    def foot(tt):
+        """in front of the striking (screen-right) foot. When he runs away from the camera the ball ahead of him
+        would hide behind his body, so it stays wider, on the outside of that foot (as with an outside-foot dribble)."""
+        x, z = P.at(path, tt)
+        d = _dir(path, tt, t0, t1)
+        away = c.depth(z + d[1]) > c.depth(z)
+        side = (.32 if away else .14) * sgn
+        return x + lead * d[0] + side * abs(d[1]), z + lead * d[1]
+    k = min(n - 1, max(0, int((t - t0) / dt)))
+    ta = t0 + k * dt
+    u = min(1.0, max(0.0, (t - ta) / dt))
+    e = 1 - (1 - u) ** 3                               # hard touch, then the grass slows it: up to ~1.2 m ahead
+    (ax, az), (bx, bz) = foot(ta), foot(ta + dt)
+    return lerp(ax, bx, e), lerp(az, bz, e), u
+
+
+def dribble_pose(u, leg="kick"):
+    """body at the touch: the striking leg swings in just before (u > .85) and follows through just after (u < .18);
+    between touches he simply runs. Returns sprite kwargs."""
+    if u > .85:
+        return dict(pose=leg, phase=lerp(.25, .55, (u - .85) / .15))
+    if u < .18:
+        return dict(pose=leg, phase=lerp(.55, .8, u / .18))
+    return dict(pose="run", phase=u)
 
 
 # ------------------------------------------------------------------ scene shots: ONE function per shot, t = game time
@@ -758,18 +798,61 @@ def shot9b(t=1.8):
 
 
 def shot10(t):
-    """S10: low camera at our goal along the pitch axis. Dante runs at us with the ball at his foot; #3 stands
-    side-on in the lane Dante -> #6, arms wide, head turned to #6 behind him: he is defending the pass, not idle."""
+    """S10: low camera at our goal along the pitch axis. Dante dribbles at us (separate touches, the ball runs ahead
+    of him between them); #3 stands side-on in the lane Dante -> #6, arms wide, head turned to #6 behind him."""
     c = SCam(1.3, -1.0, 1.4, 620, f=1300)                    # longer lens: the three of them fill the frame
     img = world(c)
     ps, _ = pos("10", t)
-    dx, dz = ps["DANTE"]
-    over = {"N3": dict(pose="ready", face="up", look=1), "DANTE": dict(pose="run", face="down"),
+    bx, bz, u = dribble("10", "DANTE", t, 0.0, 3.0, c)
+    leg = "kickL" if c.p(bx, bz)[0] < c.p(*ps["DANTE"])[0] else "kick"     # the foot on the ball's side
+    over = {"N3": dict(pose="ready", face="up", look=1), "DANTE": dict(face="down", **dribble_pose(u, leg)),
             "N6": dict(pose="run", face="down", look=look_at(c, ps["N6"], ps["DANTE"]))}
     acts = team("10", t, c, over=over, skip=("KAI", "YOU"), ball=False)
-    acts.append((dx - .1, dz - .5, "ball", .11, 0))            # at his foot, on the side toward our goal
+    acts.append((bx, bz, "ball", .11, 0))
     draw_actors(img, c, acts)
     return img, c
+
+
+def shot14(t):
+    """S14, high broadcast camera: Leo passes to #8 (1.0), #8 dribbles with his head down (1.0-3.0) while Leo runs
+    free behind #17, then #8 shoots from 24 m straight at Kai (3.0 -> 3.8)."""
+    c = SCam(-2.5, 9.0, 8.0, 300)
+    img = world(c)
+    goals(img, c, False)
+    ps, b = pos("14", t)
+    over = {"LEO": dict(pose="run", mouth="open", look=1), "KAI": dict(pose="catch" if t >= 3.75 else "ready"),
+            "N17": dict(pose="run", face="up"), "N6": dict(pose="run", face="down"), "DANTE": dict(pose="run", face="up")}
+    if t < 1.0:
+        by = .11
+        over["N8"] = dict(pose="run")
+    elif t < 2.85:
+        bx, bz, u = dribble("14", "N8", t, 1.0, 2.85, c)
+        b, by = (bx, bz), .11
+        over["N8"] = dribble_pose(u, "kickL" if c.p(bx, bz)[0] < c.p(*ps["N8"])[0] else "kick")
+    elif t < 3.0:
+        x8, z8 = ps["N8"]
+        b, by = (x8 + .32 * screen_dir(c, 1), z8 + .38), .11          # set for the shot, outside his right foot
+        over["N8"] = dict(pose="kick", phase=lerp(.25, .6, (t - 2.85) / .15))
+    else:
+        k = min(1, (t - 3.0) / .8)
+        by = lerp(.11, 1.0, k) + 1.4 * math.sin(math.pi * k)
+        over["N8"] = dict(pose="kick", phase=lerp(.6, 1.0, min(1, (t - 3.0) / .2))) if t < 3.3 else dict(pose="stand")
+    acts = team("14", t, c, ball=False, over=over)
+    if t < 3.75:
+        acts.append((b[0], b[1], "ball", by, 0))
+    else:
+        acts.append(held_ball(c, *ps["KAI"], "front"))
+    draw_actors(img, c, acts)
+    return img, c
+
+
+def follow(fn, shot, who, z=2.2, dy=-60):
+    """the same shot, pushed in on one player (for checking a dribble frame by frame)"""
+    def g(t):
+        img, c = fn(t)
+        x, y = c.p(*pos(shot, t)[0][who])
+        return zcam(img, z, x, y + dy), c
+    return g
 
 
 def cam12(t):
@@ -962,6 +1045,8 @@ SEQ = {   # name: (shot, game times for the strip, clip span, clip speed)
     "s08_choice": (shot8, [1.0, 2.0, 3.0, 3.8, 4.2, 4.6], (1.0, 5.0), 1.0),
     "s09_long": (shot9, [0.0, .4, .55, .9, 1.4, 1.8], (0.0, 1.8), 0.5),
     "s10_dante": (shot10, [0.5, 1.5, 2.2, 2.55, 2.8, 3.0], (0.0, 3.0), 1.0),
+    "s10_dribble_close": (follow(shot10, "10", "DANTE", 2.2, -40), [1.9, 2.0, 2.1, 2.2, 2.3, 2.4, 2.5, 2.6], (0.0, 3.0), 1.0),
+    "s14_dribble": (follow(shot14, "14", "N8", 2.0, -30), [1.0, 1.15, 1.3, 1.45, 1.6, 1.75, 2.0, 2.85, 3.0], (0.0, 4.4), 1.0),
     "s12_save": (shot12, [0.0, .3, .55, .8, 1.15, 1.25, 1.6], (0.0, 1.6), 0.4),
     "s17_space": (shot17, [0.0, 1.0, 1.8, 2.4, 2.8, 3.2], (0.0, 3.2), 1.0),
 }

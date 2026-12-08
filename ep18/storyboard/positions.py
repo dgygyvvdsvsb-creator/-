@@ -82,7 +82,7 @@ SHOTS = [
         "KAI": [(0, 0, 39), (3.6, -0.5, 38.5), (4.4, -0.5, 38.5)],
         "DANTE": [(0, 1.5, 21), (3.0, 0.5, 25.5), (4.4, 0.5, 25.5)],
         "N6": [(0, 1.5, 30), (3.0, -0.5, 26.6), (4.4, -1, 27)],
-        "N17": [(0, -4, 24), (1.6, -3.6, 22.8), (3.0, -2.4, 23.6), (4.4, -3, 22.5)]},
+        "N17": [(0, -4, 24), (1.6, -4.9, 23.2), (2.4, -4.6, 24.2), (3.0, -2.9, 25.4), (4.4, -3, 22.5)]},   # presses #8 from his left, never through him
         ball=[(0, 0, 20, "LEO"), (0.2, 0, 20, "LEO"), (1.0, -3.5, 21.5, "N8"), (2.0, -3.5, 23.5, "N8"),
               (3.0, -1.5, 24.5, "N8"), (3.8, -0.5, 38.5, "KAI"), (4.4, -0.5, 38.5, "KAI")]),
     dict(id="15", title="Kai holds the ball and gives the plan", dur=5.0, paths={
@@ -93,15 +93,15 @@ SHOTS = [
         "KAI": [(0, -0.5, 38.5), (5.0, 0, 38.5)],
         "DANTE": [(0, 0.5, 25.5), (2.0, 2, 27), (5.0, 0, 21)],
         "N6": [(0, -1, 27), (3.0, -1, 34), (5.0, -1, 34)],
-        "N17": [(0, -3, 22.5), (5.0, -4, 26)]},
+        "N17": [(0, -3, 22.5), (3.0, -4.6, 24.0), (5.0, -4, 26)]},   # steps round Leo's run
         ball=[(0, -0.5, 38.5, "KAI"), (5.0, 0, 38.5, "KAI")]),
     dict(id="16", title="Kai long, Leo wins the header, ball rolls to YOU", dur=3.6, paths={
         "YOU": [(0, 0, 2), (3.6, 0, 5)],
         "N3": [(0, 0, 11), (3.6, -3.5, 9)],
         "N8": [(0, -4, 21), (3.6, -5, 17)],
-        "LEO": [(0, -1, 21), (1.7, -0.6, 20.4), (3.6, 1.5, 21.5)],
+        "LEO": [(0, -1, 21), (1.7, -0.6, 20.4), (2.3, -0.9, 21.4), (3.6, 1.5, 21.5)],   # lands, steps back round Dante
         "KAI": [(0, 0, 38.5), (3.6, 0, 37.5)],
-        "DANTE": [(0, 0, 21), (1.7, 0.4, 20.9), (3.6, 1, 21)],
+        "DANTE": [(0, 0, 21), (1.7, 0.4, 20.9), (3.6, 0.2, 20.0)],
         "N6": [(0, -1, 34), (3.6, -0.5, 27)],
         "N17": [(0, -4, 26), (3.6, -3, 19)]},
         ball=[(0, 0, 38.5, "KAI"), (0.3, 0, 38.5, "KAI"), (1.7, -0.5, 20.3, "LEO"), (3.6, 0, 5, "YOU")], air=[1]),
@@ -111,7 +111,7 @@ SHOTS = [
         "N8": [(0, -5, 17), (3.2, -7, 13)],
         "LEO": [(0, 1.5, 21.5), (3.2, 6, 23)],
         "KAI": [(0, 0, 37.5), (3.2, 0, 37)],
-        "DANTE": [(0, 1, 21), (3.2, 4, 20)],
+        "DANTE": [(0, 0.2, 20.0), (3.2, 4, 20)],
         "N6": [(0, -0.5, 27), (3.2, 0, 20)],
         "N17": [(0, -3, 19), (3.2, -6, 14)]},
         ball=[(0, 0, 5, "YOU"), (3.2, 0, 5, "YOU")]),
@@ -145,6 +145,15 @@ def check():
     for s in SHOTS:
         sid, P, B = s["id"], s["paths"], s["ball"]
         ok(set(P) == set(ALL), f"S{sid}: all eight players present")
+        # no two players inside each other: bodies ~0.5 m wide, a challenge still leaves 1 m between centres
+        for i in range(int(s["dur"] / .1) + 1):
+            tt = i * .1
+            pts = {p: at(P[p], tt) for p in P}
+            names = sorted(pts)
+            for a_ in range(len(names)):
+                for b_ in range(a_ + 1, len(names)):
+                    d_ = dist(pts[names[a_]], pts[names[b_]])
+                    ok(d_ >= 1.0, f"S{sid} {names[a_]}/{names[b_]}: {d_:.2f} m apart at {tt:.1f}")
         for p, path in P.items():
             ok(path[0][0] == 0 and abs(path[-1][0] - s["dur"]) < 1e-9 or s["dur"] == 0, f"S{sid} {p}: path covers the shot")
             for (t0, *a), (t1, *b) in zip(path, path[1:]):
