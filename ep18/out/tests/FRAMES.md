@@ -1,16 +1,29 @@
 # EP18 camera tests — every frame (for frame-by-frame review)
 
-All images are public raw links (open directly, no login). Video 30 fps, 1080×1920; frames here are 540×960 JPG.
-Every frame has its clip name, frame number and time burned in at the bottom.
+All links are public raw links (open directly, no login). Video 30 fps, 1080×1920; frames here are 540×960 JPG,
+each with clip name, frame number and time burned in at the bottom.
+
+## Start here: the hero's look (version 3)
+
+The hero is now posed from his OWN sprite, cut at its joints (head, shirt, shorts, thighs, shins+boots, upper arms,
+forearms). Every joint length is measured on the sprite, every part is drawn at ONE scale (never stretched), turned
+about its joint, and chained on screen from the pelvis so no joint can float. A limb pointing at the lens may only
+look shorter (foreshortening, ≥ 60 %), never longer.
+
+- Original sprite vs the hero rebuilt from his parts (same pose): https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/review/identity_original_vs_rebuilt.png
+- All phases, forward drive (original sprite in the first column): https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/review/phases_test5_1_forward.png
+- All phases, diagonal pass to Leo (27°): https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/review/phases_test5_2_diagonal_left.png
+- All phases, pass right (60°): https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/review/phases_test5_3_diagonal_right.png
+- All phases, close-up of test 2 (camera 2.4 m, ankle height): https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/review/phases_test2_closeup.png
+- Automatic checks output (133 checks incl. look/proportion checks, ALL OK): https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/checks_output.txt
 
 - Full reel (all 5 tests, 20.7 s): https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/EP18_camera_tests.mp4
-- Automatic checks output (100 checks, ALL OK): https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/checks_output.txt
-- Rig code: https://github.com/dgygyvvdsvsb-creator/-/blob/ccr-1378bb09-wx2rsq/ep6/src/cine.py (section 2e, `kick_plan` / `kick_body` / `draw_body_kick`)
-- Checks code: https://github.com/dgygyvvdsvsb-creator/-/blob/ccr-1378bb09-wx2rsq/ep18/tests/check_cams.py
+- Rig + renderer code: https://github.com/dgygyvvdsvsb-creator/-/blob/ccr-1378bb09-wx2rsq/ep6/src/cine.py (sections 2c and 2e: `body_parts`, `stand_body`, `_blit`, `draw_body_kick`, `kick_body`)
+- Checks code: https://github.com/dgygyvvdsvsb-creator/-/blob/ccr-1378bb09-wx2rsq/ep18/tests/check_cams.py (section 2b = the look)
 
 ## test_kicks
 
-Test 5 — whole-body kicks, 2.2 s each: FORWARD frames 0–65, DIAGONAL LEFT 66–131, DIAGONAL RIGHT 132–197; contact at 0.95 s of each (frames 28/29, 94/95, 160/161). Phase name (STAND/PREP/STEP/STRIKE/FOLLOW/RECOVER/SET) is printed in yellow on every frame
+Test 5 — whole-body kicks, 2.2 s each: FORWARD frames 0–65, DIAGONAL LEFT 66–131, DIAGONAL RIGHT 132–197; contact at 0.95 s of each (between frames 28/29, 94/95, 160/161). The phase name is printed in yellow on every frame.
 
 - Video: https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/test_kicks.mp4
 - Folder: https://github.com/dgygyvvdsvsb-creator/-/tree/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_kicks
@@ -235,7 +248,7 @@ Every frame:
 
 ## test_strike
 
-Test 2 — strike: MACRO (whole-body kick, chip to Dante, contact at 0.62 s, between frames 18 and 19) -> BALL-FG (0.95 s) -> SKY (1.5 s), 3.2 s
+Test 2 — strike: CLOSE-UP (whole-body chip to Dante, contact at 0.62 s = between frames 18 and 19) -> BALL-FG (cut at 0.95 s) -> SKY (cut at 1.5 s), 3.2 s
 
 - Video: https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/test_strike.mp4
 - Folder: https://github.com/dgygyvvdsvsb-creator/-/tree/ccr-1378bb09-wx2rsq/ep18/out/tests/frames/test_strike

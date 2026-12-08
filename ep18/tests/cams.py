@@ -79,7 +79,6 @@ def clip_push(t):
 MACRO_END, FG_END = .95, 1.5                                             # cut times inside the strike clip
 MACRO_D = 2.4                                                           # strike camera: 2.4 m from the ball (kick_cam picks the side)
 MACRO_DBG = {}                                                          # t -> (rig, toe px, contact px, ball px)
-LEG = leg_art(SKIN["light"][0], E.GREEN, short=E.WHITE)                 # YOU's leg: the sprite's colours and pixels
 
 
 YOU_BACK = E.you(view="back", pose="stand")
@@ -95,6 +94,14 @@ def strike_body(t, path=None, contact=None):
     return kick_body(BALL0, kd, t - contact, face0=(0.0, 1.0))
 
 
+def body_layer(rig, yc, size=(720, 1280)):
+    """YOU alone on a transparent layer through camera yc, plus the per-part drawing records (for the checks)"""
+    lay = Image.new("RGBA", size, (0, 0, 0, 0))
+    st = []
+    draw_body_kick(lay, yc.flat(), PARTS, body_to_cam(rig, yc), stats=st)
+    return lay, st
+
+
 def draw_you_kick(img, yc, rig, b):
     """draw YOU (whole body) + the ball b (X, Z, Y world) through the turned camera yc; head turns toward the target
     side when he looks up at it"""
@@ -104,7 +111,7 @@ def draw_you_kick(img, yc, rig, b):
     side = 0 if abs(rel) < 12 else (1 if rel < 0 else -1)
     rc["look_side"] = side if rig["look"] > .5 else 0
     bx, bz = yc.to_cam(b[0], b[1])
-    toe, cp = draw_body_kick(img, fc, LEG, PARTS, rc, (bx, bz, b[2]), heads=HEADS)
+    toe, cp = draw_body_kick(img, fc, PARTS, rc, (bx, bz, b[2]), heads=HEADS)
     return toe, cp, fc.p(bx, bz, b[2])
 
 

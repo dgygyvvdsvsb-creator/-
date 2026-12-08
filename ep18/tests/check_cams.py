@@ -148,6 +148,73 @@ end = C.ball_world(catch_t + .1)
 check(math.dist(end, C.CATCH) < 1e-6, "ball ends in Dante's hands (catch point)")
 check(C.FG_END < catch_t < 3.2, f"the catch ({catch_t:.2f}s) is shown in the sky shot")
 
+# 2b. the hero's LOOK: the posed body must be the same character as the sprite used in every episode.
+# (The joint checks above prove the mechanics, not the look; these compare drawn pixels with the original.)
+from PIL import Image, ImageChops
+from persp import Cam, sprite_at
+from cine import stand_body, draw_body_kick, body_to_cam, kick_cam, PX_M, FORESHORTEN_MIN
+GREEN_BG = (40, 120, 60, 255)
+cam0 = Cam(0.0, 1.0, 640)
+for Z in (3.0, 6.0):                                  # 1. the reference pose IS the sprite
+    a_ = Image.new("RGBA", (720, 1280), GREEN_BG); b_ = a_.copy()
+    sprite_at(a_, cam0, C.YOU_BACK, 0.0, Z)
+    draw_body_kick(b_, cam0, C.PARTS, stand_body(0.0, Z))
+    best = None
+    for dx in range(-3, 4):                           # sprite_at snaps to a 3 px grid
+        for dy in range(-3, 4):
+            bb = Image.new("RGBA", b_.size, GREEN_BG); bb.alpha_composite(b_, (dx, dy))
+            d = ImageChops.difference(a_.convert("RGB"), bb.convert("RGB")).convert("L").point(lambda v: 255 if v > 30 else 0)
+            n = sum(1 for v in d.get_flattened_data() if v)
+            best = n if best is None else min(best, n)
+    area = sum(1 for v in C.YOU_BACK.getchannel("A").get_flattened_data() if v) * (PX_M * cam0.k(Z)) ** 2
+    check(best / area < .05, f"identity: hero built from his parts = the original sprite at {Z:.0f} m ({100 * best / area:.1f} % pixels differ, edge rounding)")
+SP_AREA = sum(1 for v in C.YOU_BACK.getchannel("A").get_flattened_data() if v)
+def dark_share(im):
+    px = [p for p in im.get_flattened_data() if p[3]]
+    return sum(1 for p in px if p[0] + p[1] + p[2] < 120) / max(1, len(px))
+SP_DARK = dark_share(C.YOU_BACK)
+SRC = {k: v.size for k, v in C.PARTS.items()}
+shots = [("test 5 " + C.KICKS[i][0].lower(), C.kick_path(i), C.KICK_C, dict(dist=C.KICK_CAM_D, camH=C.KICK_CAM_H, hor=C.KICK_HOR))
+         for i in range(len(C.KICKS))] + [("test 2 close-up", C.ball_world, C.CONTACT, dict(dist=C.MACRO_D))]
+for name, path, tc, camkw in shots:
+    kd = kick_dir(path(tc), path(tc + fr))
+    yc = kick_cam(C.BALL0, kd, **camkw)
+    worst_uni = worst_ratio = worst_scale = worst_gap = 0.0
+    min_comp, areas, darks = 1.0, [], []
+    for i in range(-18, 29):                          # every frame from PREP to SET
+        r = C.strike_body(tc + i / 30, path=path, contact=tc)
+        lay, st = C.body_layer(r, yc)
+        by = {e["part"]: e for e in st}
+        s0 = by["shorts"]["s"]
+        for e in st:                                  # 2. one scale per part: width / height ratio of the sprite crop
+            sw, sh_ = e["src"]
+            worst_uni = max(worst_uni, abs(e["w"] / (sw * e["s"]) - 1))
+            min_comp = min(min_comp, e["comp"])
+            worst_scale = max(worst_scale, e["s"] / s0, s0 / e["s"])
+        # 3. head and torso keep the sprite's proportion (head 12x10 on a 12x8 shirt)
+        worst_ratio = max(worst_ratio, abs((by["head"]["h"] / by["torso"]["w"]) / (10 / 12) - 1))
+        # 4. no gaps: every limb part starts exactly where its parent part was drawn
+        for up_, lo in (("thighL", "shinL"), ("thighR", "shinR"), ("uaL", "faL"), ("uaR", "faR")):
+            worst_gap = max(worst_gap, math.dist(by[up_]["end"], by[lo]["top"]))
+        # 5. silhouette size and dark pixels per phase, relative to the sprite
+        areas.append(sum(1 for v in lay.getchannel("A").get_flattened_data() if v) / (SP_AREA * s0 * s0))
+        darks.append(dark_share(lay) / SP_DARK)
+    rc_ = C.strike_body(tc, path=path, contact=tc)
+    _, stc = C.body_layer(rc_, yc)
+    toe_px = [e for e in stc if e["part"] == "shinR"][0]["end"]
+    cp3 = body_to_cam(rc_, yc)["contact"]
+    cp_px = yc.flat().p(cp3[0], cp3[2], cp3[1])
+    bxz = yc.to_cam(C.BALL0[0], C.BALL0[1])
+    ball_r = .16 * yc.flat().k(bxz[1])
+    check(math.dist(toe_px, cp_px) < .35 * ball_r, f"{name}: on screen the drawn boot is on the ball's contact point ({math.dist(toe_px, cp_px):.1f} px, ball radius {ball_r:.0f} px)")
+    check(worst_uni < .02, f"{name}: every part drawn at ONE scale (width = sprite width x scale, worst {worst_uni * 100:.1f} %)")
+    check(min_comp >= FORESHORTEN_MIN - 1e-9, f"{name}: limbs never stretched; shortest foreshortening {min_comp * 100:.0f} % (>= {FORESHORTEN_MIN * 100:.0f} %)")
+    check(worst_ratio < .12, f"{name}: head / torso proportion = sprite's (worst {worst_ratio * 100:.0f} %, perspective only)")
+    check(worst_scale < 1.35, f"{name}: no part bigger than perspective allows (worst {worst_scale:.2f}x the hips' scale)")
+    check(worst_gap < 1e-6, f"{name}: no gaps at knees and elbows ({worst_gap:.4f} px)")
+    check(.75 < min(areas) and max(areas) < 1.15, f"{name}: silhouette size stays the hero's in every phase ({min(areas):.2f} .. {max(areas):.2f} x the sprite)")
+    check(max(darks) < 1.3, f"{name}: no dark blocks (dark pixels at most {max(darks):.2f} x the sprite's share)")
+
 # 3. tactics: board and perspective shot read the same positions; nobody overlaps
 for t in (0.0, .8, 1.6, 2.59):
     kai, leo = C.tactic_pos(t)
