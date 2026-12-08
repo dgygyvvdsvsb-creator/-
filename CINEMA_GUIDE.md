@@ -115,3 +115,12 @@ that defaults to today's behaviour.
 
 Before a new shot type is used in an episode, render a test frame of it next to its reference frame from
 `shot_types.png` and compare.
+
+## 8. Status (2026-12-08)
+
+Steps 1–4 are built in `ep6/src/cine.py` (new file; EP1–EP17 don't import it):
+`aim_box` / `aim_world` / `hd_crop` (aimed push), `ground_world` + `boot_insert` (MACRO), `sky_world` (SKY),
+`Board` (TOP), `phone_replay` (PIP). Test fragments: `ep18/tests/cams.py` → `ep18/out/tests/`, checks:
+`ep18/tests/check_cams.py` (all OK). Not used in an episode yet: waiting for the creator's verdict on the tests.
+Lesson from the tests: from behind, a ball at the foot is hidden by the body even at ankle height, so the strike
+close-up is an insert (the sprite's leg drawn bigger, same colours), not a world camera.
