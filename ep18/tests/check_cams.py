@@ -339,5 +339,24 @@ check(abs(xs["kai"] - xs["leo"]) > hw["kai"] + hw["leo"], f"behind-YOU shot: Kai
 check(0 < xs["you"] < FW, f"behind-YOU shot: YOU is in frame (x {xs['you']:.0f})")
 check(kai[1] < leo[1], "Leo ends beyond Kai's line (the line on the board is the same line in the shot)")
 
+# 2d. TEAM ANIMATION STANDARD v1 (ep18/TEAM_ANIMATION_STANDARD.md): test 6 is the reference. Every supporting player's
+# drawn frames are fingerprinted; a change to life.py or to the test-6 roles shows up here. To adopt a deliberate,
+# approved new version of the standard: python3 check_cams.py --rebaseline-team (and bump the version in the doc).
+TEAM_STD = os.path.join(os.path.dirname(os.path.abspath(__file__)), "team_standard_v1.json")
+def _team_prints():
+    out = {}
+    for name, pl in C.TEAM.items():
+        for i, t in enumerate(TT):
+            lay = Image.new("RGBA", (720, 1280), (0, 0, 0, 0)); pl.draw(lay, C.TEAM_CAM, t)
+            out[f"{name}_{i:03d}"] = hashlib.sha256(lay.tobytes()).hexdigest()
+    return out
+TP = _team_prints()
+if "--rebaseline-team" in sys.argv or not os.path.exists(TEAM_STD):
+    json.dump(TP, open(TEAM_STD, "w"), indent=0, sort_keys=True)
+    print(f"NOTE team standard fingerprints written: {os.path.basename(TEAM_STD)} ({len(TP)} frames)")
+STD = json.load(open(TEAM_STD))
+same = sum(STD.get(k) == v for k, v in TP.items())
+check(same == len(STD) == len(TP), f"team animation standard v1 unchanged: {same}/{len(STD)} supporting-player frames identical to the reference")
+
 print("ALL OK" if ok else "SOME CHECKS FAILED")
 sys.exit(0 if ok else 1)

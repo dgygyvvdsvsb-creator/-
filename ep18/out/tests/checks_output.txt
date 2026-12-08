@@ -159,4 +159,5 @@ OK   t=2.59: players at least 1 m apart on the board (min 4.75 m)
 OK   behind-YOU shot: Kai and Leo don't overlap on screen (315 vs 105 px)
 OK   behind-YOU shot: YOU is in frame (x 572)
 OK   Leo ends beyond Kai's line (the line on the board is the same line in the shot)
+OK   team animation standard v1 unchanged: 408/408 supporting-player frames identical to the reference
 ALL OK

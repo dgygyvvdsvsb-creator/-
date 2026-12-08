@@ -143,3 +143,6 @@ forearms. Idle: breathing, weight shift, small foot adjustments, head turns towa
 until the pass, then closes down; a receiver gets ready and starts his run just before the kick; the keeper stays on
 his line and shifts with the ball. Each player has his own seeded rhythm (no synchronous loop); feet are planted
 (steps, never slides). Limits: front/back sprites only (no side-view run yet).
+**Team animation standard v1** (adopted 2026-12-08): `ep18/TEAM_ANIMATION_STANDARD.md`. Supporting players in new
+scenes are animated by that standard (test 6 is the reference, fingerprinted in `ep18/tests/team_standard_v1.json`);
+the hero stays as he is. The standard changes only deliberately, after visual approval, as a new version.

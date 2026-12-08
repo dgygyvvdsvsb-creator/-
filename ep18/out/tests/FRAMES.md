@@ -3,7 +3,9 @@
 All links are public raw links (open directly, no login). Video 30 fps, 1080×1920; frames here are 540×960 JPG,
 each with clip name, frame number and time burned in at the bottom.
 
-## NEW: Test 6 — the team is alive (hero unchanged)
+## Test 6 — the team is alive (hero unchanged) = TEAM ANIMATION STANDARD v1
+
+Adopted as the standard for supporting-player animation: https://github.com/dgygyvvdsvsb-creator/-/blob/ccr-1378bb09-wx2rsq/ep18/TEAM_ANIMATION_STANDARD.md
 
 A separate, light motion layer for everyone who is NOT the hero (`ep6/src/life.py`). The hero's kick code is not
 touched: his frames are pixel-identical to before (66/66, fingerprints in `ep18/tests/hero_hashes.json`).
@@ -20,7 +22,7 @@ Same moment, same camera: BEFORE = supporting players as still sprites, AFTER = 
 - Idle player (referee) every 0.25 s: https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/review/team_idle_referee.png
 - Video AFTER: https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/test_team.mp4
 - Video BEFORE: https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/test_team_before.mp4
-- Checks (section 2c = hero unchanged + supporting players, 162 OK, ALL OK): https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/checks_output.txt
+- Checks (section 2c = hero unchanged + supporting players, 163 OK incl. 'standard v1 unchanged', ALL OK): https://raw.githubusercontent.com/dgygyvvdsvsb-creator/-/ccr-1378bb09-wx2rsq/ep18/out/tests/checks_output.txt
 - Life layer code: https://github.com/dgygyvvdsvsb-creator/-/blob/ccr-1378bb09-wx2rsq/ep6/src/life.py · scene: https://github.com/dgygyvvdsvsb-creator/-/blob/ccr-1378bb09-wx2rsq/ep18/tests/cams.py (`team_scene`, `TEAM`)
 
 ## The hero's look (version 3)
