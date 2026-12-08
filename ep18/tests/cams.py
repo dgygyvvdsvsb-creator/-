@@ -81,6 +81,18 @@ def clip_push(t):
 
 # ------------------------------------------------------------------ test 2: strike — MACRO -> BALL-FG -> SKY
 MACRO_END, FG_END = .95, 1.5                                             # cut times inside the strike clip
+BX, BY, BR = 400, 880, 92                                               # the ball at rest in the close-up (screen)
+MACRO_DBG = {}                                                          # t -> (toe, contact point, toe dir, ball)
+
+
+def macro_flight(t, c, off):
+    """the close-up's ball after contact: leaves the foot fast (ease-out) and lands on its REAL projected world
+    position (shrinking with distance) by the cut, so the next shot continues it exactly"""
+    b = ball_world(MACRO_END)                                          # the point the next shot starts from
+    k = ease_out(clamp((t - CONTACT) / (MACRO_END - CONTACT)))
+    wx, wy = c.p(b[0], b[1] - off, b[2])
+    wr = max(6, .16 * c.k(b[1] - off))
+    return lerp(BX, wx, k), lerp(BY, wy, k), lerp(BR, wr, k)         # one straight line on screen: no zigzag
 
 
 def strike_scene(t):
@@ -92,16 +104,13 @@ def strike_scene(t):
         img, c = ground_world(camX=.6, camH=.28, hor=700, Zg=G - off)
         put_actors(img, c, off, [(*DANTE, E.dante(pose="ready"), 0, 1.6), (*KAI0, E.kai(pose="ready"), 0, 1.6)])
         leg = leg_art(SKIN["light"][0], E.GREEN, short=E.WHITE)            # YOU's kit: white shorts, green socks
-        BX, BY, BR = 400, 880, 92
-        flight = None
-        if t >= CONTACT:                                                # the ball leaves along its real world path
-            k = ease_in_out(clamp((t - CONTACT) / (MACRO_END - CONTACT)))
-            wx, wy = c.p(b[0], b[1] - off, b[2])
-            wr = max(6, .16 * c.k(b[1] - off))
-            flight = (lerp(BX, wx, k), lerp(BY, wy, k), lerp(BR, wr, k))
-        boot_insert(img, leg, kick_phase(t), (BX, BY), px=30, ball_r=BR, flight=flight)
+        flight = macro_flight(t, c, off) if t >= CONTACT else None
+        f1 = macro_flight(MACRO_END, c, off)                          # where the ball really goes: the kick direction
+        kick_dir = (f1[0] - BX, f1[1] - BY)
+        MACRO_DBG[t] = boot_insert(img, leg, kick_phase(t), (BX, BY), kick_dir, px=30, ball_r=BR, flight=flight, side=1) + (flight,)
         if t >= CONTACT:
-            impact_lines(img, BX - BR * .3, BY + BR * .4, CONTACT, t, 12)
+            cp = MACRO_DBG[t][1]
+            impact_lines(img, cp[0], cp[1], CONTACT, t, 12)          # the flash sits on the contact point
         box = aim_box(t / MACRO_END, (BX, BY), z1=1.15, anchor=(380, 860), lead=.5)
         return img, box, shake(t, CONTACT, .2, 8), c, off
     if t < FG_END:                                                      # BALL-FG: just behind the ball, it flies away

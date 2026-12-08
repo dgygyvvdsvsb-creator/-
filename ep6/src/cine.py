@@ -310,43 +310,47 @@ def leg_art(skin, socks, boot=OL, short=None):
     for y, col in enumerate(rows):
         d.rectangle([1, y + 1, 3, y + 1], fill=col)
         d.point((0, y + 1), fill=OL); d.point((4, y + 1), fill=OL)
-    d.rectangle([1, len(rows) + 1, 4, len(rows) + 1], fill=OL)        # sole, toe forward
+    d.rectangle([1, len(rows) + 1, 3, len(rows) + 1], fill=OL)        # sole
     d.rectangle([1, 0, 3, 0], fill=OL)
     return im
 
 
-def boot_angle(phase, contact=.45):
-    """leg angle (degrees) over the swing: back-swing -58 -> 12 exactly at contact, then follow-through to 30.
-    Continuous at contact (no jump)."""
+def boot_path(phase, contact=.45, back=2.6, follow=1.4, tilt0=38.0, tilt1=18.0):
+    """the strike, measured ALONG the kick direction (no fixed screen angle):
+    returns (s, tilt): s = where the toe is on the kick line, in ball radii (0 = the contact point on the back of the
+    ball, negative = behind it, positive = through it, toward the target); tilt = how far (degrees) the leg's axis
+    leans off the kick line (a leg is never a straight piston). Both are continuous through contact."""
     if phase < contact:
-        return lerp(-58.0, 12.0, clamp(phase / max(.01, contact)))
-    return lerp(12.0, 30.0, clamp((phase - contact) / (1 - contact)))
+        e = clamp(phase / max(.01, contact)) ** 2                     # accelerates into the ball
+        return -back * (1 - e), lerp(tilt0, tilt1, e)
+    e = ease_out(clamp((phase - contact) / (1 - contact)))            # then slows down: the ball took its speed
+    return follow * e, tilt1 * (1 - .4 * e)
 
 
-def boot_insert(img, leg, phase, ball_xy, px=26, ball_r=70, contact=.45, flight=None):
-    """MACRO insert on top of a low-camera background: the striking leg swings in from the top-left (hip off
-    screen) and its boot meets the ball at phase == contact. ball_xy: ball centre on screen before the strike.
+def boot_insert(img, leg, phase, ball_xy, kick_dir, px=26, ball_r=70, contact=.45, flight=None, side=1):
+    """MACRO insert on a low-camera background, driven by the REAL kick direction.
+    ball_xy: ball centre on screen at rest. kick_dir: screen direction the ball leaves in (from its world path).
+    The toe travels along that line: from behind the ball, through the contact point on the ball's back side
+    (centre - dir * r), on toward the target. side: +1 / -1 = which side of the line the leg leans to.
     flight: (x, y, r) of the ball after contact (the caller moves it along its world path), or None.
-    Returns the boot tip position (for impact lines)."""
+    Returns (toe position, contact point, toe direction)."""
     bx, by = ball_xy
+    n = math.hypot(*kick_dir) or 1.0
+    dx, dy = kick_dir[0] / n, kick_dir[1] / n
+    cpx, cpy = bx - dx * ball_r, by - dy * ball_r                     # contact point: back of the ball
+    sr, tilt = boot_path(phase, contact)
+    tx, ty = cpx + dx * sr * ball_r, cpy + dy * sr * ball_r          # toe on the kick line
+    a = math.radians(tilt * side)
+    ux, uy = dx * math.cos(a) - dy * math.sin(a), dx * math.sin(a) + dy * math.cos(a)   # leg axis: hip -> toe
     L = leg.height * px
-    ang = boot_angle(phase, contact)
-    # pivot: chosen so the boot tip touches the ball's left side exactly at the contact angle
-    a0 = math.radians(12.0)
-    tipx, tipy = bx - ball_r * .85, by + ball_r * .25
-    pvx, pvy = tipx - math.sin(a0) * L, tipy - math.cos(a0) * L
-    a = math.radians(ang)
-    ball_drawn = False
-    if flight is None and phase < contact + .02:
+    if flight is None:
         draw_ball(img, bx, by + ball_r, ball_r / 6.5)
-        ball_drawn = True
     big = leg.resize((leg.width * px, L), Image.NEAREST)
+    ang = math.degrees(math.atan2(ux, uy))                            # rotate the boot end (image bottom) onto u
     rot = big.rotate(ang, expand=True, resample=Image.NEAREST)
-    # big.rotate turns counter-clockwise around the centre; place it so its top-centre lands on the pivot
-    cx = pvx + math.sin(a) * L / 2
-    cy = pvy + math.cos(a) * L / 2
+    cx, cy = tx - ux * L / 2, ty - uy * L / 2
     img.alpha_composite(rot, (int(cx - rot.width / 2), int(cy - rot.height / 2)))
     if flight is not None:
         fx, fy, fr = flight
         draw_ball(img, fx, fy + fr, fr / 6.5)
-    return pvx + math.sin(a) * L, pvy + math.cos(a) * L
+    return (tx, ty), (cpx, cpy), (dx, dy)

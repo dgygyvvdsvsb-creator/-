@@ -38,26 +38,45 @@ check(step < .6, f"ball moves at most {step:.2f} m per frame (< 0.6)")
 for name, tc in (("MACRO -> BALL-FG", C.MACRO_END), ("BALL-FG -> SKY", C.FG_END)):
     a_, b_ = C.ball_world(tc - 1 / 30), C.ball_world(tc)
     check(math.dist(a_, b_) <= step + 1e-9, f"cut {name} at {tc}s: ball moves {math.dist(a_, b_):.2f} m across the cut")
-# the close-up's exaggerated ball lands on its real projected position by the cut
-t_ = C.MACRO_END - 1e-4
-img, box, sh, c, off = C.strike_scene(t_)
-b_ = C.ball_world(t_)
+# the strike close-up: boot, contact point and flight on ONE line, taken from the ball's real path
+def scene(t):
+    C.MACRO_DBG.clear()
+    C.strike_scene(t)
+    return C.MACRO_DBG[t]
+fr = 1 / 30
+tc = C.CONTACT
+toe_b, cp, d, _ = scene(tc - fr)
+toe_c, cp_c, d_c, _ = scene(tc)
+_, _, _, fl1 = scene(tc + fr)
+B = (C.BX, C.BY)
+back = ((B[0] - cp[0]) * d[0] + (B[1] - cp[1]) * d[1])
+check(abs(back - C.BR) < .5 and math.dist(B, cp) - C.BR < .5, f"contact point is on the BACK of the ball, opposite the flight ({back:.1f} px of r {C.BR})")
+check(math.dist(toe_c, cp_c) < 1.0, f"toe is exactly at the contact point at contact (off {math.dist(toe_c, cp_c):.2f} px)")
+ang = lambda v: math.degrees(math.atan2(v[1], v[0]))
+toe_dir = (toe_c[0] - toe_b[0], toe_c[1] - toe_b[1])
+ball_dir = (fl1[0] - B[0], fl1[1] - B[1])
+diff = abs((ang(toe_dir) - ang(ball_dir) + 180) % 360 - 180)
+check(diff < 3, f"the boot moves where the ball goes: {ang(toe_dir):.1f} vs {ang(ball_dir):.1f} deg (diff {diff:.2f})")
+# the ball goes forward = up the screen, toward the goal (camera is behind the player)
+_, _, _, fend = scene(C.MACRO_END - 1e-4)
+check(ball_dir[1] < 0 and fend[1] < C.BY - 300, f"ball leaves UP the screen toward the goal, not sideways (dy {ball_dir[1]:.1f}, ends at y {fend[1]:.0f})")
+# the flight is one straight line on screen, and the toe never moves backwards along the kick line
+pts = [scene(t)[3] for t in [tc + i * fr for i in range(1, int((C.MACRO_END - tc) * 30))]]
+dev = max(abs((p[0] - B[0]) * d[1] - (p[1] - B[1]) * d[0]) for p in pts)
+check(dev < 1.0, f"ball flies in a straight line in the close-up (max {dev:.2f} px off the kick line)")
+toes = [scene(t)[0] for t in [i * fr for i in range(int(C.MACRO_END * 30))]]
+prog = [(p[0] - cp[0]) * d[0] + (p[1] - cp[1]) * d[1] for p in toes]
+check(all(b >= a - 1e-6 for a, b in zip(prog, prog[1:])), "toe only moves forward along the kick line (back-swing -> contact -> follow-through)")
+# and the close-up's ball lands exactly on its real projected position at the cut
+img, box, sh, c, off = C.strike_scene(C.MACRO_END - 1e-4)
+b_ = C.ball_world(C.MACRO_END)
 wx, wy = c.p(b_[0], b_[1] - off, b_[2])
-k = C.ease_in_out(C.clamp((t_ - C.CONTACT) / (C.MACRO_END - C.CONTACT)))
-fx, fy = C.lerp(400, wx, k), C.lerp(880, wy, k)
-check(math.dist((fx, fy), (wx, wy)) < 1.0, f"close-up: ball reaches its real screen position at the cut (off by {math.dist((fx, fy), (wx, wy)):.2f} px)")
-# the leg: smooth swing, foot exactly at the contact pose when the ball leaves
-from cine import boot_angle
-angs = [boot_angle(C.kick_phase(i / 30)) for i in range(int(C.MACRO_END * 30) + 1)]
-jump = max(abs(b - a) for a, b in zip(angs, angs[1:]))
-check(jump < 10, f"leg angle changes at most {jump:.1f} deg per frame (no jump)")
-check(abs(boot_angle(.45 - 1e-6) - boot_angle(.45)) < .01, "leg angle continuous at contact")
+check(math.dist(fend[:2], (wx, wy)) < 1.0, f"close-up: ball reaches its real screen position at the cut (off by {math.dist(fend[:2], (wx, wy)):.2f} px)")
 check(C.CONTACT < C.MACRO_END, f"contact ({C.CONTACT}s) happens inside the close-up, before the cut ({C.MACRO_END}s)")
 catch_t = C.CONTACT + C.FLIGHT
 end = C.ball_world(catch_t + .1)
 check(math.dist(end, C.CATCH) < 1e-6, "ball ends in Dante's hands (catch point)")
 check(C.FG_END < catch_t < 3.2, f"the catch ({catch_t:.2f}s) is shown in the sky shot")
-# the kick: boot on the ball exactly at contact
 check(abs(C.kick_phase(C.CONTACT) - .45) < .02, f"kick swing is at the contact pose at contact ({C.kick_phase(C.CONTACT):.2f})")
 
 # 3. tactics: board and perspective shot read the same positions; nobody overlaps
