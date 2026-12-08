@@ -1,0 +1,8 @@
+OK   A front: rebuilt from parts = sprite (4.0 % pixels differ)
+OK   A back: rebuilt from parts = sprite (3.8 % pixels differ)
+OK   B front: rebuilt from parts = sprite (4.2 % pixels differ)
+OK   B back: rebuilt from parts = sprite (4.4 % pixels differ)
+OK   C front: rebuilt from parts = sprite (4.3 % pixels differ)
+OK   C back: rebuilt from parts = sprite (4.1 % pixels differ)
+OK   D front: rebuilt from parts = sprite (4.7 % pixels differ)
+OK   D back: rebuilt from parts = sprite (4.3 % pixels differ)
