@@ -1,6 +1,7 @@
 # From Zero to Legend — STYLE GUIDE (copy the remi_sport examples 1:1)
 
 Reference videos: `style_refs/example_1..8.mp4` (+ `*_sheet.png` = one frame every 2 s, `key_frames.png`).
+Camera, framing and cutting: see `CINEMA_GUIDE.md` (shot library with reference timestamps, `style_refs/shot_types.png`).
 Every new episode must look like these. Read this file before starting any episode.
 
 ## Canvas, pixels, colours
