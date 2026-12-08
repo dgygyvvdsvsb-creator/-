@@ -34,8 +34,24 @@ check(abs(vx - 360) < .5 and abs(vy - 470) < .5, f"aimed push: target reaches it
 pts = [C.ball_world(i / 30) for i in range(int(3.2 * 30))]
 step = max(math.dist(a, b) for a, b in zip(pts, pts[1:]))
 check(step < .6, f"ball moves at most {step:.2f} m per frame (< 0.6)")
-check(C.ball_world(C.MACRO_END - 1e-6) == C.ball_world(C.MACRO_END - 1e-6), "ball position is a single world function")
-img, box, sh, c, off = C.strike_scene(C.MACRO_END - 1 / 30)
+# continuity at each camera cut: the ball's world position across the cut moves no more than one normal frame step
+for name, tc in (("MACRO -> BALL-FG", C.MACRO_END), ("BALL-FG -> SKY", C.FG_END)):
+    a_, b_ = C.ball_world(tc - 1 / 30), C.ball_world(tc)
+    check(math.dist(a_, b_) <= step + 1e-9, f"cut {name} at {tc}s: ball moves {math.dist(a_, b_):.2f} m across the cut")
+# the close-up's exaggerated ball lands on its real projected position by the cut
+t_ = C.MACRO_END - 1e-4
+img, box, sh, c, off = C.strike_scene(t_)
+b_ = C.ball_world(t_)
+wx, wy = c.p(b_[0], b_[1] - off, b_[2])
+k = C.ease_in_out(C.clamp((t_ - C.CONTACT) / (C.MACRO_END - C.CONTACT)))
+fx, fy = C.lerp(400, wx, k), C.lerp(880, wy, k)
+check(math.dist((fx, fy), (wx, wy)) < 1.0, f"close-up: ball reaches its real screen position at the cut (off by {math.dist((fx, fy), (wx, wy)):.2f} px)")
+# the leg: smooth swing, foot exactly at the contact pose when the ball leaves
+from cine import boot_angle
+angs = [boot_angle(C.kick_phase(i / 30)) for i in range(int(C.MACRO_END * 30) + 1)]
+jump = max(abs(b - a) for a, b in zip(angs, angs[1:]))
+check(jump < 10, f"leg angle changes at most {jump:.1f} deg per frame (no jump)")
+check(abs(boot_angle(.45 - 1e-6) - boot_angle(.45)) < .01, "leg angle continuous at contact")
 check(C.CONTACT < C.MACRO_END, f"contact ({C.CONTACT}s) happens inside the close-up, before the cut ({C.MACRO_END}s)")
 catch_t = C.CONTACT + C.FLIGHT
 end = C.ball_world(catch_t + .1)

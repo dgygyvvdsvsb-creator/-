@@ -315,6 +315,14 @@ def leg_art(skin, socks, boot=OL, short=None):
     return im
 
 
+def boot_angle(phase, contact=.45):
+    """leg angle (degrees) over the swing: back-swing -58 -> 12 exactly at contact, then follow-through to 30.
+    Continuous at contact (no jump)."""
+    if phase < contact:
+        return lerp(-58.0, 12.0, clamp(phase / max(.01, contact)))
+    return lerp(12.0, 30.0, clamp((phase - contact) / (1 - contact)))
+
+
 def boot_insert(img, leg, phase, ball_xy, px=26, ball_r=70, contact=.45, flight=None):
     """MACRO insert on top of a low-camera background: the striking leg swings in from the top-left (hip off
     screen) and its boot meets the ball at phase == contact. ball_xy: ball centre on screen before the strike.
@@ -322,7 +330,7 @@ def boot_insert(img, leg, phase, ball_xy, px=26, ball_r=70, contact=.45, flight=
     Returns the boot tip position (for impact lines)."""
     bx, by = ball_xy
     L = leg.height * px
-    ang = lerp(-58.0, 12.0, clamp(phase / max(.01, contact) * .82)) if phase < contact else lerp(12.0, 30.0, clamp((phase - contact) / (1 - contact)))
+    ang = boot_angle(phase, contact)
     # pivot: chosen so the boot tip touches the ball's left side exactly at the contact angle
     a0 = math.radians(12.0)
     tipx, tipy = bx - ball_r * .85, by + ball_r * .25
