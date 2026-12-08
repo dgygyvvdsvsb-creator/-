@@ -119,8 +119,14 @@ Before a new shot type is used in an episode, render a test frame of it next to 
 ## 8. Status (2026-12-08)
 
 Steps 1–4 are built in `ep6/src/cine.py` (new file; EP1–EP17 don't import it):
-`aim_box` / `aim_world` / `hd_crop` (aimed push), `ground_world` + `boot_insert` (MACRO), `sky_world` (SKY),
+`aim_box` / `aim_world` / `hd_crop` (aimed push), `ground_world` + `kick_rig` (MACRO), `sky_world` (SKY),
 `Board` (TOP), `phone_replay` (PIP). Test fragments: `ep18/tests/cams.py` → `ep18/out/tests/`, checks:
 `ep18/tests/check_cams.py` (all OK). Not used in an episode yet: waiting for the creator's verdict on the tests.
-Lesson from the tests: from behind, a ball at the foot is hidden by the body even at ankle height, so the strike
-close-up is an insert (the sprite's leg drawn bigger, same colours), not a world camera.
+Strike mechanics (`kick_rig` / `draw_kick` / `kick_cam`): the existing leg sprite is cut at the knee into a thigh
+and a shin (same pixels, no new art) and posed in 3D. The swing plane comes from the ball's real path: the contact
+point is on the back of the ball, opposite the flight, the toe lands exactly there, and the leg draws back, then only
+moves forward through the ball toward the target. A plant leg stands beside the ball and the body is the sprite's top.
+The close-up camera turns with the kick (yaw ≤ 35°) so the body never hides the ball. Checked in `check_cams.py` for
+the chip, a forward drive, a diagonal-left pass and a 60° pass to the right (test 5).
+Limits: a true 90° side kick needs side-view sprites (step 7, postponed). For a chip, the leg lifts at most 20°; the
+ball's height comes from the low contact point.

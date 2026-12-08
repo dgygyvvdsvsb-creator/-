@@ -38,40 +38,55 @@ check(step < .6, f"ball moves at most {step:.2f} m per frame (< 0.6)")
 for name, tc in (("MACRO -> BALL-FG", C.MACRO_END), ("BALL-FG -> SKY", C.FG_END)):
     a_, b_ = C.ball_world(tc - 1 / 30), C.ball_world(tc)
     check(math.dist(a_, b_) <= step + 1e-9, f"cut {name} at {tc}s: ball moves {math.dist(a_, b_):.2f} m across the cut")
-# the strike close-up: boot, contact point and flight on ONE line, taken from the ball's real path
-def scene(t):
-    C.MACRO_DBG.clear()
-    C.strike_scene(t)
-    return C.MACRO_DBG[t]
+# the strike: a 3D rig of the sprite's leg, solved from the ball's real path. Checked for the test shot and for
+# the three kicks of test 5 (forward, diagonal left, diagonal right).
+from cine import kick_dir, THIGH, SHIN, BALL_R
 fr = 1 / 30
-tc = C.CONTACT
-toe_b, cp, d, _ = scene(tc - fr)
-toe_c, cp_c, d_c, _ = scene(tc)
-_, _, _, fl1 = scene(tc + fr)
-B = (C.BX, C.BY)
-back = ((B[0] - cp[0]) * d[0] + (B[1] - cp[1]) * d[1])
-check(abs(back - C.BR) < .5 and math.dist(B, cp) - C.BR < .5, f"contact point is on the BACK of the ball, opposite the flight ({back:.1f} px of r {C.BR})")
-check(math.dist(toe_c, cp_c) < 1.0, f"toe is exactly at the contact point at contact (off {math.dist(toe_c, cp_c):.2f} px)")
-ang = lambda v: math.degrees(math.atan2(v[1], v[0]))
-toe_dir = (toe_c[0] - toe_b[0], toe_c[1] - toe_b[1])
-ball_dir = (fl1[0] - B[0], fl1[1] - B[1])
-diff = abs((ang(toe_dir) - ang(ball_dir) + 180) % 360 - 180)
-check(diff < 3, f"the boot moves where the ball goes: {ang(toe_dir):.1f} vs {ang(ball_dir):.1f} deg (diff {diff:.2f})")
-# the ball goes forward = up the screen, toward the goal (camera is behind the player)
-_, _, _, fend = scene(C.MACRO_END - 1e-4)
-check(ball_dir[1] < 0 and fend[1] < C.BY - 300, f"ball leaves UP the screen toward the goal, not sideways (dy {ball_dir[1]:.1f}, ends at y {fend[1]:.0f})")
-# the flight is one straight line on screen, and the toe never moves backwards along the kick line
-pts = [scene(t)[3] for t in [tc + i * fr for i in range(1, int((C.MACRO_END - tc) * 30))]]
-dev = max(abs((p[0] - B[0]) * d[1] - (p[1] - B[1]) * d[0]) for p in pts)
-check(dev < 1.0, f"ball flies in a straight line in the close-up (max {dev:.2f} px off the kick line)")
-toes = [scene(t)[0] for t in [i * fr for i in range(int(C.MACRO_END * 30))]]
-prog = [(p[0] - cp[0]) * d[0] + (p[1] - cp[1]) * d[1] for p in toes]
-check(all(b >= a - 1e-6 for a, b in zip(prog, prog[1:])), "toe only moves forward along the kick line (back-swing -> contact -> follow-through)")
-# and the close-up's ball lands exactly on its real projected position at the cut
-img, box, sh, c, off = C.strike_scene(C.MACRO_END - 1e-4)
-b_ = C.ball_world(C.MACRO_END)
-wx, wy = c.p(b_[0], b_[1] - off, b_[2])
-check(math.dist(fend[:2], (wx, wy)) < 1.0, f"close-up: ball reaches its real screen position at the cut (off by {math.dist(fend[:2], (wx, wy)):.2f} px)")
+def hdeg(v):                                  # heading in the ground plane, degrees
+    return math.degrees(math.atan2(v[0], v[2]))
+cases = [("chip to Dante", C.ball_world)] + [(C.KICKS[i][0].lower(), C.kick_path(i)) for i in range(len(C.KICKS))]
+for name, path in cases:
+    kd = kick_dir(path(C.CONTACT), path(C.CONTACT + fr))
+    rig = lambda t: C.strike_rig(t, path=path)
+    rc = rig(C.CONTACT)
+    ball = [C.BALL0[0], C.BALL0[2], C.BALL0[1]]                      # (X, Y, Z)
+    cp = rc["contact"]
+    back = [ball[i] - cp[i] for i in range(3)]
+    hb = abs((hdeg(back) - hdeg(kd) + 180) % 360 - 180)
+    check(hb < 1.0, f"{name}: contact point on the BACK of the ball, opposite the flight (heading off by {hb:.2f} deg)")
+    check(math.dist(rc["toe"], cp) < 1e-3, f"{name}: toe exactly on the contact point at contact ({math.dist(rc['toe'], cp) * 1000:.1f} mm)")
+    tb = rig(C.CONTACT - fr)["toe"]
+    tv = [rc["toe"][i] - tb[i] for i in range(3)]
+    dh = abs((hdeg(tv) - hdeg(kd) + 180) % 360 - 180)
+    check(dh < 3.0, f"{name}: boot moves where the ball goes (ground heading {hdeg(tv):.1f} vs ball {hdeg(kd):.1f} deg)")
+    lift_boot = math.degrees(math.atan2(tv[1], math.hypot(tv[0], tv[2])))
+    lift_ball = math.degrees(math.asin(kd[1]))
+    check(lift_boot <= 20.5 and (lift_ball <= 20.5 or cp[1] < ball[1]),
+          f"{name}: lift — boot {lift_boot:.0f} deg, ball {lift_ball:.0f} deg" + (" (chip: struck under the centre)" if lift_ball > 20.5 else ""))
+    tl, sl, gnd, fwd = [], [], [], []
+    left = [-kd[2], 0, kd[0]]
+    for i in range(int(C.MACRO_END * 30) + 1):
+        r = rig(i * fr)
+        tl.append(abs(math.dist(r["hip"], r["knee"]) - THIGH)); sl.append(abs(math.dist(r["knee"], r["toe"]) - SHIN))
+        gnd.append(r["toe"][1])
+        fwd.append(r["toe"][0] * kd[0] + r["toe"][2] * kd[2])
+    check(max(tl) < 1e-3 and max(sl) < 1e-3, f"{name}: thigh and shin keep their length every frame (max error {max(max(tl), max(sl)) * 1000:.2f} mm)")
+    check(min(gnd) > -.03, f"{name}: boot never goes into the grass (lowest {min(gnd) * 100:.1f} cm)")
+    deep = fwd.index(min(fwd))                    # deepest point of the back-swing (the leg draws back first)
+    after = fwd[deep:]
+    check(deep < int(C.CONTACT * 30) and all(b >= a - 1e-3 for a, b in zip(after, after[1:])),
+          f"{name}: leg draws back to {fwd[0] - fwd[deep]:.2f} m behind, then only moves forward through the ball")
+    pf = rc["pfoot"]
+    side = (pf[0] - ball[0]) * (-kd[2]) + (pf[2] - ball[2]) * kd[0]
+    side /= math.hypot(kd[0], kd[2])
+    check(.2 < side < .4 and abs(pf[1]) < 1e-6, f"{name}: plant foot on the ground, {side * 100:.0f} cm to the LEFT of the ball (right-footed)")
+# the turned strike camera keeps the ball clear of the body: the body is on the other side of the kick line
+for name, path in cases:
+    kd = kick_dir(path(C.CONTACT), path(C.CONTACT + fr))
+    from cine import kick_cam
+    yc = kick_cam(C.BALL0, kd, dist=C.MACRO_D)
+    yaw = math.degrees(math.atan2(yc.sa, yc.ca))
+    check(abs(yaw) <= 35.01, f"{name}: strike camera turned {yaw:.0f} deg (<= 35, front/back sprites)")
 check(C.CONTACT < C.MACRO_END, f"contact ({C.CONTACT}s) happens inside the close-up, before the cut ({C.MACRO_END}s)")
 catch_t = C.CONTACT + C.FLIGHT
 end = C.ball_world(catch_t + .1)

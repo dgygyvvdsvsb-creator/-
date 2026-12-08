@@ -50,8 +50,8 @@ def ball_world(t):
     return BALL0 if t < CONTACT else at(SHOT, a)
 
 
-def kick_phase(t):
-    return clamp((t - CONTACT) / .55 + .45)           # .45 of the swing = foot on the ball exactly at CONTACT
+def kick_phase(t, contact=None):
+    return clamp((t - (CONTACT if contact is None else contact)) / .55 + .45)           # .45 of the swing = foot on the ball exactly at CONTACT
 
 
 # ------------------------------------------------------------------ test 1: aimed push vs old centre push (OTS)
@@ -81,38 +81,39 @@ def clip_push(t):
 
 # ------------------------------------------------------------------ test 2: strike — MACRO -> BALL-FG -> SKY
 MACRO_END, FG_END = .95, 1.5                                             # cut times inside the strike clip
-BX, BY, BR = 400, 880, 92                                               # the ball at rest in the close-up (screen)
-MACRO_DBG = {}                                                          # t -> (toe, contact point, toe dir, ball)
+MACRO_D = 2.4                                                           # strike camera: 2.4 m from the ball (kick_cam picks the side)
+MACRO_DBG = {}                                                          # t -> (rig, toe px, contact px, ball px)
+LEG = leg_art(SKIN["light"][0], E.GREEN, short=E.WHITE)                 # YOU's leg: the sprite's colours and pixels
 
 
-def macro_flight(t, c, off):
-    """the close-up's ball after contact: leaves the foot fast (ease-out) and lands on its REAL projected world
-    position (shrinking with distance) by the cut, so the next shot continues it exactly"""
-    b = ball_world(MACRO_END)                                          # the point the next shot starts from
-    k = ease_out(clamp((t - CONTACT) / (MACRO_END - CONTACT)))
-    wx, wy = c.p(b[0], b[1] - off, b[2])
-    wr = max(6, .16 * c.k(b[1] - off))
-    return lerp(BX, wx, k), lerp(BY, wy, k), lerp(BR, wr, k)         # one straight line on screen: no zigzag
+def strike_rig(t, off=0.0, ball0=None, path=None, contact=None):
+    """YOU's right-foot strike, solved from the ball's real path (direction at contact) — world, shifted by off"""
+    ball0 = ball0 or BALL0
+    contact = CONTACT if contact is None else contact
+    p0 = path(contact) if path else ball_world(contact)
+    p1 = path(contact + 1 / FPS) if path else ball_world(contact + 1 / FPS)
+    return kick_rig((ball0[0], ball0[1] - off, ball0[2]), kick_dir(p0, p1), kick_phase(t, contact), foot=1)
 
 
 def strike_scene(t):
     """returns (720 image, crop box, shake, cam, offset) for the strike clip time t. ONE ball in world metres across
     all three cameras (ball_world): each camera only changes where we stand."""
     b = ball_world(t)
-    if t < MACRO_END:                                                   # MACRO: boot-and-ball insert, ankle height
-        off = YOU0[1] - 2.0
-        img, c = ground_world(camX=.6, camH=.28, hor=700, Zg=G - off)
-        put_actors(img, c, off, [(*DANTE, E.dante(pose="ready"), 0, 1.6), (*KAI0, E.kai(pose="ready"), 0, 1.6)])
-        leg = leg_art(SKIN["light"][0], E.GREEN, short=E.WHITE)            # YOU's kit: white shorts, green socks
-        flight = macro_flight(t, c, off) if t >= CONTACT else None
-        f1 = macro_flight(MACRO_END, c, off)                          # where the ball really goes: the kick direction
-        kick_dir = (f1[0] - BX, f1[1] - BY)
-        MACRO_DBG[t] = boot_insert(img, leg, kick_phase(t), (BX, BY), kick_dir, px=30, ball_r=BR, flight=flight, side=1) + (flight,)
+    if t < MACRO_END:                                                   # MACRO: ankle height, behind-right, turned 30 deg
+        yc = kick_cam(BALL0, kick_dir(ball_world(CONTACT), ball_world(CONTACT + 1 / FPS)), dist=MACRO_D)
+        img = yaw_world(yc, Zg=G)
+        fc = yc.flat()
+        tc_ = lambda X, Z: yc.to_cam(X, Z)
+        E.actors(img, fc, [(*tc_(*DANTE), E.dante(pose="ready"), 0, 1.6), (*tc_(*KAI0), E.kai(pose="ready"), 0, 1.6),
+                           (*tc_(*LEO0), E.leo(view="back", pose="stand", look=1), 0, 1.6)])
+        rig = strike_rig(t)
+        bx, bz = tc_(b[0], b[1])
+        toe, cp = draw_kick(img, fc, LEG, rig_to_cam(rig, yc), (bx, bz, b[2]), body=E.you(view="back", pose="stand"))
+        MACRO_DBG[t] = (rig, toe, cp, fc.p(bx, bz, b[2]))
         if t >= CONTACT:
-            cp = MACRO_DBG[t][1]
             impact_lines(img, cp[0], cp[1], CONTACT, t, 12)          # the flash sits on the contact point
-        box = aim_box(t / MACRO_END, (BX, BY), z1=1.15, anchor=(380, 860), lead=.5)
-        return img, box, shake(t, CONTACT, .2, 8), c, off
+        box = aim_box(t / MACRO_END, yc.p(BALL0[0], BALL0[1], .11), z0=1.05, z1=1.18, anchor=(400, 860), lead=.6)
+        return img, box, shake(t, CONTACT, .2, 8), yc, 0.0
     if t < FG_END:                                                      # BALL-FG: just behind the ball, it flies away
         b0 = ball_world(MACRO_END)
         off = b0[1] - 1.0
@@ -204,7 +205,43 @@ def clip_phone(t):
     return label(out, "TEST 4 · REPLAY IN A PHONE", "only when the story needs it (everyone saw it)"), T
 
 
-CLIPS = {"push": clip_push, "strike": clip_strike, "top": clip_top, "phone": clip_phone}
+# ------------------------------------------------------------------ test 5: the same sprite, three different kicks
+KICKS = [("FORWARD", "low drive at the goal", (0.5, 25.6, .5), .5),
+         ("DIAGONAL LEFT", "through pass into Leo's run", (-4.2, 22.6, .11), .25),
+         ("DIAGONAL RIGHT", "pass wide right, 60 deg", (7.2, 18.5, .11), .25)]
+KICK_T = 1.5
+
+
+def kick_path(i):
+    _, _, tgt, apex = KICKS[i]
+    path = arc(BALL0, tgt, apex=apex, n=40)
+    dur = math.dist(BALL0[:2], tgt[:2]) / 13.0                          # 13 m/s
+    return lambda tt: BALL0 if tt < CONTACT else at(path, clamp((tt - CONTACT) / dur))
+
+
+def clip_kicks(t):
+    T = KICK_T * len(KICKS)
+    i = min(len(KICKS) - 1, int(t / KICK_T))
+    lt = t - KICK_T * i
+    bw = kick_path(i)
+    b = bw(lt)
+    yc = kick_cam(BALL0, kick_dir(bw(CONTACT), bw(CONTACT + 1 / FPS)), dist=MACRO_D)
+    img = yaw_world(yc, Zg=G)
+    fc = yc.flat()
+    tc_ = lambda X, Z: yc.to_cam(X, Z)
+    E.actors(img, fc, [(*tc_(*DANTE), E.dante(pose="ready"), 0, 1.6), (*tc_(*KAI0), E.kai(pose="ready"), 0, 1.6),
+                       (*tc_(*LEO_RUN[-1]), E.leo(view="back", pose="stand", look=1), 0, 1.6)])
+    rig = strike_rig(lt, path=bw)
+    bx, bz = tc_(b[0], b[1])
+    toe, cp = draw_kick(img, fc, LEG, rig_to_cam(rig, yc), (bx, bz, b[2]), body=E.you(view="back", pose="stand"))
+    if lt >= CONTACT:
+        impact_lines(img, cp[0], cp[1], CONTACT, lt, 12)
+    box = aim_box(clamp(lt / KICK_T), yc.p(BALL0[0], BALL0[1], .11), z0=1.05, z1=1.15, anchor=(400, 860), lead=.6)
+    out = grade_hd(img, t, box, shake(lt, CONTACT, .2, 8))
+    return label(out, "TEST 5 · ONE SPRITE, THREE KICKS", f"{KICKS[i][0]}: {KICKS[i][1]}"), T
+
+
+CLIPS = {"push": clip_push, "strike": clip_strike, "top": clip_top, "phone": clip_phone, "kicks": clip_kicks}
 
 
 def render(name, out):
@@ -228,7 +265,7 @@ if __name__ == "__main__":
     which = sys.argv[2] if len(sys.argv) > 2 else "all"
     names = list(CLIPS) if which == "all" else [which]
     if "--frames" in sys.argv:
-        times = {"push": [0, 1.7, 3.4], "strike": [.3, .66, 1.1, 1.4, 1.7, 2.2, 2.6, 3.0], "top": [.8, 2.2, 3.5], "phone": [.3, 1.5, 3.0]}
+        times = {"push": [0, 1.7, 3.4], "strike": [.3, .66, 1.1, 1.4, 1.7, 2.2, 2.6, 3.0], "top": [.8, 2.2, 3.5], "phone": [.3, 1.5, 3.0], "kicks": [.3, .62, .8, 1.8, 2.12, 2.3, 3.3, 3.62, 3.8]}
         for nm in names:
             for t in times[nm]:
                 CLIPS[nm](t)[0].resize((360, 640), Image.LANCZOS).save(os.path.join(out, f"{nm}_{t:.2f}.png"))

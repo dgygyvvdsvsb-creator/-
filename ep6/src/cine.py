@@ -19,14 +19,14 @@ OW, OH = 1080, 1920          # final export size (the scene is drawn at FW x FH 
 
 
 # ------------------------------------------------------------------ 1. aimed push
-def aim_box(u, target, z1=1.25, anchor=None, lead=.5, ease=None):
+def aim_box(u, target, z1=1.25, anchor=None, lead=.5, ease=None, z0=1.0):
     """crop box (x0, y0, x1, y1) in 720x1280 scene pixels for shot progress u (0..1).
     target: screen point (x, y) of the important object, from Cam.p (may move every frame: a ball in flight).
     z1: zoom reached at u = 1 (1.25 = the reference's ≈25 %).
     anchor: where the target should end up on screen (default: where it already is).
     lead: how far (0..1) the target travels toward the anchor by the end of the shot."""
     e = (ease or ease_out)(clamp(u))
-    z = 1.0 + (z1 - 1.0) * e
+    z = z0 + (z1 - z0) * e
     tx, ty = target
     ax, ay = anchor if anchor else target
     ox, oy = lerp(tx, ax, lead * e), lerp(ty, ay, lead * e)       # target's position on the OUTPUT screen
@@ -315,42 +315,207 @@ def leg_art(skin, socks, boot=OL, short=None):
     return im
 
 
-def boot_path(phase, contact=.45, back=2.6, follow=1.4, tilt0=38.0, tilt1=18.0):
-    """the strike, measured ALONG the kick direction (no fixed screen angle):
-    returns (s, tilt): s = where the toe is on the kick line, in ball radii (0 = the contact point on the back of the
-    ball, negative = behind it, positive = through it, toward the target); tilt = how far (degrees) the leg's axis
-    leans off the kick line (a leg is never a straight piston). Both are continuous through contact."""
+# ------------------------------------------------------------------ 2c. kick rig: the sprite's leg animated in 3D
+# Same pixels as the sprite (leg_art), split at the knee into two segments. The strike is solved in WORLD metres
+# from three things: where the ball is (plant foot beside it, body on the far side of the kicking foot), the kick
+# direction taken from the ball's real path (swing plane, contact on the back of the ball, follow-through toward
+# the target), and the camera. Forward, diagonal and side kicks therefore move differently with the same sprite.
+PX_M = 1.6 / 31                      # metres per sprite pixel (person height 1.6 m = 31 px)
+THIGH, SHIN = .42, .44               # segment lengths (m): hip -> knee, knee -> toe
+BALL_R = .16                         # drawn ball radius (m), as ball_at
+
+
+def _v(*a):
+    return list(a)
+
+
+def _add(a, b, k=1.0):
+    return [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k]
+
+
+def _norm(a):
+    n = math.sqrt(sum(x * x for x in a)) or 1.0
+    return [x / n for x in a]
+
+
+def kick_dir(p0, p1):
+    """unit kick direction (X, Y, Z) in world from two points of the ball's path (X, Z, Y as ball_world gives them)"""
+    return _norm([p1[0] - p0[0], p1[2] - p0[2], p1[1] - p0[1]])
+
+
+def kick_rig(ball, kdir, phase, contact=.45, foot=1):
+    """joint positions (world X, Y, Z) of both legs for swing phase 0..1 (contact at `contact`).
+    ball: ball centre at rest (X, Z, Y). kdir: unit kick direction (X, Y, Z) from the ball's path.
+    foot: +1 right foot (plant foot on the left of the kick line), -1 left foot."""
+    bc = [ball[0], ball[2], ball[1]]
+    h = _norm([kdir[0], 0.0, kdir[2]])                      # horizontal kick direction
+    up = [0.0, 1.0, 0.0]
+    left = [-h[2], 0.0, h[0]]                               # 90 deg to the left of h (X right, Z forward)
+    e = math.asin(max(-.9, min(.9, kdir[1])))               # elevation of the flight
+    C = _add(bc, kdir, -BALL_R)                             # contact point: back of the ball, opposite the flight
+    C[1] = max(C[1], .03)                                   # (a chip: low on the back, but never under the grass)
+    L = THIGH + SHIN
+    Rc = .97 * L                                            # leg almost straight at contact
+    # swing circle in the vertical plane through h; at angle th the toe is P + R(sin th h - cos th up) and moves
+    # along cos th h + sin th up. The leg's own lift at contact is capped at 20 deg (a chip gets its height from
+    # the low contact point, not from a leg swinging at 50 deg); the horizontal direction is always exactly h.
+    th_c = min(e, math.radians(20))
+    P = _add(_add(C, h, -Rc * math.sin(th_c)), up, Rc * math.cos(th_c))
+    th0, th1 = th_c - math.radians(115), th_c + math.radians(70)
     if phase < contact:
-        e = clamp(phase / max(.01, contact)) ** 2                     # accelerates into the ball
-        return -back * (1 - e), lerp(tilt0, tilt1, e)
-    e = ease_out(clamp((phase - contact) / (1 - contact)))            # then slows down: the ball took its speed
-    return follow * e, tilt1 * (1 - .4 * e)
+        k = (phase / max(.01, contact)) ** 2                # accelerates into the ball
+        th = lerp(th0, th_c, k)
+        R = L * lerp(.70, .97, k ** .6)                     # bent knee in the back-swing, straight at contact
+    else:
+        k = ease_out(clamp((phase - contact) / (1 - contact)))
+        th = lerp(th_c, th1, k)
+        R = L * lerp(.97, .88, k)
+    hip = _add(P, h, .10 * clamp(phase / max(.01, contact)))  # the body moves into the ball a little
+    toe = _add(_add(hip, h, R * math.sin(th)), up, -R * math.cos(th))
+    if phase >= contact - 1e-9 and abs(phase - contact) < 1e-9:
+        toe = C[:]                                          # exact contact (no rounding drift)
+    knee = _ik(hip, toe, THIGH, SHIN, _norm(_add(h, up, .35)))   # knee bends forward-up (never parallel to the leg)
+    # plant leg: hip beside the kicking hip (body side), foot on the ground beside the ball; knee slightly bent
+    phip = _add(hip, left, .24 * foot)
+    phip[1] = hip[1]
+    pf = _add(_add([bc[0], 0.0, bc[2]], h, -.10), left, .28 * foot)
+    pknee = _ik(phip, pf, THIGH, SHIN, h)
+    return {"hip": hip, "knee": knee, "toe": toe, "contact": C, "phip": phip, "pknee": pknee, "pfoot": pf,
+            "dir": kdir}
 
 
-def boot_insert(img, leg, phase, ball_xy, kick_dir, px=26, ball_r=70, contact=.45, flight=None, side=1):
-    """MACRO insert on a low-camera background, driven by the REAL kick direction.
-    ball_xy: ball centre on screen at rest. kick_dir: screen direction the ball leaves in (from its world path).
-    The toe travels along that line: from behind the ball, through the contact point on the ball's back side
-    (centre - dir * r), on toward the target. side: +1 / -1 = which side of the line the leg leans to.
-    flight: (x, y, r) of the ball after contact (the caller moves it along its world path), or None.
-    Returns (toe position, contact point, toe direction)."""
-    bx, by = ball_xy
-    n = math.hypot(*kick_dir) or 1.0
-    dx, dy = kick_dir[0] / n, kick_dir[1] / n
-    cpx, cpy = bx - dx * ball_r, by - dy * ball_r                     # contact point: back of the ball
-    sr, tilt = boot_path(phase, contact)
-    tx, ty = cpx + dx * sr * ball_r, cpy + dy * sr * ball_r          # toe on the kick line
-    a = math.radians(tilt * side)
-    ux, uy = dx * math.cos(a) - dy * math.sin(a), dx * math.sin(a) + dy * math.cos(a)   # leg axis: hip -> toe
-    L = leg.height * px
-    if flight is None:
-        draw_ball(img, bx, by + ball_r, ball_r / 6.5)
-    big = leg.resize((leg.width * px, L), Image.NEAREST)
-    ang = math.degrees(math.atan2(ux, uy))                            # rotate the boot end (image bottom) onto u
-    rot = big.rotate(ang, expand=True, resample=Image.NEAREST)
-    cx, cy = tx - ux * L / 2, ty - uy * L / 2
+def _ik(a, b, l1, l2, pole):
+    """knee between hip a and foot b, bending toward `pole` (forward), segment lengths l1, l2"""
+    ab = [b[i] - a[i] for i in range(3)]
+    d = math.sqrt(sum(x * x for x in ab)) or 1e-6
+    d = min(d, l1 + l2 - 1e-6)
+    u = [x / (math.sqrt(sum(y * y for y in ab)) or 1e-6) for x in ab]
+    x = (l1 * l1 - l2 * l2 + d * d) / (2 * d)
+    hgt = math.sqrt(max(0.0, l1 * l1 - x * x))
+    pd = sum(pole[i] * u[i] for i in range(3))
+    perp = _norm([pole[i] - pd * u[i] for i in range(3)])
+    return [a[i] + u[i] * x + perp[i] * hgt for i in range(3)]
+
+
+def leg_segments(leg, cut=7):
+    """split leg_art at the knee: thigh = outline + shorts hem + skin rows, shin = sock + boot rows (same pixels)"""
+    return leg.crop((0, 0, leg.width, cut)), leg.crop((0, cut, leg.width, leg.height))
+
+
+def _seg(img, cam, part, A, B):
+    """draw one leg segment from world point A to B (X, Y, Z), scaled by perspective, sprite pixels kept"""
+    if A[2] < .25 or B[2] < .25:
+        return
+    a, b = cam.p(A[0], A[2], A[1]), cam.p(B[0], B[2], B[1])
+    ln = math.dist(a, b)
+    if ln < 2:
+        return
+    w = max(3, int(part.width * PX_M * cam.k((A[2] + B[2]) / 2)))
+    big = part.resize((w, max(2, int(ln) + w // 5)), Image.NEAREST)
+    ux, uy = (b[0] - a[0]) / ln, (b[1] - a[1]) / ln
+    rot = big.rotate(math.degrees(math.atan2(ux, uy)), expand=True, resample=Image.NEAREST)
+    cx, cy = (a[0] + b[0]) / 2, (a[1] + b[1]) / 2
     img.alpha_composite(rot, (int(cx - rot.width / 2), int(cy - rot.height / 2)))
-    if flight is not None:
-        fx, fy, fr = flight
-        draw_ball(img, fx, fy + fr, fr / 6.5)
-    return (tx, ty), (cpx, cpy), (dx, dy)
+
+
+def body_top(sprite):
+    """the sprite's own upper body (head, shirt, shorts) for the rig: rows down to the last shorts row"""
+    px = sprite.load()
+    w, h = sprite.size
+    cut = 18
+    for y in range(h):                                     # first row where the two legs start (a gap between them)
+        row = [px[x, y][3] > 0 for x in range(w)]
+        if y > 20 and not row[w // 2 - 1] and not row[w // 2] and any(row[:w // 2 - 1]) and any(row[w // 2 + 1:]):
+            cut = y
+            break
+    return sprite.crop((0, 0, w, cut)), cut
+
+
+def draw_kick(img, cam, leg, rig, ball=None, body=None):
+    """the player's legs (rig) + his own upper body (sprite pixels) + the ball, drawn far to near.
+    ball: (X, Z, Y) world centre or None. body: the player's back-view sprite or None.
+    Returns the screen toe and contact point."""
+    th, sh = leg_segments(leg)
+    items = []
+    for part, A, B in ((th, rig["phip"], rig["pknee"]), (sh, rig["pknee"], rig["pfoot"]),
+                       (th, rig["hip"], rig["knee"]), (sh, rig["knee"], rig["toe"])):
+        items.append(((A[2] + B[2]) / 2, lambda part=part, A=A, B=B: _seg(img, cam, part, A, B)))
+    if body is not None:
+        top, cut = body_top(body)
+        hz = (rig["hip"][2] + rig["phip"][2]) / 2
+        hx = (rig["hip"][0] + rig["phip"][0]) / 2
+        hy = (rig["hip"][1] + rig["phip"][1]) / 2
+
+        def draw_body(top=top, hx=hx, hy=hy, hz=hz):
+            if hz < .25:
+                return
+            s = PX_M * cam.k(hz)                           # screen px per sprite pixel at the hips' depth
+            big = top.resize((max(1, int(top.width * s)), max(1, int(top.height * s))), Image.NEAREST)
+            x, y = cam.p(hx, hz, hy)
+            img.alpha_composite(big, (int(x - big.width / 2), int(y - big.height + s)))
+        items.append((hz - .02, draw_body))                # just in front of the hips: shorts cover the thigh tops
+    if ball is not None:
+        items.append((ball[1] + .02, lambda: ball_at(img, cam, ball[0], ball[1], ball[2])))
+    for _, f in sorted(items, key=lambda it: -it[0]):
+        f()
+    T, C = rig["toe"], rig["contact"]
+    return cam.p(T[0], T[2], T[1]), cam.p(C[0], C[2], C[1])
+
+
+# ------------------------------------------------------------------ 2d. a camera turned a little (<= 35 deg)
+class YawCam(Cam):
+    """camera standing at world (x, z), turned `yaw` degrees to the LEFT (positive) of looking straight down +Z.
+    p() takes WORLD coordinates (pitch lines, goal). For sprites and the ball use flat() with to_cam() coordinates
+    (sprite sizes need the depth along the view, which a world Z alone does not give). Keep |yaw| <= 35 deg: our
+    sprites are front/back views only."""
+
+    def __init__(self, x, z, yaw, camH=.28, hor=700):
+        super().__init__(0.0, camH, hor)
+        a = math.radians(yaw)
+        self.x0, self.z0, self.ca, self.sa = x, z, math.cos(a), math.sin(a)
+
+    def to_cam(self, X, Z):
+        dx, dz = X - self.x0, Z - self.z0
+        return dx * self.ca + dz * self.sa, -dx * self.sa + dz * self.ca
+
+    def p(self, X, Z, Y=0.0):
+        xr, zr = self.to_cam(X, Z)
+        return Cam.p(self, xr, zr, Y)
+
+    def flat(self):
+        return Cam(0.0, self.camH, self.hor)
+
+    @staticmethod
+    def behind(target, dist, yaw, camH=.28, hor=700):
+        """camera `dist` metres from target (X, Z), turned `yaw` deg left, target straight ahead (screen centre)"""
+        a = math.radians(yaw)
+        return YawCam(target[0] + math.sin(a) * dist, target[1] - math.cos(a) * dist, yaw, camH, hor)
+
+
+def yaw_world(ycam, Zg=None, stadium=True, goal=True):
+    img = backdrop(ycam.hor, stadium=stadium).convert("RGBA")
+    pitch_persp(img, ycam, Zgoal=Zg)
+    if goal and Zg is not None:
+        goal3d(img, ycam, Zg)
+    return img
+
+
+def rig_to_cam(rig, ycam):
+    """the kick rig's world joints (X, Y, Z) in the turned camera's frame"""
+    out = {}
+    for k, v in rig.items():
+        if k == "dir":
+            out[k] = v
+            continue
+        xr, zr = ycam.to_cam(v[0], v[2])
+        out[k] = [xr, v[1], zr]
+    return out
+
+
+def kick_cam(ball, kdir, dist=2.4, side_deg=30.0, max_yaw=35.0, camH=.28, hor=700, foot=1):
+    """camera for a strike, chosen from the kick: behind the ball, on the side AWAY from the body (right of the kick
+    line for a right-footer), so the kick line runs `side_deg` off the view axis and the body never covers the ball.
+    The turn is capped at max_yaw (front/back sprites)."""
+    heading = math.degrees(math.atan2(-kdir[0], kdir[2]))      # degrees LEFT of +Z
+    yaw = max(-max_yaw, min(max_yaw, heading + side_deg * foot))
+    return YawCam.behind((ball[0], ball[1]), dist, yaw, camH, hor)
