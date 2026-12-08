@@ -1,0 +1,100 @@
+OK   aimed push: crop inside the image and target on screen (2000 random cases, 0 bad)
+OK   aimed push: target reaches its anchor at the end (360.0, 470.0)
+OK   ball moves at most 0.28 m per frame (< 0.6)
+OK   cut MACRO -> BALL-FG at 0.95s: ball moves 0.26 m across the cut
+OK   cut BALL-FG -> SKY at 1.5s: ball moves 0.19 m across the cut
+OK   chip to Dante: toe exactly on the back of the ball at contact, opposite the flight
+OK   chip to Dante: boot moves where the ball goes (0.4 vs 0.4 deg)
+OK   chip to Dante: thighs, shins, upper arms and forearms keep their length (0.00 mm)
+OK   chip to Dante: no joint under the grass (lowest -0.0 cm)
+OK   chip to Dante: smooth motion (boot max 24 m/s, body joints max 3.7 m/s)
+OK   chip to Dante: feet on the grass never slide (0.01 mm)
+OK   chip to Dante: plant foot down from -0.12 s to 0.50 s, 28 cm left of the ball, 17 cm behind it
+OK   chip to Dante: balanced at the start and after the recovery (pelvis over the middle of both feet)
+OK   chip to Dante: weight shifts onto the kicking foot before the plant step (PREP)
+OK   chip to Dante: at contact the body is over the plant foot (22 cm)
+OK   chip to Dante: knees bend into the strike (hips 0.84 -> 0.76 m)
+OK   chip to Dante: stands facing the goal before the kick
+OK   chip to Dante: shoulders open to the target BEFORE the strike (-0.42 s)
+OK   chip to Dante: shoulders square to the target at contact and at the end (turned -0 deg from the start)
+OK   chip to Dante: hips wind up (-22 deg) in the back-swing and turn through (+16 deg)
+OK   chip to Dante: torso back 7 deg, toward the plant leg 13 deg at contact
+OK   chip to Dante: plant-side arm out wide at contact (balance)
+OK   chip to Dante: kicking-side arm back in the back-swing, arms swap through the follow-through
+OK   chip to Dante: head looks at the target, then down on the ball at contact, then up after it
+OK   chip to Dante: phases PREP -> STEP -> STRIKE -> FOLLOW -> RECOVER -> SET
+OK   forward: toe exactly on the back of the ball at contact, opposite the flight
+OK   forward: boot moves where the ball goes (2.1 vs 2.1 deg)
+OK   forward: thighs, shins, upper arms and forearms keep their length (0.00 mm)
+OK   forward: no joint under the grass (lowest 0.0 cm)
+OK   forward: smooth motion (boot max 22 m/s, body joints max 3.5 m/s)
+OK   forward: feet on the grass never slide (0.01 mm)
+OK   forward: plant foot down from -0.12 s to 0.50 s, 28 cm left of the ball, 8 cm behind it
+OK   forward: balanced at the start and after the recovery (pelvis over the middle of both feet)
+OK   forward: weight shifts onto the kicking foot before the plant step (PREP)
+OK   forward: at contact the body is over the plant foot (22 cm)
+OK   forward: knees bend into the strike (hips 0.84 -> 0.78 m)
+OK   forward: stands facing the goal before the kick
+OK   forward: shoulders open to the target BEFORE the strike (-0.42 s)
+OK   forward: shoulders square to the target at contact and at the end (turned -2 deg from the start)
+OK   forward: hips wind up (-22 deg) in the back-swing and turn through (+16 deg)
+OK   forward: torso over the ball 10 deg, toward the plant leg 13 deg at contact
+OK   forward: plant-side arm out wide at contact (balance)
+OK   forward: kicking-side arm back in the back-swing, arms swap through the follow-through
+OK   forward: head looks at the target, then down on the ball at contact, then up after it
+OK   forward: phases PREP -> STEP -> STRIKE -> FOLLOW -> RECOVER -> SET
+OK   diagonal left: toe exactly on the back of the ball at contact, opposite the flight
+OK   diagonal left: boot moves where the ball goes (-27.0 vs -27.1 deg)
+OK   diagonal left: thighs, shins, upper arms and forearms keep their length (0.00 mm)
+OK   diagonal left: no joint under the grass (lowest 0.0 cm)
+OK   diagonal left: smooth motion (boot max 21 m/s, body joints max 3.5 m/s)
+OK   diagonal left: feet on the grass never slide (0.01 mm)
+OK   diagonal left: plant foot down from -0.12 s to 0.50 s, 28 cm left of the ball, 5 cm behind it
+OK   diagonal left: balanced at the start and after the recovery (pelvis over the middle of both feet)
+OK   diagonal left: weight shifts onto the kicking foot before the plant step (PREP)
+OK   diagonal left: at contact the body is over the plant foot (20 cm)
+OK   diagonal left: knees bend into the strike (hips 0.84 -> 0.78 m)
+OK   diagonal left: stands facing the goal before the kick
+OK   diagonal left: shoulders open to the target BEFORE the strike (-0.42 s)
+OK   diagonal left: shoulders square to the target at contact and at the end (turned +27 deg from the start)
+OK   diagonal left: hips wind up (-22 deg) in the back-swing and turn through (+16 deg)
+OK   diagonal left: torso over the ball 12 deg, toward the plant leg 13 deg at contact
+OK   diagonal left: plant-side arm out wide at contact (balance)
+OK   diagonal left: kicking-side arm back in the back-swing, arms swap through the follow-through
+OK   diagonal left: head looks at the target, then down on the ball at contact, then up after it
+OK   diagonal left: phases PREP -> STEP -> STRIKE -> FOLLOW -> RECOVER -> SET
+OK   diagonal right: toe exactly on the back of the ball at contact, opposite the flight
+OK   diagonal right: boot moves where the ball goes (59.0 vs 59.0 deg)
+OK   diagonal right: thighs, shins, upper arms and forearms keep their length (0.00 mm)
+OK   diagonal right: no joint under the grass (lowest 0.0 cm)
+OK   diagonal right: smooth motion (boot max 21 m/s, body joints max 4.9 m/s)
+OK   diagonal right: feet on the grass never slide (0.01 mm)
+OK   diagonal right: plant foot down from -0.12 s to 0.50 s, 28 cm left of the ball, 5 cm behind it
+OK   diagonal right: balanced at the start and after the recovery (pelvis over the middle of both feet)
+OK   diagonal right: weight shifts onto the kicking foot before the plant step (PREP)
+OK   diagonal right: at contact the body is over the plant foot (20 cm)
+OK   diagonal right: knees bend into the strike (hips 0.84 -> 0.78 m)
+OK   diagonal right: stands facing the goal before the kick
+OK   diagonal right: shoulders open to the target BEFORE the strike (-0.42 s)
+OK   diagonal right: shoulders square to the target at contact and at the end (turned -59 deg from the start)
+OK   diagonal right: hips wind up (-22 deg) in the back-swing and turn through (+16 deg)
+OK   diagonal right: torso over the ball 12 deg, toward the plant leg 13 deg at contact
+OK   diagonal right: plant-side arm out wide at contact (balance)
+OK   diagonal right: kicking-side arm back in the back-swing, arms swap through the follow-through
+OK   diagonal right: head looks at the target, then down on the ball at contact, then up after it
+OK   diagonal right: phases PREP -> STEP -> STRIKE -> FOLLOW -> RECOVER -> SET
+OK   chip to Dante: camera turned 30 deg; body never more than 30 deg off the view (back sprite reads)
+OK   forward: camera turned 28 deg; body never more than 30 deg off the view (back sprite reads)
+OK   diagonal left: camera turned 35 deg; body never more than 35 deg off the view (back sprite reads)
+OK   diagonal right: camera turned -29 deg; body never more than 30 deg off the view (back sprite reads)
+OK   contact (0.62s) happens inside the close-up, before the cut (0.95s)
+OK   ball ends in Dante's hands (catch point)
+OK   the catch (2.72s) is shown in the sky shot
+OK   t=0.00: players at least 1 m apart on the board (min 2.16 m)
+OK   t=0.80: players at least 1 m apart on the board (min 1.87 m)
+OK   t=1.60: players at least 1 m apart on the board (min 3.70 m)
+OK   t=2.59: players at least 1 m apart on the board (min 4.75 m)
+OK   behind-YOU shot: Kai and Leo don't overlap on screen (315 vs 105 px)
+OK   behind-YOU shot: YOU is in frame (x 572)
+OK   Leo ends beyond Kai's line (the line on the board is the same line in the shot)
+ALL OK

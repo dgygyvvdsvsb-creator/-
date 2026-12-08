@@ -519,3 +519,342 @@ def kick_cam(ball, kdir, dist=2.4, side_deg=30.0, max_yaw=35.0, camH=.28, hor=70
     heading = math.degrees(math.atan2(-kdir[0], kdir[2]))      # degrees LEFT of +Z
     yaw = max(-max_yaw, min(max_yaw, heading + side_deg * foot))
     return YawCam.behind((ball[0], ball[1]), dist, yaw, camH, hor)
+
+
+# ------------------------------------------------------------------ 2e. whole-body kick: the sprite animated as one body
+# The leg rig above only moves a leg. A footballer strikes with the whole body: he looks at the target, shifts his
+# weight, steps in with the plant foot while the kicking leg draws back, turns hips and shoulders, balances with the
+# arms, leans over (drive) or back (chip), follows through toward the target and recovers his balance.
+# Everything is drawn with the sprite's OWN pixels (head, shirt, arms, shorts, legs cut out of person()), posed in 3D.
+# Time s is in seconds relative to the contact (s = 0). Phases:
+#   PREP     -0.60 .. -0.42  head up to the target, weight onto the kicking foot, shoulders open toward the target
+#   STEP     -0.42 .. -0.12  plant foot steps beside the ball (lands at -0.12), kicking leg pushes off and draws back
+#   STRIKE   -0.12 ..  0.00  leg whips through, body over the ball, plant-side arm out wide
+#   FOLLOW    0.00 ..  0.28  leg carries on toward the target, hips turn through, arms swap
+#   RECOVER   0.28 ..  0.95  kicking foot lands ahead (0.45), plant foot steps up beside it (0.50 .. 0.90), upright
+PHASES = (("PREP", -.60), ("STEP", -.42), ("STRIKE", -.12), ("FOLLOW", 0.0), ("RECOVER", .28), ("SET", .95))
+HIP_W = 3 * PX_M                   # half the distance between the hip joints (sprite legs 6 px apart)
+SHO_W = 5.5 * PX_M                 # half the shoulder span (torso crop is 12 px wide)
+WAIST = 3 * PX_M                   # hip joint -> waist (shorts are 3 px tall)
+TORSO = 8 * PX_M                   # waist -> neck (shirt rows)
+ARM1, ARM2 = .22, .22              # upper arm, forearm
+STAND_H = .84                      # pelvis height standing (legs almost straight)
+L_LEG = THIGH + SHIN
+
+
+def _ground(v):
+    return [v[0], 0.0, v[2]]
+
+
+def _rot(v, a):
+    """ground vector v turned a radians to the LEFT (counter-clockwise seen from above; X right, Z forward)"""
+    l = [-v[2], 0.0, v[0]]
+    return [math.cos(a) * v[0] + math.sin(a) * l[0], 0.0, math.cos(a) * v[2] + math.sin(a) * l[2]]
+
+
+def _heading(v):
+    return math.atan2(-v[0], v[2])               # radians LEFT of +Z
+
+
+def _from_heading(a):
+    return [-math.sin(a), 0.0, math.cos(a)]
+
+
+def _keys(s, keys, ease=ease_in_out):
+    """piecewise interpolation of numbers or vectors over (time, value) keys with easing per segment"""
+    if s <= keys[0][0]:
+        return keys[0][1]
+    for (t0, v0), (t1, v1) in zip(keys, keys[1:]):
+        if s <= t1:
+            u = ease((s - t0) / (t1 - t0)) if t1 > t0 else 1.0
+            if isinstance(v0, (int, float)):
+                return v0 + (v1 - v0) * u
+            return [a + (b - a) * u for a, b in zip(v0, v1)]
+    return keys[-1][1]
+
+
+def _angle_keys(s, keys, ease=ease_in_out):
+    """like _keys for angles in radians (shortest way round)"""
+    base = keys[0][1]
+    un = [(t, base + (a - base + math.pi) % math.tau - math.pi) for t, a in keys]
+    return _keys(s, un, ease)
+
+
+def kick_phase_name(s):
+    name = PHASES[0][0]
+    for n, t0 in PHASES:
+        if s >= t0:
+            name = n
+    return "STAND" if s < PHASES[0][1] else name
+
+
+def kick_plan(ball, kdir, face0=(0.0, 1.0)):
+    """everything about one strike that does not change with time: directions, contact, where each foot stands.
+    ball: centre at rest (X, Z, Y). kdir: unit (X, Y, Z) from the ball's path. face0: the way the player faces
+    before the kick (ground X, Z), normally +Z; the body turns from it to the kick direction. Right-footed."""
+    bc = [ball[0], ball[2], ball[1]]
+    B = [ball[0], 0.0, ball[1]]
+    h = _norm([kdir[0], 0.0, kdir[2]])
+    g = _norm([face0[0], 0.0, face0[1]])
+    up = [0.0, 1.0, 0.0]
+    e = math.asin(max(-.9, min(.9, kdir[1])))
+
+    def at(f, l, F=h):                                       # point f ahead, l to the left of the ball, along F
+        return [B[0] + F[0] * f - F[2] * l, 0.0, B[2] + F[2] * f + F[0] * l]
+    # contact: toe on the back of the ball, opposite the flight; the kicking hip is where a nearly straight leg,
+    # swinging in the vertical plane through h, reaches exactly that point
+    C = _add(bc, kdir, -BALL_R)
+    C[1] = max(C[1], .03)
+    th_c = min(e, math.radians(20))                          # a chip gets its height from the low contact point
+    Rc = min(.90 * L_LEG, (.78 - C[1]) / math.cos(th_c))     # hips at ~0.78 m: knees bent, body low over the ball
+    Hc = _add(_add(C, h, -Rc * math.sin(th_c)), up, Rc * math.cos(th_c))
+    a_h = _heading(h)
+    a_g = a_h + (_heading(g) - a_h + math.pi) % math.tau - math.pi
+    fc = _from_heading(a_h - math.radians(6))
+    Pc = _add(Hc, [-fc[2], 0.0, fc[0]], HIP_W)              # pelvis centre at contact (kicking hip on its right)
+    pc_f = (Pc[0] - B[0]) * h[0] + (Pc[2] - B[2]) * h[2]
+    return {"B": B, "h": h, "hl": [-h[2], 0.0, h[0]], "g": g, "up": up, "e": e, "C": C, "Rc": Rc, "th_c": th_c,
+            "a_h": a_h, "a_g": a_g, "Pc": Pc, "dir": list(kdir),
+            "K0": at(-.28, -.10, F=g),                       # kicking foot at the start (ball at his right foot)
+            "P0": at(-.45, .22, F=g),                        # plant foot at the start
+            "PF": at(min(-.05, pc_f + .18), .28),            # plant foot beside the ball (further back for a chip)
+            "K1": at(.30, -.12),                             # kicking foot lands ahead, right of the kick line
+            "P2": at(.36, .20)}                              # plant foot steps up beside it
+
+
+def _pelvis(pl, s):
+    """pelvis centre, its heading and the two hip joints (kicking, plant) at time s"""
+    K0, P0, K1, P2, Pc, h, a_g, a_h, B = (pl[k] for k in ("K0", "P0", "K1", "P2", "Pc", "h", "a_g", "a_h", "B"))
+    mid0 = [(K0[0] + P0[0]) / 2, 0.0, (K0[2] + P0[2]) / 2]
+    over_k = [K0[0] * .7 + P0[0] * .3, 0.0, K0[2] * .7 + P0[2] * .3]        # weight onto the kicking foot
+    after = [B[0] + h[0] * .12 + pl["hl"][0] * .04, 0.0, B[2] + h[2] * .12 + pl["hl"][2] * .04]
+    end = [(K1[0] + P2[0]) / 2, 0.0, (K1[2] + P2[2]) / 2]
+    pel = _keys(s, [(-.60, mid0), (-.42, over_k), (-.12, _add(Pc, h, -.06)), (0.0, Pc), (.28, _add(Pc, h, .22)),
+                    (.45, after), (.95, end)])
+    pel[1] = _keys(s, [(-.60, STAND_H), (-.42, STAND_H - .02), (-.12, STAND_H - .07), (0.0, Pc[1]),
+                       (.28, Pc[1] + .02), (.45, STAND_H - .05), (.95, STAND_H)])
+    a = _angle_keys(s, [(-.60, a_g), (-.42, a_g + (a_h - a_g) * .3), (-.12, a_h - math.radians(22)),   # hips wind up
+                        (0.0, a_h - math.radians(6)), (.28, a_h + math.radians(16)), (.95, a_h)])      # and unwind
+    fp = _from_heading(a)
+    lft = [-fp[2], 0.0, fp[0]]
+    hk, hp = _add(pel, lft, -HIP_W), _add(pel, lft, HIP_W)
+    # a foot on the ground can't be further than the leg: the knees bend and the pelvis sinks instead
+    drop = 0.0
+    feet = [(hp, _plant(pl, s))] + ([(hk, _toe(pl, s))] if s < S_LIFT or s >= S_LAND else [])
+    for hip, ft in feet:
+        dh = math.hypot(hip[0] - ft[0], hip[2] - ft[2])
+        reach = .985 * L_LEG
+        if dh < reach:
+            drop = max(drop, (hip[1] - ft[1]) - math.sqrt(reach * reach - dh * dh))
+    if drop > 0:
+        pel, hk, hp = (_add(v, [0.0, 1.0, 0.0], -drop) for v in (pel, hk, hp))
+    return pel, a, hk, hp
+
+
+S_LIFT, S_BACK, S_FOLLOW, S_LAND = -.32, -.12, .28, .45
+
+
+def _toe(pl, s):
+    """kicking toe: planted at K0, pushes off at S_LIFT, draws back until S_BACK, whips onto the contact point at 0
+    (exactly), follows through toward the target, lands at K1 (S_LAND) and stays there"""
+    h, hl, up, C, Rc, th_c = (pl[k] for k in ("h", "hl", "up", "C", "Rc", "th_c"))
+    if s < S_LIFT:
+        return pl["K0"][:]
+    if s >= S_LAND:
+        return pl["K1"][:]
+    if s == 0.0:
+        return C[:]
+    if s > S_FOLLOW:
+        T1 = _toe(pl, S_FOLLOW)
+        u = (s - S_FOLLOW) / (S_LAND - S_FOLLOW)
+        t = _add(T1, [pl["K1"][i] - T1[i] for i in range(3)], ease_in_out(clamp(u / .8)))
+        t[1] = T1[1] * (1 - u) ** 1.5 + .05 * math.sin(math.pi * u)      # comes down onto the grass, last bit straight down
+        return t
+    hip = _pelvis(pl, s)[2]
+    th_back = th_c - math.radians(110)
+    off = [0.0, 0.0, 0.0]
+    if s < 0:
+        hip_l = _pelvis(pl, S_LIFT)[2]
+        v = [pl["K0"][i] - hip_l[i] for i in range(3)]
+        a_, b_ = v[0] * h[0] + v[2] * h[2], v[1]
+        R0, th0 = math.hypot(a_, b_), math.atan2(a_, -b_)
+        if s < S_BACK:                                       # push-off and back-swing (the knee bends)
+            u = ease_in_out((s - S_LIFT) / (S_BACK - S_LIFT))
+            th, R = lerp(th0, th_back, u), lerp(R0, .72 * L_LEG, u)
+            # the part of K0 outside the swing plane, and the hip's travel since the push-off, fade out: the toe
+            # starts exactly on K0 and is in the kick's plane by the top of the back-swing
+            side = [v[i] - h[i] * a_ - up[i] * b_ for i in range(3)]
+            off = [(side[i] + hip_l[i] - hip[i]) * (1 - u) for i in range(3)]
+        else:                                                # the whip: accelerates into the ball
+            u = ((s - S_BACK) / -S_BACK) ** 2
+            th, R = lerp(th_back, th_c, u), lerp(.72 * L_LEG, Rc, u ** .6)
+    else:                                                    # follow-through toward the target
+        u = ease_out(s / S_FOLLOW)
+        th, R = lerp(th_c, th_c + math.radians(58), u), lerp(Rc, .84 * L_LEG, u)
+    t = _add(_add(_add(hip, h, R * math.sin(th)), up, -R * math.cos(th)), off)
+    if s < S_LIFT + .08:                                     # push-off: the boot leaves the grass before it travels
+        w = ease_in_out((s - S_LIFT) / .08)
+        K0 = pl["K0"]
+        t = [K0[0] + (t[0] - K0[0]) * w, max(t[1], .06 * math.sin(math.pi / 2 * (s - S_LIFT) / .08)), K0[2] + (t[2] - K0[2]) * w]
+    return t
+
+
+def _step_u(u):
+    """horizontal progress of a step: the foot rises before it travels and stops before it touches down"""
+    return ease_in_out(clamp((u - .15) / .70))
+
+
+def _plant(pl, s):
+    up = pl["up"]
+    if s < -.42:
+        return pl["P0"][:]
+    if s < -.12:                                             # the plant step: lands before the contact
+        u = (s + .42) / .30
+        return _add(_add(pl["P0"], [pl["PF"][i] - pl["P0"][i] for i in range(3)], _step_u(u)), up, .10 * math.sin(math.pi * u))
+    if s < .50:
+        return pl["PF"][:]
+    if s < .90:                                              # steps up beside the landed kicking foot
+        u = (s - .50) / .40
+        return _add(_add(pl["PF"], [pl["P2"][i] - pl["PF"][i] for i in range(3)], _step_u(u)), up, .08 * math.sin(math.pi * u))
+    return pl["P2"][:]
+
+
+def kick_body(ball, kdir, s, face0=(0.0, 1.0), plan=None):
+    """joint positions (world X, Y, Z) of the whole player at time s (seconds, 0 = contact). See kick_plan."""
+    pl = plan or kick_plan(ball, kdir, face0)
+    up, e, a_g, a_h = pl["up"], pl["e"], pl["a_g"], pl["a_h"]
+    pel, pel_a, hipK, hipP = _pelvis(pl, s)
+    fp = _from_heading(pel_a)
+    toe, pfoot = _toe(pl, s), _plant(pl, s)
+    # kicking knee: always on the leading side of the hip-toe line, in the swing plane (never flips)
+    h = pl["h"]
+    d = [toe[i] - hipK[i] for i in range(3)]
+    a_, b_ = d[0] * h[0] + d[2] * h[2], d[1]
+    knee = _ik(hipK, toe, THIGH, SHIN, _norm(_add(_add([0.0, 0.0, 0.0], h, -b_), up, a_)))
+    pknee = _ik(hipP, pfoot, THIGH, SHIN, _norm(_add(fp, up, .35)))
+    # shoulders lead: they open toward the target first (the player shows where the ball goes), counter-turn a
+    # little against the hips at the back-swing, then turn through
+    sho_a = _angle_keys(s, [(-.60, a_g), (-.42, a_h), (-.12, a_h + math.radians(6)), (0.0, a_h),
+                            (.28, a_h + math.radians(10)), (.95, a_h)])
+    fs = _from_heading(sho_a)
+    sl = [-fs[2], 0.0, fs[0]]
+    # torso lean: over the ball for a drive, back for a chip; sideways toward the plant leg for balance
+    lean_c = math.radians(14 - .4 * math.degrees(e))
+    lean_f = _keys(s, [(-.60, math.radians(4)), (-.42, math.radians(10)), (-.12, math.radians(8)), (0.0, lean_c),
+                       (.28, lean_c * .7), (.60, math.radians(6)), (.95, math.radians(3))])
+    lean_s = _keys(s, [(-.60, 0.0), (-.42, math.radians(-4)), (-.12, math.radians(10)), (0.0, math.radians(13)),
+                       (.28, math.radians(6)), (.95, 0.0)])
+    waist = _add(pel, up, WAIST)
+    tdir = _norm(_add(_add([0.0, math.cos(lean_f) * math.cos(lean_s), 0.0], fs, math.sin(lean_f)), sl,
+                      math.sin(lean_s)))
+    neck = _add(waist, tdir, TORSO)
+    # head: up at the target in PREP, down on the ball through the strike, then up after the ball
+    look_down = _keys(s, [(-.60, 0.0), (-.48, 0.0), (-.36, 1.0), (.12, 1.0), (.40, 0.0)])
+    look = _keys(s, [(-.60, 0.0), (-.54, 1.0), (-.42, 1.0), (-.34, 0.0), (.30, 0.0), (.45, 1.0)])
+    head_dir = _norm(_add(tdir, fs, .45 * look_down))
+    shL = _add(_add(neck, sl, SHO_W), tdir, -.05)
+    shR = _add(_add(neck, sl, -SHO_W), tdir, -.05)
+
+    def hand(sh, f, l, u):                                   # in the shoulders' frame: forward, his left, up
+        v = [fs[i] * f + sl[i] * l + up[i] * u for i in range(3)]
+        n = math.sqrt(sum(x * x for x in v)) or 1.0
+        return _add(sh, [x * min(1.0, .96 * (ARM1 + ARM2) / n) for x in v])
+    # plant-side (left) arm swings out wide for balance, kicking-side arm goes back; they swap through the follow
+    kL = _keys(s, [(-.60, [0.0, .07, -.40]), (-.42, [.08, .18, -.35]), (-.12, [.12, .36, -.12]),
+                   (0.0, [.04, .40, -.08]), (.28, [-.20, .28, -.24]), (.65, [-.04, .12, -.36]), (.95, [0.0, .07, -.40])])
+    kR = _keys(s, [(-.60, [0.0, -.07, -.40]), (-.42, [-.05, -.12, -.38]), (-.12, [-.22, -.22, -.26]),
+                   (0.0, [-.14, -.20, -.32]), (.28, [.24, -.10, -.28]), (.65, [.06, -.10, -.36]), (.95, [0.0, -.07, -.40])])
+    hL, hR = hand(shL, *kL), hand(shR, *kR)
+    eL = _ik(shL, hL, ARM1, ARM2, _norm(_add(_add(sl, fs, -.6), up, -.3)))            # elbows bend out and back
+    eR = _ik(shR, hR, ARM1, ARM2, _norm(_add(_add([-x for x in sl], fs, -.6), up, -.3)))
+    return {"hip": hipK, "knee": knee, "toe": toe, "contact": pl["C"], "phip": hipP, "pknee": pknee, "pfoot": pfoot,
+            "pelvis": pel, "waist": waist, "neck": neck, "head": _add(neck, head_dir, 4.5 * PX_M),
+            "shL": shL, "shR": shR, "elL": eL, "elR": eR, "haL": hL, "haR": hR,
+            "dir": pl["dir"], "pel_a": pel_a, "sho_a": sho_a, "lean_f": lean_f, "lean_s": lean_s, "look": look,
+            "look_down": look_down, "face_t": a_h, "phase": kick_phase_name(s)}
+
+
+JOINTS = ("hip", "knee", "toe", "contact", "phip", "pknee", "pfoot", "pelvis", "waist", "neck", "head",
+          "shL", "shR", "elL", "elR", "haL", "haR")
+
+
+def body_to_cam(rig, ycam):
+    """the body's world joints in the turned camera's frame (scalars are passed through)"""
+    out = dict(rig)
+    for k in JOINTS:
+        v = rig[k]
+        xr, zr = ycam.to_cam(v[0], v[2])
+        out[k] = [xr, v[1], zr]
+    return out
+
+
+def body_parts(sprite):
+    """cut the back-view sprite (person(), 24 x 39) into its own parts: head, torso (shirt + number), shorts and the
+    two arms split at the elbow. No new pixels."""
+    head = sprite.crop((6, 6, 18, 18))
+    torso = sprite.crop((6, 18, 18, 26))
+    shorts = sprite.crop((7, 26, 17, 29))
+    armL = sprite.crop((2, 18, 6, 28))            # screen-left in a back view = his LEFT arm
+    armR = sprite.crop((18, 18, 22, 28))
+    fix = lambda a: a.crop(a.getbbox()) if a.getbbox() else a     # arm pixels already carry their outline
+    return {"head": head, "torso": torso, "shorts": shorts,
+            "uaL": fix(armL.crop((0, 0, 4, 5))), "faL": fix(armL.crop((0, 4, 4, 10))),
+            "uaR": fix(armR.crop((0, 0, 4, 5))), "faR": fix(armR.crop((0, 4, 4, 10)))}
+
+
+def _part(img, cam, part, A, B, wpx, extra=0):
+    """draw a sprite part stretched from world A (its top row) to world B (its bottom row), wpx pixels wide"""
+    if A[2] < .25 or B[2] < .25:
+        return
+    a, b = cam.p(A[0], A[2], A[1]), cam.p(B[0], B[2], B[1])
+    ln = math.dist(a, b)
+    if ln < 1:
+        return
+    big = part.resize((max(2, int(wpx)), max(2, int(ln) + extra)), Image.NEAREST)
+    ux, uy = (b[0] - a[0]) / ln, (b[1] - a[1]) / ln
+    rot = big.rotate(math.degrees(math.atan2(ux, uy)), expand=True, resample=Image.NEAREST)
+    cx, cy = (a[0] + b[0]) / 2, (a[1] + b[1]) / 2
+    img.alpha_composite(rot, (int(cx - rot.width / 2), int(cy - rot.height / 2)))
+
+
+def draw_body_kick(img, cam, leg, parts, rig, ball=None, heads=None):
+    """the whole player (legs, shorts, torso, head, arms; all sprite pixels) + the ball, drawn far to near.
+    rig: kick_body() joints in camera coordinates (body_to_cam). heads: optional {-1, 0, 1: head crop} for the head
+    turned left / straight / right (the sprite's own look= variants). Returns the screen toe and contact point."""
+    th, sh = leg_segments(leg)
+    P = lambda v: cam.p(v[0], v[2], v[1])
+    k = lambda v: cam.k(v[2])
+    items = []
+
+    def seg(part, A, B, d=0.0):
+        items.append(((A[2] + B[2]) / 2 + d, lambda: _seg(img, cam, part, A, B)))
+
+    seg(th, rig["phip"], rig["pknee"]); seg(sh, rig["pknee"], rig["pfoot"])
+    seg(th, rig["hip"], rig["knee"]); seg(sh, rig["knee"], rig["toe"])
+    # shorts between the hip joints, torso from neck to waist: widths from the projected hip / shoulder span, so a
+    # turn of the hips or shoulders shows as a narrower, shifted part (the twist between them stays visible)
+    hipL, hipR = rig["phip"], rig["hip"]
+    span_h = abs(P(hipL)[0] - P(hipR)[0]) * (parts["shorts"].width / 6.0)
+    span_h = max(span_h, .55 * parts["shorts"].width * PX_M * k(rig["pelvis"]))
+    top_s = _add(rig["waist"], [0, 1, 0], .2 * PX_M)
+    items.append((rig["pelvis"][2] - .03, lambda: _part(img, cam, parts["shorts"], top_s, _add(rig["pelvis"], [0, 1, 0], -.06), span_h)))
+    span_s = abs(P(rig["shL"])[0] - P(rig["shR"])[0]) * (parts["torso"].width / 11.0)
+    span_s = max(span_s, .55 * parts["torso"].width * PX_M * k(rig["neck"]))
+    items.append(((rig["waist"][2] + rig["neck"][2]) / 2 - .04,
+                  lambda: _part(img, cam, parts["torso"], _add(rig["neck"], [0, 1, 0], .02), rig["waist"], span_s, 1)))
+    hd = parts["head"]
+    if heads:
+        hd = heads.get(int(round(rig.get("look_side", 0))), hd)
+    hw = hd.width * PX_M * k(rig["head"])
+    items.append((rig["head"][2] - .05, lambda: _part(img, cam, hd, _add(rig["head"], _norm(_add(rig["head"], rig["neck"], -1)), 5.5 * PX_M), rig["neck"], hw)))
+    for s_ in "LR":
+        ua, fa = parts["ua" + s_], parts["fa" + s_]
+        A, E_, H = rig["sh" + s_], rig["el" + s_], rig["ha" + s_]
+        items.append(((A[2] + E_[2]) / 2, lambda ua=ua, A=A, E_=E_: _part(img, cam, ua, A, E_, ua.width * PX_M * k(A), 1)))
+        items.append(((E_[2] + H[2]) / 2, lambda fa=fa, E_=E_, H=H: _part(img, cam, fa, E_, H, fa.width * PX_M * k(E_), 1)))
+    if ball is not None:
+        items.append((ball[1] + .02, lambda: ball_at(img, cam, ball[0], ball[1], ball[2])))
+    for _, f in sorted(items, key=lambda it: -it[0]):
+        f()
+    T, C = rig["toe"], rig["contact"]
+    return P(T), P(C)

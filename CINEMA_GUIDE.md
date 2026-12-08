@@ -122,11 +122,14 @@ Steps 1–4 are built in `ep6/src/cine.py` (new file; EP1–EP17 don't import it
 `aim_box` / `aim_world` / `hd_crop` (aimed push), `ground_world` + `kick_rig` (MACRO), `sky_world` (SKY),
 `Board` (TOP), `phone_replay` (PIP). Test fragments: `ep18/tests/cams.py` → `ep18/out/tests/`, checks:
 `ep18/tests/check_cams.py` (all OK). Not used in an episode yet: waiting for the creator's verdict on the tests.
-Strike mechanics (`kick_rig` / `draw_kick` / `kick_cam`): the existing leg sprite is cut at the knee into a thigh
-and a shin (same pixels, no new art) and posed in 3D. The swing plane comes from the ball's real path: the contact
-point is on the back of the ball, opposite the flight, the toe lands exactly there, and the leg draws back, then only
-moves forward through the ball toward the target. A plant leg stands beside the ball and the body is the sprite's top.
-The close-up camera turns with the kick (yaw ≤ 35°) so the body never hides the ball. Checked in `check_cams.py` for
-the chip, a forward drive, a diagonal-left pass and a 60° pass to the right (test 5).
-Limits: a true 90° side kick needs side-view sprites (step 7, postponed). For a chip, the leg lifts at most 20°; the
+Strike = whole-body animation (`kick_plan` / `kick_body` / `draw_body_kick`, section 2e of `cine.py`): the sprite is
+cut into its own parts (head, shirt, shorts, arms split at the elbow, legs split at the knee) and posed in 3D as one
+body. Phases: PREP (looks at the target, weight onto the kicking foot, shoulders open to the target) → STEP (plant
+foot steps beside the ball, lands before the contact; kicking leg pushes off and draws back, hips wind up) → STRIKE
+(toe on the back of the ball, opposite the flight; body over the ball, plant-side arm out wide, eyes on the ball) →
+FOLLOW (leg carries on toward the target, hips turn through, arms swap) → RECOVER / SET (kicking foot lands ahead,
+plant foot steps up, upright, square to the target). Feet on the grass never slide; limb lengths are constant;
+the pelvis sinks instead of over-stretching a leg. 100 checks in `ep18/tests/check_cams.py`; frame-by-frame export in
+`ep18/out/tests/FRAMES.md`.
+Limits: a true 90° side kick needs side-view sprites (step 7, postponed). For a chip the leg lifts at most 20°; the
 ball's height comes from the low contact point.

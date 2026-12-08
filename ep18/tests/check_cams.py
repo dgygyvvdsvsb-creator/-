@@ -38,61 +38,115 @@ check(step < .6, f"ball moves at most {step:.2f} m per frame (< 0.6)")
 for name, tc in (("MACRO -> BALL-FG", C.MACRO_END), ("BALL-FG -> SKY", C.FG_END)):
     a_, b_ = C.ball_world(tc - 1 / 30), C.ball_world(tc)
     check(math.dist(a_, b_) <= step + 1e-9, f"cut {name} at {tc}s: ball moves {math.dist(a_, b_):.2f} m across the cut")
-# the strike: a 3D rig of the sprite's leg, solved from the ball's real path. Checked for the test shot and for
-# the three kicks of test 5 (forward, diagonal left, diagonal right).
-from cine import kick_dir, THIGH, SHIN, BALL_R
+# the strike: the WHOLE player is animated (kick_body): legs, pelvis, torso, head and arms, from the ball's real
+# path. Checked for the chip in test 2 and the three kicks of test 5, at 120 samples per second.
+from cine import kick_dir, kick_plan, THIGH, SHIN, ARM1, ARM2, L_LEG, JOINTS, S_BACK, S_LIFT, S_LAND, PHASES
 fr = 1 / 30
-def hdeg(v):                                  # heading in the ground plane, degrees
+def hdeg(v):                                  # heading in the ground plane, degrees (atan2(x, z))
     return math.degrees(math.atan2(v[0], v[2]))
-cases = [("chip to Dante", C.ball_world)] + [(C.KICKS[i][0].lower(), C.kick_path(i)) for i in range(len(C.KICKS))]
-for name, path in cases:
-    kd = kick_dir(path(C.CONTACT), path(C.CONTACT + fr))
-    rig = lambda t: C.strike_rig(t, path=path)
-    rc = rig(C.CONTACT)
-    ball = [C.BALL0[0], C.BALL0[2], C.BALL0[1]]                      # (X, Y, Z)
+def adiff(a, b):
+    return (a - b + 180) % 360 - 180
+cases = [("chip to Dante", C.ball_world, C.CONTACT)] + \
+        [(C.KICKS[i][0].lower(), C.kick_path(i), C.KICK_C) for i in range(len(C.KICKS))]
+SS = [i / 120 for i in range(-72, 117)]       # s = -0.60 .. 0.96
+for name, path, tc in cases:
+    kd = kick_dir(path(tc), path(tc + fr))
+    body = lambda s_: C.strike_body(tc + s_, path=path, contact=tc)
+    R = {s_: body(s_) for s_ in SS}
+    rc = body(0.0)
+    ball = [C.BALL0[0], C.BALL0[2], C.BALL0[1]]
     cp = rc["contact"]
+    head_k = hdeg(kd)
+    # -- 1. the foot on the ball
     back = [ball[i] - cp[i] for i in range(3)]
-    hb = abs((hdeg(back) - hdeg(kd) + 180) % 360 - 180)
-    check(hb < 1.0, f"{name}: contact point on the BACK of the ball, opposite the flight (heading off by {hb:.2f} deg)")
-    check(math.dist(rc["toe"], cp) < 1e-3, f"{name}: toe exactly on the contact point at contact ({math.dist(rc['toe'], cp) * 1000:.1f} mm)")
-    tb = rig(C.CONTACT - fr)["toe"]
-    tv = [rc["toe"][i] - tb[i] for i in range(3)]
-    dh = abs((hdeg(tv) - hdeg(kd) + 180) % 360 - 180)
-    check(dh < 3.0, f"{name}: boot moves where the ball goes (ground heading {hdeg(tv):.1f} vs ball {hdeg(kd):.1f} deg)")
-    lift_boot = math.degrees(math.atan2(tv[1], math.hypot(tv[0], tv[2])))
-    lift_ball = math.degrees(math.asin(kd[1]))
-    check(lift_boot <= 20.5 and (lift_ball <= 20.5 or cp[1] < ball[1]),
-          f"{name}: lift — boot {lift_boot:.0f} deg, ball {lift_ball:.0f} deg" + (" (chip: struck under the centre)" if lift_ball > 20.5 else ""))
-    tl, sl, gnd, fwd = [], [], [], []
-    left = [-kd[2], 0, kd[0]]
-    for i in range(int(C.MACRO_END * 30) + 1):
-        r = rig(i * fr)
-        tl.append(abs(math.dist(r["hip"], r["knee"]) - THIGH)); sl.append(abs(math.dist(r["knee"], r["toe"]) - SHIN))
-        gnd.append(r["toe"][1])
-        fwd.append(r["toe"][0] * kd[0] + r["toe"][2] * kd[2])
-    check(max(tl) < 1e-3 and max(sl) < 1e-3, f"{name}: thigh and shin keep their length every frame (max error {max(max(tl), max(sl)) * 1000:.2f} mm)")
-    check(min(gnd) > -.03, f"{name}: boot never goes into the grass (lowest {min(gnd) * 100:.1f} cm)")
-    deep = fwd.index(min(fwd))                    # deepest point of the back-swing (the leg draws back first)
-    after = fwd[deep:]
-    check(deep < int(C.CONTACT * 30) and all(b >= a - 1e-3 for a, b in zip(after, after[1:])),
-          f"{name}: leg draws back to {fwd[0] - fwd[deep]:.2f} m behind, then only moves forward through the ball")
+    check(abs(adiff(hdeg(back), head_k)) < 1.0 and math.dist(rc["toe"], cp) < 1e-6,
+          f"{name}: toe exactly on the back of the ball at contact, opposite the flight")
+    tv = [rc["toe"][i] - body(-1 / 120)["toe"][i] for i in range(3)]
+    check(abs(adiff(hdeg(tv), head_k)) < 3.0, f"{name}: boot moves where the ball goes ({hdeg(tv):.1f} vs {head_k:.1f} deg)")
+    # -- 2. a body that holds together: fixed limb lengths, nothing in the grass, no joint jumps
+    err = 0.0
+    for r in R.values():
+        for a_, b_, l_ in (("hip", "knee", THIGH), ("knee", "toe", SHIN), ("phip", "pknee", THIGH), ("pknee", "pfoot", SHIN),
+                           ("shL", "elL", ARM1), ("elL", "haL", ARM2), ("shR", "elR", ARM1), ("elR", "haR", ARM2)):
+            err = max(err, abs(math.dist(r[a_], r[b_]) - l_))
+    check(err < 1e-3, f"{name}: thighs, shins, upper arms and forearms keep their length ({err * 1000:.2f} mm)")
+    low = min(r[k][1] for r in R.values() for k in JOINTS)
+    check(low > -.01, f"{name}: no joint under the grass (lowest {low * 100:.1f} cm)")
+    jump = {k: max(math.dist(R[a_][k], R[b_][k]) * 120 for a_, b_ in zip(SS, SS[1:])) for k in JOINTS if k != "contact"}
+    fast = max(v for k, v in jump.items() if k not in ("toe", "knee"))
+    check(jump["toe"] < 26 and fast < 8, f"{name}: smooth motion (boot max {jump['toe']:.0f} m/s, body joints max {fast:.1f} m/s)")
+    # -- 3. feet: a foot on the grass never slides
+    slide = 0.0
+    for k in ("toe", "pfoot"):
+        for a_, b_ in zip(SS, SS[1:]):
+            if R[a_][k][1] < .005 and R[b_][k][1] < .005:
+                slide = max(slide, math.hypot(R[b_][k][0] - R[a_][k][0], R[b_][k][2] - R[a_][k][2]))
+    check(slide < 5e-4, f"{name}: feet on the grass never slide ({slide * 1000:.2f} mm)")
+    # -- 4. the plant foot: lands before the contact, beside the ball, on the left of the kick line, stays there
+    planted = [s_ for s_ in SS if -.12 <= s_ <= .5]
     pf = rc["pfoot"]
-    side = (pf[0] - ball[0]) * (-kd[2]) + (pf[2] - ball[2]) * kd[0]
-    side /= math.hypot(kd[0], kd[2])
-    check(.2 < side < .4 and abs(pf[1]) < 1e-6, f"{name}: plant foot on the ground, {side * 100:.0f} cm to the LEFT of the ball (right-footed)")
-# the turned strike camera keeps the ball clear of the body: the body is on the other side of the kick line
-for name, path in cases:
-    kd = kick_dir(path(C.CONTACT), path(C.CONTACT + fr))
-    from cine import kick_cam
+    side = ((pf[0] - ball[0]) * (-kd[2]) + (pf[2] - ball[2]) * kd[0]) / math.hypot(kd[0], kd[2])
+    along = ((pf[0] - ball[0]) * kd[0] + (pf[2] - ball[2]) * kd[2]) / math.hypot(kd[0], kd[2])
+    check(all(R[s_]["pfoot"][1] < 1e-6 for s_ in planted) and .2 < side < .4 and -.35 < along <= 0,
+          f"{name}: plant foot down from -0.12 s to 0.50 s, {side * 100:.0f} cm left of the ball, {-along * 100:.0f} cm behind it")
+    # -- 5. weight transfer and balance
+    def ground(v): return [v[0], v[2]]
+    st, end = R[SS[0]], R[SS[-1]]
+    mid_st = [(st["toe"][0] + st["pfoot"][0]) / 2, (st["toe"][2] + st["pfoot"][2]) / 2]
+    mid_end = [(end["toe"][0] + end["pfoot"][0]) / 2, (end["toe"][2] + end["pfoot"][2]) / 2]
+    check(math.dist(ground(st["pelvis"]), mid_st) < .05 and math.dist(ground(end["pelvis"]), mid_end) < .05,
+          f"{name}: balanced at the start and after the recovery (pelvis over the middle of both feet)")
+    pk = body(-.42)["pelvis"]
+    check(math.dist(ground(pk), ground(st["toe"])) < math.dist(ground(pk), ground(st["pfoot"])),
+          f"{name}: weight shifts onto the kicking foot before the plant step (PREP)")
+    pc_ = rc["pelvis"]
+    d_pf = math.dist(ground(pc_), ground(pf))
+    check(d_pf < .30, f"{name}: at contact the body is over the plant foot ({d_pf * 100:.0f} cm)")
+    check(pc_[1] < st["pelvis"][1] - .04, f"{name}: knees bend into the strike (hips {st['pelvis'][1]:.2f} -> {pc_[1]:.2f} m)")
+    # -- 6. turn of hips and shoulders toward the target
+    a0 = math.degrees(st["sho_a"]); ah = math.degrees(rc["face_t"])
+    check(abs(adiff(a0, 0.0)) < .5, f"{name}: stands facing the goal before the kick")
+    check(abs(adiff(math.degrees(body(-.42)["sho_a"]), ah)) < 1, f"{name}: shoulders open to the target BEFORE the strike (-0.42 s)")
+    check(abs(adiff(math.degrees(rc["sho_a"]), ah)) < 1 and abs(adiff(math.degrees(end["sho_a"]), ah)) < 1,
+          f"{name}: shoulders square to the target at contact and at the end (turned {adiff(ah, a0):+.0f} deg from the start)")
+    wind = adiff(math.degrees(body(S_BACK)["pel_a"]), ah); thru = adiff(math.degrees(body(.28)["pel_a"]), ah)
+    check(wind < -15 and thru > 10, f"{name}: hips wind up ({wind:+.0f} deg) in the back-swing and turn through ({thru:+.0f} deg)")
+    # -- 7. lean
+    lf = math.degrees(rc["lean_f"]); ls = math.degrees(rc["lean_s"])
+    lift_ball = math.degrees(math.asin(kd[1]))
+    ok_lean = lf < 0 if lift_ball > 20 else lf > 5
+    check(ok_lean and ls > 8, f"{name}: torso {'back' if lf < 0 else 'over the ball'} {abs(lf):.0f} deg, toward the plant leg {ls:.0f} deg at contact")
+    # -- 8. arms balance the strike, then swap
+    def in_body(r, k):                         # hand position in the shoulders' frame (forward, left)
+        f = [-math.sin(r["sho_a"]), 0, math.cos(r["sho_a"])]; l = [-f[2], 0, f[0]]
+        mid = [(r["shL"][i] + r["shR"][i]) / 2 for i in range(3)]
+        v = [r[k][i] - mid[i] for i in range(3)]
+        return v[0] * f[0] + v[2] * f[2], v[0] * l[0] + v[2] * l[2]
+    check(in_body(rc, "haL")[1] > in_body(st, "haL")[1] + .25, f"{name}: plant-side arm out wide at contact (balance)")
+    check(in_body(body(S_BACK), "haR")[0] < -.1 and in_body(body(.28), "haR")[0] > .1 and in_body(body(.28), "haL")[0] < -.1,
+          f"{name}: kicking-side arm back in the back-swing, arms swap through the follow-through")
+    # -- 9. head: up at the target in PREP, eyes on the ball at contact, up after the ball
+    check(body(-.48)["look"] > .99 and rc["look_down"] > .99 and body(.5)["look"] > .99,
+          f"{name}: head looks at the target, then down on the ball at contact, then up after it")
+    # -- 10. phases in order
+    seen = []
+    for s_ in SS:
+        if not seen or seen[-1] != R[s_]["phase"]:
+            seen.append(R[s_]["phase"])
+    check(seen == [p for p, _ in PHASES], f"{name}: phases " + " -> ".join(seen))
+# the turned strike camera keeps the ball clear of the body (front/back sprites: yaw <= 35)
+from cine import kick_cam
+for name, path, tc in cases:
+    kd = kick_dir(path(tc), path(tc + fr))
     yc = kick_cam(C.BALL0, kd, dist=C.MACRO_D)
     yaw = math.degrees(math.atan2(yc.sa, yc.ca))
-    check(abs(yaw) <= 35.01, f"{name}: strike camera turned {yaw:.0f} deg (<= 35, front/back sprites)")
+    body_rel = max(abs(adiff(math.degrees(C.strike_body(tc + s_, path=path, contact=tc)["sho_a"]), yaw)) for s_ in SS)
+    check(abs(yaw) <= 35.01 and body_rel <= 50, f"{name}: camera turned {yaw:.0f} deg; body never more than {body_rel:.0f} deg off the view (back sprite reads)")
 check(C.CONTACT < C.MACRO_END, f"contact ({C.CONTACT}s) happens inside the close-up, before the cut ({C.MACRO_END}s)")
 catch_t = C.CONTACT + C.FLIGHT
 end = C.ball_world(catch_t + .1)
 check(math.dist(end, C.CATCH) < 1e-6, "ball ends in Dante's hands (catch point)")
 check(C.FG_END < catch_t < 3.2, f"the catch ({catch_t:.2f}s) is shown in the sky shot")
-check(abs(C.kick_phase(C.CONTACT) - .45) < .02, f"kick swing is at the contact pose at contact ({C.kick_phase(C.CONTACT):.2f})")
 
 # 3. tactics: board and perspective shot read the same positions; nobody overlaps
 for t in (0.0, .8, 1.6, 2.59):
