@@ -101,7 +101,7 @@ SHOTS = [
         "N8": [(0, -4, 21), (3.6, -5, 17)],
         "LEO": [(0, -1, 21), (1.7, -0.6, 20.4), (2.3, -0.9, 21.4), (3.6, 1.5, 21.5)],   # lands, steps back round Dante
         "KAI": [(0, 0, 38.5), (3.6, 0, 37.5)],
-        "DANTE": [(0, 0, 21), (1.7, 0.4, 20.9), (3.6, 0.2, 20.0)],
+        "DANTE": [(0, 0, 21), (1.7, -0.1, 20.75), (3.6, 0.2, 20.0)],   # shoulder to shoulder with Leo at the header
         "N6": [(0, -1, 34), (3.6, -0.5, 27)],
         "N17": [(0, -4, 26), (3.6, -3, 19)]},
         ball=[(0, 0, 38.5, "KAI"), (0.3, 0, 38.5, "KAI"), (1.7, -0.5, 20.3, "LEO"), (3.6, 0, 5, "YOU")], air=[1]),
@@ -132,6 +132,33 @@ def dist(a, b):
     return math.hypot(a[0] - b[0], a[1] - b[1])
 
 
+# ------------------------------------------------------------------ contact between players
+HARD = 0.45          # centres closer than this = one body inside the other: never allowed
+CONTACT = {          # smallest centre distance per situation (m)
+    "move": 1.0,         # ordinary movement, opponents
+    "teammate": 0.8,     # moving next to a teammate
+    "marking": 0.7,      # defensive approach, pressing
+    "duel": 0.5,         # challenge for the ball
+    "shoulder": 0.45,    # shoulder to shoulder
+    "aerial": 0.45,      # jumping together for a high ball
+}
+TEAM = {"YOU": "G", "LEO": "G", "N3": "G", "N8": "G", "KAI": "P", "DANTE": "P", "N6": "P", "N17": "P"}
+SITUATIONS = [       # (shot, a, b, t0, t1, kind, why)
+    ("14", "N8", "N17", 1.0, 3.0, "marking", "#17 presses #8 from his left while #8 dribbles"),
+    ("16", "DANTE", "LEO", 0.0, 1.2, "marking", "both read Kai's long ball and fight for position under it"),
+    ("16", "DANTE", "LEO", 1.2, 2.1, "aerial", "Leo and Dante jump together for Kai's long ball"),
+    ("16", "DANTE", "LEO", 2.1, 2.6, "shoulder", "after landing they lean on each other, then separate"),
+]
+
+
+def situation(sid, a, b, t):
+    for s_, x, y, t0, t1, kind, _ in SITUATIONS:
+        if s_ == sid and {x, y} == {a, b} and t0 <= t <= t1:
+            return kind, CONTACT[kind]
+    kind = "teammate" if TEAM[a] == TEAM[b] else "move"
+    return kind, CONTACT[kind]
+
+
 def check():
     bad, n = [], 0
 
@@ -145,15 +172,24 @@ def check():
     for s in SHOTS:
         sid, P, B = s["id"], s["paths"], s["ball"]
         ok(set(P) == set(ALL), f"S{sid}: all eight players present")
-        # no two players inside each other: bodies ~0.5 m wide, a challenge still leaves 1 m between centres
-        for i in range(int(s["dur"] / .1) + 1):
-            tt = i * .1
+        # bodies never pass through each other; how close they may come depends on the football situation
+        prev_rel = {}
+        for i in range(int(round(s["dur"] / .1)) + 1):
+            tt = min(s["dur"], i * .1)
             pts = {p: at(P[p], tt) for p in P}
             names = sorted(pts)
             for a_ in range(len(names)):
                 for b_ in range(a_ + 1, len(names)):
-                    d_ = dist(pts[names[a_]], pts[names[b_]])
-                    ok(d_ >= 1.0, f"S{sid} {names[a_]}/{names[b_]}: {d_:.2f} m apart at {tt:.1f}")
+                    A, B_ = names[a_], names[b_]
+                    d_ = dist(pts[A], pts[B_])
+                    kind, lim = situation(sid, A, B_, tt)
+                    ok(d_ >= HARD, f"S{sid} {A}/{B_}: bodies overlap, {d_:.2f} m at {tt:.1f}")
+                    ok(d_ >= lim, f"S{sid} {A}/{B_}: {d_:.2f} m at {tt:.1f} < {lim} ({kind})")
+                    rel = (pts[B_][0] - pts[A][0], pts[B_][1] - pts[A][1])
+                    pr = prev_rel.get((A, B_))
+                    if pr and d_ < 1.0:              # their order flipped within 0.1 s while close: one ran through the other
+                        ok(pr[0] * rel[0] + pr[1] * rel[1] > 0, f"S{sid} {A}/{B_}: pass through each other at {tt:.1f}")
+                    prev_rel[(A, B_)] = rel
         for p, path in P.items():
             ok(path[0][0] == 0 and abs(path[-1][0] - s["dur"]) < 1e-9 or s["dur"] == 0, f"S{sid} {p}: path covers the shot")
             for (t0, *a), (t1, *b) in zip(path, path[1:]):

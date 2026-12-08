@@ -250,13 +250,23 @@ def speed(shot, name, t):
 
 def draw_actors(img, c, acts):
     """acts: (X, Z, sprite | 'ball', Y, h) sorted far -> near along the camera's view"""
-    for X, Z, sp, Y, h in sorted(acts, key=lambda a: -c.depth(a[1])):
+    for a in sorted(acts, key=lambda a: -c.depth(a[1])):
+        X, Z, sp, Y, h = a[:5]
         if c.depth(Z) < .6:
             continue
         if sp == "ball":
             if Y > .3:
                 ground_shadow(img, c, X, Z, .12)          # a ball in the air keeps its shadow on the grass
-            ball_at(img, c, X, Z, Y)
+            if len(a) > 5:                                # a rolling / flying ball: same place and size, turned
+                k = c.k(Z)
+                r = max(6, .16 * k)
+                sx, sy = c.p(X, Z)
+                from persp import shadow
+                shadow(img, sx, sy, r * 2.2 / (1 + Y * .6), r * .6, 70)
+                x, y = c.p(X, Z, Y)
+                draw_ball_spin(img, x, y + r, r / 6.5, a[5])
+            else:
+                ball_at(img, c, X, Z, Y)
         elif sp.size != (24, 39):                 # rotated sprite (dive, lying): keep its proportions
             ground_shadow(img, c, X, Z, .6)
             E.put(img, c, sp, X, Z, Y + (.15 if sp.width > sp.height * 1.4 else .45), h)   # lying flat / diving
@@ -660,6 +670,83 @@ def palm(sp):
     return out
 
 
+# ------------------------------------------------------------------ soft touch and a ball that rolls (EP18 layer)
+def touch_sprite(name, c, face, leg, k, run_phase, **kw):
+    """a dribbling touch, not a shot: the upper body keeps running (arms of 'run'), only the legs come from the
+    engine's kick, and only through a short arc around the vertical (phase .40 -> .62 instead of .25 -> .95).
+    k: 0 = foot arriving .. .5 = contact .. 1 = foot leaving."""
+    top = sprite(name, c, face, pose="run", phase=run_phase, **kw)
+    low = sprite(name, c, face, pose=leg, phase=lerp(.40, .62, k), **kw)
+    out = top.copy()
+    out.paste((0, 0, 0, 0), (0, 26, out.width, out.height))
+    out.alpha_composite(low.crop((0, 26, low.width, low.height)), (0, 26))
+    return out
+
+
+_PHI = (1 + 5 ** .5) / 2
+ICO = [(a, b, c_) for a, b, c_ in ((0, 1, _PHI), (0, -1, _PHI), (0, 1, -_PHI), (0, -1, -_PHI),
+                                    (1, _PHI, 0), (-1, _PHI, 0), (1, -_PHI, 0), (-1, -_PHI, 0),
+                                    (_PHI, 0, 1), (-_PHI, 0, 1), (_PHI, 0, -1), (-_PHI, 0, -1))]
+ICO = [tuple(v / math.sqrt(1 + _PHI ** 2) for v in p) for p in ICO]   # the 12 black pentagons of a football
+SPIN_RATE = .5          # stylised: half the true rolling rate, so 12 fps does not strobe (trajectory untouched)
+
+
+def _rot(axis, th):
+    x, y, z = axis
+    n = math.sqrt(x * x + y * y + z * z) or 1
+    x, y, z = x / n, y / n, z / n
+    cs, sn, C = math.cos(th), math.sin(th), 1 - math.cos(th)
+    return ((cs + x * x * C, x * y * C - z * sn, x * z * C + y * sn),
+            (y * x * C + z * sn, cs + y * y * C, y * z * C - x * sn),
+            (z * x * C - y * sn, z * y * C + x * sn, cs + z * z * C))
+
+
+def draw_ball_spin(img, cx, by, size, M):
+    """draw_ball of the engine (same outline, white, highlight, size) with its patches as real points on a sphere
+    turned by the rotation M (camera space: x right, y down, z toward the viewer)"""
+    r = size * 6.5
+    S = 4
+    n = int(r * 2 + 12)
+    lay = Image.new("RGBA", (n * S, n * S), (0, 0, 0, 0))
+    d = ImageDraw.Draw(lay)
+    cc = n * S / 2
+    R_ = r * S
+    d.ellipse([cc - R_ - 3 * S, cc - R_ - 3 * S, cc + R_ + 3 * S, cc + R_ + 3 * S], fill=OL)
+    d.ellipse([cc - R_, cc - R_, cc + R_, cc + R_], fill=(250, 250, 250))
+    for v in ICO:
+        w = [sum(M[i][j] * v[j] for j in range(3)) for i in range(3)]
+        if w[2] < -.15:
+            continue                                     # on the far side of the ball
+        rad = R_ * .27 * (.35 + .65 * max(0, w[2]))      # foreshortened toward the rim
+        d.regular_polygon((cc + w[0] * R_ * .95, cc + w[1] * R_ * .95, max(S, rad)), 5,
+                          rotation=math.degrees(math.atan2(w[1], w[0])), fill=(50, 50, 60))
+    d.ellipse([cc - R_ * 0.6, cc - R_ * 0.7, cc - R_ * 0.25, cc - R_ * 0.4], fill=(255, 255, 255))
+    mask = Image.new("L", lay.size, 0)
+    ImageDraw.Draw(mask).ellipse([cc - R_ - 3 * S, cc - R_ - 3 * S, cc + R_ + 3 * S, cc + R_ + 3 * S], fill=255)
+    lay.putalpha(Image.composite(lay.split()[3], Image.new("L", lay.size, 0), mask))
+    lay = lay.resize((n, n), Image.LANCZOS)
+    img.alpha_composite(lay, (int(cx - n / 2), int(by - n / 2 - r)))
+
+
+def spin(ballfn, t0, t, c, dt=.02):
+    """rotation of a ball that has travelled ballfn(t0..t) = (x, z, y): rolling angle = path length / radius,
+    axis = up x velocity (camera space). Purely visual: the path is read, never changed."""
+    L, prev = 0.0, ballfn(t0)
+    tt = t0
+    while tt < t - 1e-9:
+        tt = min(t, tt + dt)
+        cur = ballfn(tt)
+        L += math.dist(prev, cur)
+        prev = cur
+    a, b = ballfn(max(t0, t - .04)), ballfn(t)
+    vx, vz = b[0] - a[0], b[1] - a[1]
+    if math.hypot(vx, vz) < 1e-6:
+        vx, vz = 0.0, 1.0
+    s, away = screen_dir(c, 1), (1 if not c.down else -1)
+    vxc, vzc = s * vx, -away * vz                         # camera space, z toward the viewer
+    return _rot((-vzc, 0, vxc), SPIN_RATE * L / .11)
+
+
 # ------------------------------------------------------------------ dribbling: separate touches, the ball runs ahead
 def _path(shot, who):
     return next(x for x in P.SHOTS if x["id"] == shot)["paths"][who]
@@ -694,19 +781,19 @@ def dribble(shot, who, t, t0, t1, c, touch=.5, lead=.3):
     k = min(n - 1, max(0, int((t - t0) / dt)))
     ta = t0 + k * dt
     u = min(1.0, max(0.0, (t - ta) / dt))
-    e = 1 - (1 - u) ** 3                               # hard touch, then the grass slows it: up to ~1.2 m ahead
+    # leaves the foot at ~2x his speed, the grass slows it to ~0.45x before he reaches it: never stops, never flies
+    e = .45 * u + .55 * (1 - (1 - u) ** 3)
     (ax, az), (bx, bz) = foot(ta), foot(ta + dt)
     return lerp(ax, bx, e), lerp(az, bz, e), u
 
 
-def dribble_pose(u, leg="kick"):
-    """body at the touch: the striking leg swings in just before (u > .85) and follows through just after (u < .18);
-    between touches he simply runs. Returns sprite kwargs."""
-    if u > .85:
-        return dict(pose=leg, phase=lerp(.25, .55, (u - .85) / .15))
+def dribble_actor(name, c, face, u, leg, **kw):
+    """the dribbler's sprite: a soft touch around contact (u > .82 arriving, u < .18 leaving), running between"""
+    if u > .82:
+        return touch_sprite(name, c, face, leg, (u - .82) / .36, u, **kw)
     if u < .18:
-        return dict(pose=leg, phase=lerp(.55, .8, u / .18))
-    return dict(pose="run", phase=u)
+        return touch_sprite(name, c, face, leg, .5 + u / .36, u, **kw)
+    return sprite(name, c, face, pose="run", phase=u, **kw)
 
 
 # ------------------------------------------------------------------ scene shots: ONE function per shot, t = game time
@@ -797,24 +884,44 @@ def shot9b(t=1.8):
     return img, c
 
 
+def ball10(t, c):
+    bx, bz, _ = dribble("10", "DANTE", t, 0.0, 3.0, c)
+    return bx, bz, .11
+
+
 def shot10(t):
-    """S10: low camera at our goal along the pitch axis. Dante dribbles at us (separate touches, the ball runs ahead
-    of him between them); #3 stands side-on in the lane Dante -> #6, arms wide, head turned to #6 behind him."""
+    """S10: low camera at our goal along the pitch axis. Dante dribbles at us (separate soft touches, the ball rolls
+    ahead of him between them); #3 stands side-on in the lane Dante -> #6, arms wide, head turned to #6."""
     c = SCam(1.3, -1.0, 1.4, 620, f=1300)                    # longer lens: the three of them fill the frame
     img = world(c)
     ps, _ = pos("10", t)
     bx, bz, u = dribble("10", "DANTE", t, 0.0, 3.0, c)
     leg = "kickL" if c.p(bx, bz)[0] < c.p(*ps["DANTE"])[0] else "kick"     # the foot on the ball's side
-    over = {"N3": dict(pose="ready", face="up", look=1), "DANTE": dict(face="down", **dribble_pose(u, leg)),
+    over = {"N3": dict(pose="ready", face="up", look=1), "DANTE": dribble_actor("DANTE", c, "down", u, leg),
             "N6": dict(pose="run", face="down", look=look_at(c, ps["N6"], ps["DANTE"]))}
     acts = team("10", t, c, over=over, skip=("KAI", "YOU"), ball=False)
-    acts.append((bx, bz, "ball", .11, 0))
+    acts.append((bx, bz, "ball", .11, 0, spin(lambda tt: ball10(tt, c), 0.0, t, c)))
     draw_actors(img, c, acts)
     return img, c
 
 
+def ball14(t, c):
+    """S14 ball: Leo's pass (0.2-1.0), #8's dribble (1.0-2.85), set (2.85-3.0), the shot at Kai (3.0-3.8)"""
+    ps, b = pos("14", t)
+    if t < 1.0:
+        return b[0], b[1], .11
+    if t < 2.85:
+        bx, bz, _ = dribble("14", "N8", t, 1.0, 2.85, c)
+        return bx, bz, .11
+    if t < 3.0:
+        x8, z8 = ps["N8"]
+        return x8 + .32 * screen_dir(c, 1), z8 + .38, .11
+    k = min(1, (t - 3.0) / .8)
+    return b[0], b[1], lerp(.11, 1.0, k) + 1.4 * math.sin(math.pi * k)
+
+
 def shot14(t):
-    """S14, high broadcast camera: Leo passes to #8 (1.0), #8 dribbles with his head down (1.0-3.0) while Leo runs
+    """S14, high broadcast camera: Leo passes to #8 (1.0), #8 dribbles with his head down (1.0-2.85) while Leo runs
     free behind #17, then #8 shoots from 24 m straight at Kai (3.0 -> 3.8)."""
     c = SCam(-2.5, 9.0, 8.0, 300)
     img = world(c)
@@ -822,24 +929,19 @@ def shot14(t):
     ps, b = pos("14", t)
     over = {"LEO": dict(pose="run", mouth="open", look=1), "KAI": dict(pose="catch" if t >= 3.75 else "ready"),
             "N17": dict(pose="run", face="up"), "N6": dict(pose="run", face="down"), "DANTE": dict(pose="run", face="up")}
+    bx, bz, by = ball14(t, c)
     if t < 1.0:
-        by = .11
         over["N8"] = dict(pose="run")
     elif t < 2.85:
-        bx, bz, u = dribble("14", "N8", t, 1.0, 2.85, c)
-        b, by = (bx, bz), .11
-        over["N8"] = dribble_pose(u, "kickL" if c.p(bx, bz)[0] < c.p(*ps["N8"])[0] else "kick")
+        _, _, u = dribble("14", "N8", t, 1.0, 2.85, c)
+        over["N8"] = dribble_actor("N8", c, "up", u, "kickL" if c.p(bx, bz)[0] < c.p(*ps["N8"])[0] else "kick")
     elif t < 3.0:
-        x8, z8 = ps["N8"]
-        b, by = (x8 + .32 * screen_dir(c, 1), z8 + .38), .11          # set for the shot, outside his right foot
-        over["N8"] = dict(pose="kick", phase=lerp(.25, .6, (t - 2.85) / .15))
+        over["N8"] = dict(pose="kick", phase=lerp(.25, .6, (t - 2.85) / .15))          # a real shot: full swing
     else:
-        k = min(1, (t - 3.0) / .8)
-        by = lerp(.11, 1.0, k) + 1.4 * math.sin(math.pi * k)
         over["N8"] = dict(pose="kick", phase=lerp(.6, 1.0, min(1, (t - 3.0) / .2))) if t < 3.3 else dict(pose="stand")
     acts = team("14", t, c, ball=False, over=over)
     if t < 3.75:
-        acts.append((b[0], b[1], "ball", by, 0))
+        acts.append((bx, bz, "ball", by, 0, spin(lambda tt: ball14(tt, c), 0.0, t, c)))
     else:
         acts.append(held_ball(c, *ps["KAI"], "front"))
     draw_actors(img, c, acts)
@@ -858,6 +960,14 @@ def follow(fn, shot, who, z=2.2, dy=-60):
 def cam12(t):
     """high behind the shooter (heads stay below the goal); it slides right with the ball to the rebound"""
     return SCam(_seg([(0, -.5), (.55, .3), (1.15, 2.0)], t), 15.0, 3.6, 380, down=True, f=950)
+
+
+def ball12(t):
+    _, b = pos("12", t)
+    by = (_seg([(0, .11), (.55, .45)], t) if t < .55 else
+          lerp(.45, .11, (t - .55) / .6) + .7 * math.sin(math.pi * (t - .55) / .6) if t < 1.15 else
+          _seg([(1.15, .11), (1.6, .45)], t))
+    return b[0], b[1], by
 
 
 def shot12(t, c=None):
@@ -882,10 +992,7 @@ def shot12(t, c=None):
         acts.append((yx - .6 * min(1, (t - .25) / .3), yz, dive_sprite("YOU", c, "up", 1), lift - .2, 1.6))
     else:
         acts.append((yx - .6, yz, landed_sprite("YOU", c, "up", 1), 0, 1.6))
-    by = (_seg([(0, .11), (.55, .45)], t) if t < .55 else
-          lerp(.45, .11, (t - .55) / .6) + .7 * math.sin(math.pi * (t - .55) / .6) if t < 1.15 else
-          _seg([(1.15, .11), (1.6, .45)], t))
-    acts.append((b[0], b[1], "ball", by, 0))
+    acts.append((*ball12(t)[:2], "ball", ball12(t)[2], 0, spin(ball12, 0.0, t, c)))
     draw_actors(img, c, acts)
     goals(img, c, True)
     return img, c
