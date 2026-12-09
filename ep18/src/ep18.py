@@ -143,7 +143,8 @@ def s01(u, T):
     stamp("YOU SAID: TRUST WAS WORTH IT.", Y_, 1.0, 330, 34, rot=-3)
     x, y = c.p(yx, yz, .9)
     v = ez(u / .8)
-    return zcam(img, 1.0 + .12 * v, lerp(360, x, v), lerp(640, y, v))
+    drift = .1 * max(0, u - .8) / max(.1, T - .8)       # keeps moving after the catch
+    return zcam(img, 1.0 + .12 * v + drift, lerp(360, x, v), lerp(640, y, v))
 
 
 # ------------------------------------------------------------------ scene 2 · whose gloves
@@ -360,7 +361,20 @@ def s06(u, T):
         for n in hi:
             X, Y = Pt(*ps[n])
             d.ellipse([X - r, Y - r, X + r, Y + r], outline=Y_, width=3)
-    return img
+    d = ImageDraw.Draw(img)                             # "NOBODY KNOWS THEM": a "#N ?" tag pops beside each new face
+    for i, n in enumerate(("N3", "N8", "N6", "N17")):
+        k = clamp((u - 1.95 - i * .22) / .25)
+        if k <= 0:
+            continue
+        sc = k * (1 + .3 * math.sin(math.pi * k))
+        X, Y = Pt(*ps[n])
+        f = font(900, max(8, int(30 * sc)))
+        txt = "#" + n[1:] + " ?"
+        w = d.textlength(txt, font=f)
+        x0 = X + 34
+        d.rounded_rectangle([x0, Y - 22 * sc, x0 + w + 20 * sc, Y + 22 * sc], int(10 * sc) + 1, fill=W_, outline=OL, width=3)
+        d.text((x0 + 10 * sc, Y), txt, font=f, fill=OL, anchor="lm")
+    return zcam(img, 1.0 + .12 * ez(u / T), 360, 760)
 
 
 # ------------------------------------------------------------------ scene 7 · #17 shoots early, YOU catches
@@ -383,19 +397,23 @@ def ball7(g):
 
 def cam7(g):
     z = _seg([(0, 20), (.9, 24.5), (1.5, 24.5), (3.0, 18.5), (3.6, 16), (4.3, 3.5)], g)
-    x = _seg([(0, 0), (1.5, -1), (3.0, -4), (3.6, -4), (4.3, -1)], g)
+    x = _seg([(0, 0), (1.5, -1.5), (3.0, -6.2), (3.6, -6.2), (4.3, -1)], g)
     h = _seg([(0, 4.6), (3.6, 4.6), (4.3, 3.0)], g)
     return SCam(x, z - 9.5, h, int(_seg([(0, 320), (3.6, 320), (4.3, 380)], g)), f=950)
 
 
+W7 = [(0, .1), (.8, 1.3), (2.0, 3.45), (2.3, 3.75), (2.75, 4.3), (3.25, 4.4), (4.6, 4.6)]   # game time on the voice:
+# "SEVENTEEN SHOOTS" = #17's strike, "YOU CATCH IT" = the ball in the gloves (cut to behind the goal at 2.75)
+
+
 def s07(u, T):
-    g = min(4.6, u)
+    g = _seg(W7, u)
     clock("1'  0–0")
-    if g >= 4.3:
+    if u >= 2.75:
         img, c = F.shot7(g)
         yx, yz = pos("7", g)[0]["YOU"]
         x, y = c.p(yx, yz, .9)
-        return zcam(img, 1.0 + .5 * ez((u - 4.3) / .3), x, y)
+        return zcam(img, 1.0 + .5 * ez((u - 3.3) / .4), x, y)
     c = cam7(g)
     img = world(c)
     goals(img, c, False)
@@ -574,16 +592,19 @@ def s12(u, T):
 
 
 # ------------------------------------------------------------------ scene 13 · reactions
+A13 = 2.65
+
+
 def s13(u, T):
     clock("3'  0–1")
-    a = SPL[13][1]                                      # Dante's line starts here
+    a = A13                                             # Leo's look gets a full beat (1.8-2.65), then Dante walks
     if u < 1.25:
         img = blur_bg(SCam(-3, 14, 1.4, 600, down=True), 5)
         ep6.face_closeup(img, N.new_B(mouth=mouth(u, talking(13, S0[13] + u)), look=0), 34, 360, 1500, brows="angry")
         E.bars()
         return zcam(img, 1.0 + .03 * u, 360, 900)
-    if u < 1.95:                                        # YOU gets up, silent
-        v = u - 1.25
+    if u < 1.8:                                         # YOU gets up, silent
+        v = (u - 1.25) * .7 / .55
         c = SCam(1.6, 5.5, 1.2, 600, down=True, f=1300)
         img = world(c)
         goals(img, c, False)
@@ -598,12 +619,12 @@ def s13(u, T):
         goals(img, c, True)
         return zcam(img, 1.2, *c.p(.6, .4, .6))
     if u < a:                                           # Leo looks at #8, then at YOU, twice
-        v = u - 1.95
+        v = u - 1.8
         img = blur_bg(SCam(4.5, 12, 1.4, 600, down=True), 5)
-        lk = [-1, 1, -1, 1][min(3, int(v / max(.15, (a - 1.95) / 4)))]
+        lk = [-1, 1, -1, 1][min(3, int(v / ((a - 1.8) / 4)))]
         ep6.face_closeup(img, leo(look=lk, mouth="flat", gloves=False), 34, 360, 1500, brows="worried")
         E.bars()
-        return img
+        return zcam(img, 1.0 + .04 * v, 360, 900)
     # Dante walks past YOU toward the centre without stopping: from the pitch, YOU small in his goal behind him
     v = (u - a) / max(.5, T - a)
     c = SCam(0.6, 15.0, 1.5, 520, down=True, f=1000)
@@ -618,19 +639,24 @@ def s13(u, T):
 
 
 # ------------------------------------------------------------------ scene 14 · #8 doesn't see Leo
+def W14(T):
+    return [(0, 0), (2.4, 3.0), (3.15, 3.75), (T, 4.4)]
+
+
 def s14(u, T):
     clock("5'  0–1")
-    g = min(4.4, u * 4.4 / (T - .25))
-    img, c = F.shot14(g)
+    g = _seg(W14(T), u)                                 # "LEO IS OPEN" wide, "DOESN'T SEE" = the strike,
+    img, c = F.shot14(g)                                            # "KAI CATCHES" = the ball in Kai's gloves
     bx, bz, _ = F.ball14(g, c)
     x, y = c.p(bx, bz)
-    wide = ez((g - 2.2) / .25) * (1 - ez((g - 3.1) / .3))
-    if g > 3.0:                                         # the shot: follow it up to Kai
+    wide = ez((u - 1.25) / .25) * (1 - ez((u - 2.0) / .3))
+    k = 0.0
+    if g > 3.0:                                         # the shot: follow it up to Kai, pushing in on the catch
         kx, ky = c.p(-.5, 38.5)
         k = ez((g - 3.0) / .8)
         x, y = lerp(x, kx, k), lerp(y, ky, k)
     lx, ly = c.p(*pos("14", g)[0]["LEO"])
-    return zcam(img, lerp(1.4, 1.08, wide), lerp(x, (x + lx) / 2, wide), lerp(y, (y + ly) / 2, wide) + 40)
+    return zcam(img, lerp(1.4, 1.08, wide) + .6 * k, lerp(x, (x + lx) / 2, wide), lerp(y, (y + ly) / 2, wide) + 40)
 
 
 # ------------------------------------------------------------------ scene 15 · Kai's plan
@@ -653,7 +679,10 @@ def s15(u, T):
         pair = ("DANTE", "LEO") if u < b2 else ("N17", "N8")
         mx = (ps[pair[0]][0] + ps[pair[1]][0]) / 2
         mz = (ps[pair[0]][1] + ps[pair[1]][1]) / 2
-        c = SCam(mx + .5, mz - 10.0, 4.2, 380, f=1100)                # from behind our line: the pair he names
+        if pair[0] == "DANTE":                                         # wide apart: higher and wider, #8 stays low
+            c = SCam(mx, mz - 11.0, 7.0, 330, f=900)
+        else:
+            c = SCam(mx + .5, mz - 10.0, 4.2, 380, f=1100)            # from behind our line: the pair he names
         img = world(c)
         goals(img, c, False)
         over = {n: dict(face="up" if n in F.GREEN else "down") for n in ps}
@@ -661,7 +690,7 @@ def s15(u, T):
         acts = team("15", g, c, over=over, ball=True, skip=("YOU", "N3"))
         draw_actors(img, c, acts)
         x, y = c.p(mx, mz, .8)
-        return zcam(img, 1.25, x, y)
+        return zcam(img, 1.25 if pair[0] != "DANTE" else 1.1, x, y)
     # "#6: AND IF THEY DO?" over Kai's shoulder
     c = SCam(-.6, 41.8, 1.8, 470, down=True, f=1100)
     img = world(c)
@@ -679,7 +708,7 @@ def s15(u, T):
 def ball16(g):
     ps, _ = pos("16", 1.7)
     lx, lz = ps["LEO"]
-    hx, hz, hy = lx + .15, lz + .55, 2.25               # the header point (as in the approved f21)
+    hx, hz, hy = lx - .05, lz - .05, 2.3                # the header point: on top of LEO's head (he jumps higher)
     if g < .3:
         return 0.0, 38.2, 1.0
     if g < 1.7:
@@ -716,11 +745,11 @@ def s16(u, T):
     lift = math.sin(math.pi * clamp((g - 1.45) / .4))
     if 1.3 <= u < 1.85:                                 # 0.5 s closer on the header
         c = SCam(-0.1, 13.5, 3.0, 430, f=1150)
-        over.update({"LEO": dict(pose="ready", face="up", mouth="open"), "DANTE": dict(pose="ready", face="up")})
+        over.update({"LEO": dict(pose="ready", face="up", mouth="open"), "DANTE": dict(pose="ready", face="down")})
         img = world(c)
         ps, _ = pos("16", g)
         acts = team("16", g, c, ball=False, over=over)
-        acts = [(x, z, sp, (.55 * lift if (x, z) == ps["LEO"] else .25 * lift if (x, z) == ps["DANTE"] else Y), h)
+        acts = [(x, z, sp, (.6 * lift if (x, z) == ps["LEO"] else .15 * lift if (x, z) == ps["DANTE"] else Y), h)
                 for x, z, sp, Y, h in acts]
         bx, bz, by = ball16(g)
         acts.append((bx, bz, "ball", by, 0))

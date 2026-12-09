@@ -172,11 +172,19 @@ for j in range(8):
     put(fx, s0 + .15 + j * .18, click(), .5)
 wk = [w for w in E.WORDS[6] if w[0].lower().startswith("knows")][0][1]
 put(fx, wk, whistle(.55), .9)
+def inv(W, g):
+    for (u0, g0), (u1, g1) in zip(W, W[1:]):
+        if g0 <= g <= g1:
+            return u0 + (u1 - u0) * (g - g0) / max(1e-6, g1 - g0)
+    return W[-1][0]
+
+
 # s07: Dante's roll back, #6's long ball, #17's early shot, YOU's catch
 s0, T = S["s07"]
-put(fx, s0 + .3, touch(), .7); put(fx, s0 + 1.45, kick(), .8); put(fx, s0 + 1.5, whoosh(.6), .4)
-put(fx, s0 + 3.05, touch(), .6); put(fx, s0 + 3.6, kick(), 1.0); put(fx, s0 + 3.62, whoosh(.5), .5)
-put(fx, s0 + 4.4, catch(), 1.1)
+w7 = lambda g: s0 + inv(E.W7, g)
+put(fx, w7(.3), touch(), .7); put(fx, w7(1.45), kick(), .8); put(fx, w7(1.5), whoosh(.6), .4)
+put(fx, w7(3.05), touch(), .6); put(fx, w7(3.6), kick(), 1.0); put(fx, w7(3.62), whoosh(.5), .5)
+put(fx, w7(4.4), catch(), 1.1)
 # s08: breathing (soft noise swells) while YOU chooses
 s0, T = S["s08"]
 for k in range(int(T / .9)):
@@ -212,16 +220,17 @@ put(fx, s0 + u12(1.72), noise(.5, .25, 1200), .9); put(fx, s0 + u12(1.75), boom(
 put(fx, s0 + u12(1.8), crowd(1.5) * np.linspace(1, 0, int(1.5 * SR)) ** 1.5, .35)
 # s13: Dante's steps past YOU
 s0, T = S["s13"]
-a = E.SPL[13][1]
+a = E.A13
+put(fx, s0 + 1.25, thud(), .5)                          # YOU gets up
 for k in range(int((T - a) / .4)):
     put(fx, s0 + a + k * .4, step(), .55)
 # s14: Leo's pass, #8's touches, the shot, Kai's catch
 s0, T = S["s14"]
-r = (T - .25) / 4.4
-put(fx, s0 + .2 * r, touch(), .7)
+w14 = lambda g: s0 + inv(E.W14(T), g)
+put(fx, w14(.2), touch(), .7)
 for k in range(4):
-    put(fx, s0 + (1.0 + k * 1.85 / 4) * r, touch(), .55)
-put(fx, s0 + 3.0 * r, kick(), 1.0); put(fx, s0 + 3.02 * r, whoosh(.5), .5); put(fx, s0 + 3.8 * r, catch(), 1.0)
+    put(fx, w14(1.0 + k * 1.85 / 4), touch(), .55)
+put(fx, w14(3.0), kick(), 1.0); put(fx, w14(3.02), whoosh(.5), .5); put(fx, w14(3.75), catch(), 1.0)
 # s15: quiet; Kai claps his gloves once
 put(fx, at("s15", .25), catch(), .7)
 # s16: Kai's punt, the header, bounces, YOU's hands
