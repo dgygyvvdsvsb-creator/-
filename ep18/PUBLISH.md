@@ -50,3 +50,5 @@ Cover text: `WHO IS #3?`
 - Published 2026-12-09 ~09:15 Berlin with the creator's "да, публикуй на 22:00" (revision `0a521cb7-d6552d1e`):
   YouTube uploaded https://www.youtube.com/watch?v=H-nGHjpCAd0 , not publicly visible yet (private until 22:00 Berlin);
   TikTok scheduled in vidIQ for 2026-12-09 21:00 UTC (22:00 Berlin). After it goes out: pin the comment, set the cover.
+
+- Published 2026-12-09 21:00 UTC: YouTube https://www.youtube.com/watch?v=H-nGHjpCAd0 (public, publishedAt 21:00:27Z) · TikTok https://www.tiktok.com/@keeperzerro/video/7717412342018936097 (vidIQ: completed).
