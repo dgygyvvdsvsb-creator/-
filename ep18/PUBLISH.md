@@ -33,3 +33,13 @@ EP. 18 ⚽ Two new faces. Nobody passes to #3… Top comment decides EP. 19 👇
 ```
 Pinned comment: `1️⃣ LONG TO LEO again  /  2️⃣ SHORT TO #3 — vote before EP. 19 👇`
 Cover text: `WHO IS #3?`
+
+## Prepared 2026-12-09
+- Final cut v5 (74.8 s, −16 LUFS): `out/EP18_TikTok.mp4` (+ FOLLOW), `out/EP18_YouTube_Shorts.mp4` (SUBSCRIBE).
+- QA: 3 rounds by an independent checker; all CRITICAL/MAJOR fixed (header on Leo, #17's shot + catch on the voice,
+  #8's shot + Kai's catch, Leo's look beat, Dante–Leo pair shot, line-up tags, vote UI above TikTok's overlay,
+  Dante under the long ball, clipped centre-circle edge).
+- vidIQ upload (YouTube file): `113c5f6d-c25b-4da3-8b34-2c76ea1062e6`.
+- Draft post `410e9a64-c843-4d3c-a684-389f6c3e6854` (revision `8cc24848`): YouTube @keeperzerro, public, category 17,
+  planned 22:00 Berlin 2026-12-09. Not published yet: waiting for the creator's yes on the draft.
+- TikTok: upload `out/EP18_TikTok.mp4` by hand (as EP17) with the caption, pinned comment and cover above.
