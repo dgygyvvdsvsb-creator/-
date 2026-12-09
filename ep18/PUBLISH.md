@@ -47,3 +47,6 @@ Cover text: `WHO IS #3?`
   Caption has #Bundesliga in place of #series (creator's request):
   `EP. 18 ⚽ Two new faces. Nobody passes to #3… Top comment decides EP. 19 👇 #fromzerotolegend #football #pixelart #animation #storytime #Bundesliga #youdecide #footballstory`
   Draft revision with both destinations: `0a521cb7-d6552d1e`. Pinned comment and cover are set by hand after posting.
+- Published 2026-12-09 ~09:15 Berlin with the creator's "да, публикуй на 22:00" (revision `0a521cb7-d6552d1e`):
+  YouTube uploaded https://www.youtube.com/watch?v=H-nGHjpCAd0 , not publicly visible yet (private until 22:00 Berlin);
+  TikTok scheduled in vidIQ for 2026-12-09 21:00 UTC (22:00 Berlin). After it goes out: pin the comment, set the cover.
