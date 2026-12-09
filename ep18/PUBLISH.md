@@ -42,4 +42,8 @@ Cover text: `WHO IS #3?`
 - vidIQ upload (YouTube file): `113c5f6d-c25b-4da3-8b34-2c76ea1062e6`.
 - Draft post `410e9a64-c843-4d3c-a684-389f6c3e6854` (revision `d4ded437`; time re-set after it read back empty): YouTube @keeperzerro, public, category 17,
   planned 22:00 Berlin 2026-12-09. Not published yet: waiting for the creator's yes on the draft.
-- TikTok: upload `out/EP18_TikTok.mp4` by hand (as EP17) with the caption, pinned comment and cover above.
+- TikTok via vidIQ this time (creator's request): upload `9c567a91-aff7-4886-a72e-66a31efc2d84`, same draft,
+  public, comments on, music confirmation accepted by the creator, 22:00 Berlin (21:00 UTC).
+  Caption has #Bundesliga in place of #series (creator's request):
+  `EP. 18 ⚽ Two new faces. Nobody passes to #3… Top comment decides EP. 19 👇 #fromzerotolegend #football #pixelart #animation #storytime #Bundesliga #youdecide #footballstory`
+  Draft revision with both destinations: `0a521cb7-d6552d1e`. Pinned comment and cover are set by hand after posting.
