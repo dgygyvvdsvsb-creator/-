@@ -486,7 +486,7 @@ def s09(u, T):
         return img
     v = (u - ins) / (T - ins)
     img, c = shot9b(lerp(1.15, 1.98, v))
-    return img
+    return zcam(img, 1.15, 420, 700)                    # the low camera clips the centre circle at the left edge: crop it
 
 
 # ------------------------------------------------------------------ scene 10 · Dante goes himself
@@ -830,7 +830,7 @@ def s18(u, T):
         img = E.dim(img, .35 * ez(u / .3))
         ps, _ = pos("17", 3.2)
         hand = (.33, 5.0, 1.38)
-        lp = arc(hand, (ps["LEO"][0], ps["LEO"][1], .2), apex=3.0, n=40)
+        lp = arc(hand, (ps["LEO"][0], ps["LEO"][1], .2), apex=2.6, n=40)
         p1 = ez((u - .25) / .6)
         if p1 > .05:
             pretty_arc(img, c, lp[:max(2, int(len(lp) * p1))], col=(120, 220, 140))
