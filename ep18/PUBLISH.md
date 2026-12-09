@@ -40,6 +40,6 @@ Cover text: `WHO IS #3?`
   #8's shot + Kai's catch, Leo's look beat, Dante–Leo pair shot, line-up tags, vote UI above TikTok's overlay,
   Dante under the long ball, clipped centre-circle edge).
 - vidIQ upload (YouTube file): `113c5f6d-c25b-4da3-8b34-2c76ea1062e6`.
-- Draft post `410e9a64-c843-4d3c-a684-389f6c3e6854` (revision `8cc24848`): YouTube @keeperzerro, public, category 17,
+- Draft post `410e9a64-c843-4d3c-a684-389f6c3e6854` (revision `d4ded437`; time re-set after it read back empty): YouTube @keeperzerro, public, category 17,
   planned 22:00 Berlin 2026-12-09. Not published yet: waiting for the creator's yes on the draft.
 - TikTok: upload `out/EP18_TikTok.mp4` by hand (as EP17) with the caption, pinned comment and cover above.
