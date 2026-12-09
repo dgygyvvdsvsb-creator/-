@@ -231,8 +231,9 @@ for key, hsh in H.items():
 check(same == len(H), f"hero unchanged: {same}/{len(H)} hero frames pixel-identical to before this change")
 changed = subprocess.run(["git", "-C", REPO, "diff", "--name-only", "d2d23c5", "--"], capture_output=True, text=True).stdout.split()
 changed += subprocess.run(["git", "-C", REPO, "ls-files", "--others", "--exclude-standard"], capture_output=True, text=True).stdout.split()
-outside = [f for f in changed if not (f.startswith("ep18/") or f == "ep6/src/life.py" or f == "CINEMA_GUIDE.md")]
-check(not outside, "only ep18/, the new ep6/src/life.py and the guide changed (hero code cine.py and EP01-EP17 untouched)" + (f": {outside}" if outside else ""))
+outside = [f for f in changed if not (f.startswith("ep18/") or f.startswith("fbs/") or f in
+                                      ("ep6/src/life.py", "CINEMA_GUIDE.md", "FOOTBALL_BEHAVIOR_SYSTEM.md"))]
+check(not outside, "only ep18/, the new fbs/ package, ep6/src/life.py and the guides changed (hero code cine.py and EP01-EP17 untouched)" + (f": {outside}" if outside else ""))
 users = subprocess.run(["grep", "-rl", "--include=*.py", "-e", "from life import", "-e", "import life", REPO], capture_output=True, text=True).stdout.split()
 check(all("/ep18/" in u for u in users), "no episode EP01-EP17 imports the new layer")
 # each supporting character, built from his own sprite parts, is still his sprite
