@@ -139,6 +139,25 @@ class Ball:
         self._touch(t0, who, part, label)
         self._push(Seg(t0, t1, "carry", fn, who, part, label), fn(t1), (0.0, 0.0, 0.0))
 
+    def dribble(self, track, t0, t1, who, every=0.45, lead=0.45, part="foot"):
+        """dribbling as SEPARATE touches: at each touch the ball is pushed ahead of the runner to where he will be
+        at the next touch plus `lead` metres along his run; it rolls there and slows down; he catches it up.
+        every: seconds between touches (0.25–0.9 running, 0.35–1.3 walking: see checks.check_dribble).
+        Returns the touch times."""
+        times, t = [], t0
+        while t < t1 - 1e-6:
+            times.append(t)
+            t = min(t1, t + every)
+        times.append(t1)
+        for a, b in zip(times, times[1:]):
+            px, pz = track.at(b)
+            vx, vz = track.vel(b)
+            v = math.hypot(vx, vz)
+            ux, uz = (vx / v, vz / v) if v > .2 else (0.0, 0.0)
+            self.roll(a, (px + ux * lead, pz + uz * lead), b - a, who=who, part=part, arrive=0.45, label="dribble touch")
+        self.owner = who
+        return times[:-1]
+
     # ------------------------------------------------------------------ reading
     def at(self, t):
         for s in self.segs:

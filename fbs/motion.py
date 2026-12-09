@@ -65,14 +65,25 @@ class Track:
     The curve passes through every waypoint at its time; the velocity is continuous (cubic Hermite, monotone
     Fritsch–Butland tangents: no overshoot; zero tangent at the ends and at holds)."""
 
-    def __init__(self, waypoints, name=""):
+    def __init__(self, waypoints, name="", ends="stop", v_in=None, v_out=None):
+        """ends: "stop" (default) — he stands at the first and last waypoint; "carry" — he is already moving: the
+        end velocity continues the neighbouring segment (a scene cut in the middle of a run). v_in / v_out (m/s,
+        (vx, vz)) set the end velocities exactly, e.g. from the previous scene's Track, so a cut never jolts him."""
         self.name = name
         self.w = [(float(t), float(x), float(z)) for t, x, z in waypoints]
         n = len(self.w)
         self.m = []
         for i in range(n):
             if i == 0 or i == n - 1:
-                self.m.append((0.0, 0.0))
+                given = v_in if i == 0 else v_out
+                if given is not None:
+                    self.m.append((float(given[0]), float(given[1])))
+                elif ends == "carry" and n > 1:
+                    (ta, xa, za), (tb, xb, zb) = (self.w[0], self.w[1]) if i == 0 else (self.w[-2], self.w[-1])
+                    still = math.dist((xa, za), (xb, zb)) < HOLD_EPS
+                    self.m.append((0.0, 0.0) if still else ((xb - xa) / (tb - ta), (zb - za) / (tb - ta)))
+                else:
+                    self.m.append((0.0, 0.0))
                 continue
             (ta, xa, za), (tb, xb, zb), (tc, xc, zc) = self.w[i - 1], self.w[i], self.w[i + 1]
             if math.dist((xa, za), (xb, zb)) < HOLD_EPS or math.dist((xb, zb), (xc, zc)) < HOLD_EPS:
@@ -88,10 +99,14 @@ class Track:
 
     def at(self, t):
         w = self.w
-        if len(w) == 1 or t <= w[0][0]:
+        if len(w) == 1:
             return w[0][1], w[0][2]
+        if t <= w[0][0]:                    # before / after the path he keeps his end velocity (0 for "stop" ends),
+            u = t - w[0][0]                 # so speeds and accelerations measured at a scene cut stay real
+            return w[0][1] + self.m[0][0] * u, w[0][2] + self.m[0][1] * u
         if t >= w[-1][0]:
-            return w[-1][1], w[-1][2]
+            u = t - w[-1][0]
+            return w[-1][1] + self.m[-1][0] * u, w[-1][2] + self.m[-1][1] * u
         for i in range(len(w) - 1):
             t0, x0, z0 = w[i]
             t1, x1, z1 = w[i + 1]

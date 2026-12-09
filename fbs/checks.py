@@ -84,6 +84,56 @@ def check_ball(ball, t0, t1, fps=motion.FPS, vmax=32.0):
     return out
 
 
+def check_kick_direction(ball, tracks, facing=None, max_angle=100.0):
+    """a pass or a shot leaves the foot roughly where the body faces (± max_angle°). A ball sent backwards from
+    the foot is a back-heel: label the touch 'backheel' (and draw it) or turn the player. Heads, chests and hands
+    are free (deflections)."""
+    out, facing = [], facing or {}
+    for t, who, part, label in ball.touches:
+        if part not in ("foot", "instep") or who not in tracks or "backheel" in (label or "") \
+                or label in ("control", "held", "dribble touch"):
+            continue
+        vx, vz, _ = ball.vel(t + 0.05)
+        if math.hypot(vx, vz) < 1.0:
+            continue
+        f = _facing(tracks[who], t, facing.get(who))
+        d = abs((math.degrees(math.atan2(vx, vz)) - f + 180) % 360 - 180)
+        if d > max_angle:
+            out.append(Issue("MAJOR", "kick_direction", f"{label}: the ball leaves {who}'s foot {d:.0f}° away from where "
+                                                        f"he faces (a back-heel?)", t))
+    return out
+
+
+def check_ball_through(ball, tracks, t0, t1, fps=motion.FPS, radius=0.28, grace=0.15):
+    """a ball low enough to hit legs (y < 0.9 m) never passes through a player who is not touching it: within
+    `radius` m of his centre, except the last toucher for `grace` s after his touch and the next one as it arrives."""
+    out = []
+    touches = sorted(ball.touches)
+    for i in range(int((t1 - t0) * fps) + 1):
+        t = t0 + i / fps
+        x, z, y = ball.at(t)
+        if y > 0.9:
+            continue
+        last = max((tt for tt in touches if tt[0] <= t), default=None)
+        nxt = min((tt for tt in touches if tt[0] > t), default=None)
+        for n, tr in tracks.items():
+            if last and n == last[1] and t - last[0] < grace:
+                continue
+            if nxt and n == nxt[1] and nxt[0] - t < grace:
+                continue
+            if last and n == last[1] and last[3] in ("control", "dribble touch", "held"):
+                continue                                   # the ball is at his own feet / in his hands
+            if math.dist((x, z), tr.at(t)) < radius:
+                out.append(Issue("MAJOR", "through_body", f"the ball ({y:.2f} m high) goes through {n}", t))
+    seen, res = set(), []
+    for iss in out:
+        k = (iss.msg.split(" goes through ")[1], round(iss.t))
+        if k not in seen:
+            seen.add(k)
+            res.append(iss)
+    return res
+
+
 # ------------------------------------------------------------------ 3. dribble: separate touches, never glued
 def check_dribble(ball_fn, track, t0, t1, touch_times, facing=None, fps=motion.FPS):
     """ball_fn(t) -> (x, z, y): the dribbled ball; touch_times: when his foot meets it.

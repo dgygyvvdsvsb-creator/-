@@ -46,6 +46,15 @@ def _():
         assert math.dist(a, b) < 0.1, (t, a, b)
 
 
+@case("track: ends='carry' keeps him running through a scene cut; v_in/v_out match two scenes exactly")
+def _():
+    a = Track([(0, 0, 0), (1, 0, 5)], "A", ends="carry")
+    assert abs(a.state(0.02)["speed"] - 5) < .2 and abs(a.state(.98)["speed"] - 5) < .2
+    b = Track([(1, 0, 5), (2, 0, 9)], "A", v_in=a.vel(.98), ends="carry")
+    assert math.dist(a.vel(.98), b.vel(1.02)) < .3
+    assert Track([(0, 0, 0), (1, 0, 5)]).state(0.0)["speed"] < .1            # default unchanged: starts at rest
+
+
 @case("track: a hold is a real stop, he starts again from rest")
 def _():
     tr = Track([(0, 0, 0), (1, 0, 4), (2, 0, 4), (3, 0, 8)])
