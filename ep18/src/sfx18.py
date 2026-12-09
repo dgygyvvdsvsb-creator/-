@@ -191,9 +191,9 @@ for k in range(int(T / .9)):
     put(fx, s0 + .2 + k * .9, whoosh(.45), .18)
 # s09: the punt out of the hands (slow), the ball's whistle, Dante's chest
 s0, T = S["s09"]
-ins = T - .7
-put(fx, s0 + .5 * ins / 1.64, kick(), 1.0); put(fx, s0 + .5 * ins / 1.64 + .05, whoosh(1.2), .5)
-put(fx, s0 + ins + (1.8 - 1.68) / .3 * .7, thud(), 1.1)
+ins = E.INS9
+put(fx, s0 + .5 * ins / .75, kick(), 1.0); put(fx, s0 + .5 * ins / .75 + .05, whoosh(1.2), .5)
+put(fx, s0 + ins + (1.8 - 1.15) / .83 * (T - ins), thud(), 1.1)
 # s10: Dante's touches, the strike
 s0, T = S["s10"]
 ts = T - .5

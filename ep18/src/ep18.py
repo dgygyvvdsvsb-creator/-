@@ -462,7 +462,7 @@ def shot9b(t):
     goals(img, c, False)
     ps, _ = pos("9", min(t, 1.8))
     dx, dz = ps["DANTE"]
-    acts = team("9", min(t, 1.8), c, ball=False, skip=("YOU", "N3", "N8"),
+    acts = team("9", min(t, 1.8), c, ball=False, skip=("YOU", "N3", "N8", "N6"),   # N6 stands at the camera
                 over={"DANTE": dict(pose="ready", face="down", mouth="flat", look=0),
                       "LEO": dict(pose="run", face="up"), "KAI": dict(pose="stand", face="down")})
     if t < 1.8:
@@ -475,14 +475,17 @@ def shot9b(t):
     return img, c
 
 
+INS9 = 1.1
+
+
 def s09(u, T):
     clock("2'  0–0")
-    ins = T - .7
+    ins = INS9                                          # the punt until the ball leaves the frame, then Dante under it
     if u < ins:
-        img, c = F.shot9(1.64 * u / ins)
+        img, c = F.shot9(.75 * u / ins)
         return img
-    v = (u - ins) / .7
-    img, c = shot9b(lerp(1.68, 1.98, v))
+    v = (u - ins) / (T - ins)
+    img, c = shot9b(lerp(1.15, 1.98, v))
     return img
 
 
@@ -743,7 +746,7 @@ def s16(u, T):
     over = {"KAI": dict(pose="hold") if g < .3 else (dict(pose="kick", phase=_seg([(.3, .3), (.55, 1.0)], g)) if g < .6 else dict(pose="stand")),
             "YOU": dict(pose="hold" if holding else "ready", face="up")}
     lift = math.sin(math.pi * clamp((g - 1.45) / .4))
-    if 1.3 <= u < 1.85:                                 # 0.5 s closer on the header
+    if 1.3 <= u < 2.2:                                  # 0.75 s closer on the header, until the ball leaves Leo
         c = SCam(-0.1, 13.5, 3.0, 430, f=1150)
         over.update({"LEO": dict(pose="ready", face="up", mouth="open"), "DANTE": dict(pose="ready", face="down")})
         img = world(c)
@@ -790,7 +793,7 @@ def s17(u, T):
 
 
 # ------------------------------------------------------------------ scene 18 · the vote + end card
-CV = SCam(0.6, 1.0, 3.2, 300, f=800)
+CV = SCam(0.6, 1.0, 3.2, 200, f=800)     # horizon raised: the hero stays above the comment box
 
 
 def vote_cards(im, k1, k2):
@@ -799,24 +802,25 @@ def vote_cards(im, k1, k2):
                                                       ("2", "SHORT TO #3", "+ HE'S FREE", "− NOBODY KNOWS HIS FIRST TOUCH", Y_, k2))):
         if k <= .02:
             continue
-        y = 1010 + i * 132 + int(60 * (1 - min(1, k)))
-        d.rounded_rectangle([40, y, 680, y + 120], 18, fill=NAVY, outline=col, width=6)
-        d.ellipse([60, y + 20, 140, y + 100], fill=col, outline=OL, width=4)
-        d.text((100, y + 60), n, font=font(900, 44), fill=OL, anchor="mm")
-        d.text((165, y + 28), t1, font=font(900, 34), fill=col, anchor="lm")
-        d.text((165, y + 66), plus, font=font(800, 22), fill=W_, anchor="lm")
-        d.text((165, y + 95), minus, font=font(800, 22), fill=(240, 150, 150), anchor="lm")
+        y = 884 + i * 104 + int(60 * (1 - min(1, k)))           # everything ends above y 1085 (TikTok's own UI below)
+        d.rounded_rectangle([40, y, 680, y + 94], 16, fill=NAVY, outline=col, width=5)
+        d.ellipse([58, y + 15, 122, y + 79], fill=col, outline=OL, width=4)
+        d.text((90, y + 47), n, font=font(900, 38), fill=OL, anchor="mm")
+        d.text((140, y + 22), t1, font=font(900, 30), fill=col, anchor="lm")
+        d.text((140, y + 52), plus, font=font(800, 20), fill=W_, anchor="lm")
+        d.text((140, y + 75), minus, font=font(800, 20), fill=(240, 150, 150), anchor="lm")
 
 
 def comment_box(im, text, cursor):
     d = ImageDraw.Draw(im)
-    d.rounded_rectangle([60, 880, 660, 960], 36, fill=(250, 250, 252), outline=OL, width=4)
-    d.text((100, 920), "Add comment…" if not text else text, font=font(800, 30), fill=(150, 150, 160) if not text else OL, anchor="lm")
+    Y = -90                                                         # moved up with the cards
+    d.rounded_rectangle([60, 880 + Y, 660, 960 + Y], 36, fill=(250, 250, 252), outline=OL, width=4)
+    d.text((100, 920 + Y), "Add comment…" if not text else text, font=font(800, 30), fill=(150, 150, 160) if not text else OL, anchor="lm")
     if cursor and text:
         w = d.textlength(text, font=font(800, 30))
-        d.rectangle([104 + w, 902, 108 + w, 938], fill=OL)
-    d.ellipse([590, 892, 646, 948], fill=(234, 46, 72))
-    d.polygon([(608, 908), (608, 932), (630, 920)], fill=W_)
+        d.rectangle([104 + w, 902 + Y, 108 + w, 938 + Y], fill=OL)
+    d.ellipse([590, 892 + Y, 646, 948 + Y], fill=(234, 46, 72))
+    d.polygon([(608, 908 + Y), (608, 932 + Y), (630, 920 + Y)], fill=W_)
 
 
 def s18(u, T):
@@ -826,7 +830,7 @@ def s18(u, T):
         img = E.dim(img, .35 * ez(u / .3))
         ps, _ = pos("17", 3.2)
         hand = (.33, 5.0, 1.38)
-        lp = arc(hand, (ps["LEO"][0], ps["LEO"][1], .2), apex=4.2, n=40)
+        lp = arc(hand, (ps["LEO"][0], ps["LEO"][1], .2), apex=3.0, n=40)
         p1 = ez((u - .25) / .6)
         if p1 > .05:
             pretty_arc(img, c, lp[:max(2, int(len(lp) * p1))], col=(120, 220, 140))
