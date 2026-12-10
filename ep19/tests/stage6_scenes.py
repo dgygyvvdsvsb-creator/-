@@ -75,7 +75,8 @@ CAM = {
     # s20 from Kai's end: from our side Dante stood between the camera and Leo and hid him and the ball at the
     # first touch; from here Leo is nearer than Dante and the ball at his foot is nearer still
     "s20": fixed(F.SCam(2.6, 38.5, 4.0, 560, down=True, f=950)),
-    "s21": fixed(F.SCam(1.0, 45.0, 2.4, 360, down=True, f=950)),
+    # stage 8: from behind the shooter, camera ahead of #3/#8 so nobody passes the lens; the net no longer fills the frame
+    "s21": fixed(F.SCam(1.8, 21.0, 3.4, 560, f=760)),
     "s22": fixed(F.SCam(4.6, 33.5, 2.6, 340, down=True, f=950)),   # behind Leo: his arm and #3 in one frame
     "s24": fixed(F.SCam(1.0, 11.0, 2.8, 520, f=950)),   # Kai, #17 and #3 in one frame, mid-screen
     "s25": shoulder("HT", back=2.0, h=2.4),
@@ -87,6 +88,7 @@ ZOOM = {   # scene -> fn(game t) -> (zoom, who, dy) or None
     "s06": lambda t: (1.6, "N8", -90),
     "s08": lambda t: (2.6, "N17", -110) if t >= 16.3 else None,
     "s13": lambda t: (1.5, "N17", -90),
+    "s21": lambda t: (1.0 + .2 * ease((t - 24.4) / .6), mid("LEO", "KAI", t), -40, 1.0),   # stage 8
     "s20": lambda t: (1.0 + .45 * ease((t - 22.0) / .8), "LEO", -60, ease((t - 22.0) / .8)),   # push in on Leo for the check and spin, Leo to the middle
     "s24": lambda t: (S24_K, mid3("KAI", "N17", "N3", t), -40, 1.0),   # push-in that keeps Kai, #17 and #3
     "s25": lambda t: (1.2, "N3", -60),
