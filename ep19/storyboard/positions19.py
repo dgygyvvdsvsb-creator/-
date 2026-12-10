@@ -54,8 +54,8 @@ SHOTS = [
         "N17": [(0, -1.5, 15), (1.6, -1.2, 14.6)]}),
     dict(id="B", title="43:00 — #3 waits, steal, 2 on 1, YOU holds, short again, #3 -> #8 -> Leo, 1–1", dur=29.8,
          paths={
-        "YOU": [(0, 0, 5), (1.5, 0, 4), (4.5, 0, 1.5), (6.5, 0.4, 2.6), (7.7, 0.45, 2.45), (8.25, 0.0, 2.25), (8.88, -0.6, 2.0),
-                (8.97, -0.75, 1.85), (9.15, -1.2, 1.45), (11.5, -1.2, 1.45), (12.3, -1.3, 1.6), (15.9, -1.3, 1.6),
+        "YOU": [(0, 0, 5), (1.5, 0, 4), (4.5, 0, 1.5), (6.5, 0.4, 2.6), (7.7, 0.45, 2.45), (8.25, 0.0, 2.25), (9.05, -0.6, 2.0),
+                (9.15, -0.8, 1.8), (9.3, -1.2, 1.45), (11.5, -1.2, 1.45), (12.3, -1.3, 1.6), (15.9, -1.3, 1.6),
                 (16.5, -1.3, 1.9), (16.9, -1.2, 2.5), (17.5, -0.95, 3.0), (18.5, -0.8, 3.5), (29.8, -0.5, 5)],
         "N3": [(0, 2.6, 10), (1.0, 3, 10.8), (1.6, 3.2, 10.15), (1.9, 3.2, 10.2), (3.2, 3.35, 11.0),
                (3.25, 3.35, 11.0), (3.7, 3.55, 11.25), (4.4, 3.45, 11.1), (6.3, 2.6, 9.5), (8.3, 2.0, 8.0),
@@ -93,7 +93,7 @@ FACE = {   # where a body faces when it is not simply where he runs
     "M38": {"N3": [(0, "down")]},
     "B": {"N3": [(0, "down"), (1.6, "up"), (4.1, "down"), (17.0, "up")], "N8": [(0, "down"), (19.6, "up")],
           "N17": [(0, "up"), (3.4, "down"), (17.6, "up"), (19.4, "up")], "N6": [(0, "down"), (12.0, "up")],
-          "YOU": [(0, "up"), (8.9, "-x"), (11.55, "up")], "LEO": [(0, "up")], "DANTE": [(0, "down")],
+          "YOU": [(0, "up"), (9.05, "-x"), (11.55, "up")], "LEO": [(0, "up")], "DANTE": [(0, "down")],
           "KAI": [(0, "down")]},
 }
 
@@ -225,9 +225,9 @@ def ball_B(B):
     b.dribble(tr["N17"], 3.5, 8.3, "N17", every=0.55)
     b.roll(8.4, foot(B, sid, "N6", 8.85)[:2], 0.45, who="N17", label="short_pass")
     b.control(8.85, "N6")
-    b.roll(8.88, (-1.95, 1.45), 0.27, who="N6", label="shot")                  # first time, low, near post
-    b.control(9.15, "YOU", "dive_low", at=(-1.95, 1.45, 0.11))
-    b.carry(9.15, 11.5, lambda t: (-1.95, 1.45, 0.11), "YOU", part="dive_low")  # held on the grass: no rebound
+    b.roll(8.88, (-1.95, 1.45), 0.42, who="N6", label="shot")                  # first time, side-foot, low, near post
+    b.control(9.3, "YOU", "dive_low", at=(-1.95, 1.45, 0.11))
+    b.carry(9.3, 11.5, lambda t: (-1.95, 1.45, 0.11), "YOU", part="dive_low")  # held on the grass: no rebound
     b.carry(11.5, 12.3, pick_up(B, sid, "YOU", 11.5, 12.3, (-1.95, 1.45, 0.11)), "YOU", part="dive_low",
             label="pick up")
     b.carry(12.3, 16.8, hands(B, sid, "YOU"), "YOU", part="hands")
@@ -250,8 +250,8 @@ SCENES = [   # (scene, sequence, game t0, game t1, screen seconds) — screen = 
     ("s04", "A", 8.0, 8.0, 1.4), ("s05", "A", 8.0, 10.6, 2.6), ("s06", "A", 10.6, 12.8, 2.2),
     ("s07", "A", 12.8, 15.4, 2.6), ("s08", "A", 15.4, 17.4, 2.0),
     ("s09", "M14", 0.0, 1.6, 1.6), ("s10", "M27", 0.0, 1.6, 1.6), ("s11", "M38", 0.0, 1.6, 1.6),
-    ("s12", "B", 0.0, 3.0, 3.0), ("s13", "B", 3.0, 5.2, 2.2), ("s14", "B", 5.2, 8.2, 3.0),
-    ("s15", "B", 8.2, 10.8, 2.6), ("s16", "B", 10.8, 12.6, 1.8), ("s17", "B", 12.6, 15.8, 3.2),
+    ("s12", "B", 0.0, 2.6, 2.6), ("s13", "B", 2.6, 5.2, 2.6), ("s14", "B", 5.2, 7.9, 2.7),
+    ("s15", "B", 7.9, 10.8, 2.9), ("s16", "B", 10.8, 12.6, 1.8), ("s17", "B", 12.6, 15.8, 3.2),
     ("s18", "B", 15.8, 18.2, 2.4), ("s19", "B", 18.2, 21.0, 2.8), ("s20", "B", 21.0, 24.4, 3.4),
     ("s21", "B", 24.4, 27.4, 3.0), ("s22", "B", 27.4, 29.8, 2.4),
     ("s23", "UI", 0, 0, 1.6), ("s24", "HT", 0.0, 3.8, 3.8), ("s25", "HT", 3.8, 3.8, 1.8), ("s26", "UI", 0, 0, 7.2),
@@ -270,8 +270,8 @@ def board():
 
 
 WAIVERS = [   # (sequence, kind, who-substring, t0, t1, why) — rules that do not apply to this moment, said out loud
-    ("B", "launch", "YOU", 8.88, 9.2, "a keeper's dive is a jump, not a run: take-off is explosive by design"),
-    ("B", "stop_dead", "YOU", 8.9, 9.2, "a dive ends on the grass, not on the feet"),
+    ("B", "launch", "YOU", 9.05, 9.35, "a keeper's dive is a jump, not a run: take-off is explosive by design"),
+    ("B", "stop_dead", "YOU", 9.05, 9.35, "a dive ends on the grass, not on the feet"),
     ("HT", "crowd", "", 0.0, 9.9, "half-time: the ball is dead, a team talk is a huddle"),
     ("A", "launch", "DANTE", 13.7, 14.0, "a slide tackle is a throw of the body, not a sprint start"),
     ("A", "stop_dead", "DANTE", 13.85, 14.6, "a slide ends on the grass: friction stops him"),

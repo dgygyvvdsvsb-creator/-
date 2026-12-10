@@ -112,13 +112,14 @@ def special_A(o, t, c):
         o["N3"].update(pose="ready")
     if 8.12 <= t < 8.47:                                 # after the drag he settles, then passes
         o["N3"].update(pose="stand")
-    if 13.75 <= t < 14.6:                                # Dante's slide: the kick sprite leaning into it (35°);
-        k = F._seg([(13.75, 0), (13.95, 1)], t)          # see slide_options.png for the alternatives tested
+    if 13.75 <= t < 15.4:                                # Dante's slide: the kick sprite leaning into it (35°),
+        k = F._seg([(13.75, 0), (13.95, 1)], t)          # then he ends flat on the grass, leg still out (75°)
+        k2 = F._seg([(14.55, 0), (14.8, 1)], t)          # to the end of s07: the 'sit' pose read as standing
         sp = F.sprite("DANTE", c, "down", pose="kick", phase=1.0)
-        o["DANTE"] = sp.rotate(-int(35 * k) * F.screen_dir(c, 1), resample=Image.NEAREST, expand=True)
+        o["DANTE"] = sp.rotate(-int(35 * k + 40 * k2) * F.screen_dir(c, 1), resample=Image.NEAREST, expand=True)
         LABEL["DANTE"] = "slide"
-    elif 14.6 <= t < 15.6:
-        o["DANTE"] = dict(pose="sit", face="up")         # on the grass, turned to watch the loop go to Kai
+    elif 15.4 <= t < 15.6:                               # s08 (after the cut): up on one hip, then on his feet
+        o["DANTE"] = dict(pose="sit", face="up")
     if t >= 15.7:
         o["KAI"] = dict(pose="hold", face="down")
     elif 15.35 <= t < 15.7:
@@ -126,12 +127,12 @@ def special_A(o, t, c):
 
 
 def special_B(o, t, c):
-    if 6.5 <= t < 8.9:                                   # set until the shot (8.88): he does not guess
+    if 6.5 <= t < 9.05:                                  # set through the shot (8.88): reacts 5 frames later, ball 2 m out
         o["YOU"].update(pose="ready", face="up")          # stays on his feet, side-steps
-    if 8.9 <= t < 9.15:
+    if 9.05 <= t < 9.3:
         o["YOU"] = F.dive_sprite("YOU", c, "up", -1)
         LABEL["YOU"] = "dive"
-    elif 9.15 <= t < 11.5:
+    elif 9.3 <= t < 11.5:
         o["YOU"] = F.dive_sprite("YOU", c, "up", -1)       # on the grass, ball held at his hands (no rebound)
         LABEL["YOU"] = "lying"
     elif 11.5 <= t < 12.3:
@@ -187,7 +188,7 @@ SPECIAL = {"A": special_A, "B": special_B, "M14": special_M, "M27": special_M, "
 MINUTE = {"M14": "14'", "M27": "27'", "M38": "38'"}
 
 
-DIVES = {("B", "YOU"): (8.9, 9.15, .15), ("B", "KAI"): (25.15, 25.55, .25)}
+DIVES = {("B", "YOU"): (9.05, 9.3, .15), ("B", "KAI"): (25.15, 25.55, .25)}
 
 
 def lift(sid, n, t):

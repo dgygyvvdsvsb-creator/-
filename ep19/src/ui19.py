@@ -59,15 +59,16 @@ def scoreboard(im, label="HT", k=1.0, home=1, away=1):
 
 
 def score_chip(im, txt):
-    """the match chip, top-left: minute · score (S = our green side, D = Dante's purple side)"""
+    """the match chip: minute · score (green = our side, purple = Dante's side). Centred in the band between the
+    episode banner and the caption: never over the ad boards or the play (it sat on the boards at y 282 before)."""
     d = ImageDraw.Draw(im)
-    fo = font(800, 26)
+    fo = font(800, 22)
     w = d.textlength(txt, font=fo)
-    x0, y0 = 28, 282
-    d.rounded_rectangle([x0, y0, x0 + w + 60, y0 + 40], 12, fill=(10, 14, 32), outline=W_, width=3)
-    d.rectangle([x0 + 10, y0 + 12, x0 + 22, y0 + 28], fill=GREEN)
-    d.rectangle([x0 + w + 38, y0 + 12, x0 + w + 50, y0 + 28], fill=PURPLE)
-    d.text((x0 + 30 + w / 2, y0 + 20), txt, font=fo, fill=W_, anchor="mm")
+    x0, y0 = 360 - (w + 52) / 2, 100
+    d.rounded_rectangle([x0, y0, x0 + w + 52, y0 + 32], 10, fill=(10, 14, 32), outline=W_, width=2)
+    d.rectangle([x0 + 9, y0 + 10, x0 + 19, y0 + 22], fill=GREEN)
+    d.rectangle([x0 + w + 33, y0 + 10, x0 + w + 43, y0 + 22], fill=PURPLE)
+    d.text((x0 + 26 + w / 2, y0 + 16), txt, font=fo, fill=W_, anchor="mm")
     return im
 
 

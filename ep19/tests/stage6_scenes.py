@@ -20,7 +20,7 @@ from common import mp4                                   # noqa: E402
 import ep17                                              # noqa: E402
 
 F, B, P, U, X = S.F, S.B, S.P, S.U, S.X
-OUT = os.path.join(HERE, "../out/tests/stage6")
+OUT = os.path.join(HERE, "../out/tests/" + os.environ.get("EP19_STAGE", "stage7"))
 os.makedirs(OUT, exist_ok=True)
 FPS = 30
 W_, Y_, G_, R_ = F.W_, F.Y_, F.G_, F.R_
@@ -38,7 +38,7 @@ def shoulder(sid, who="YOU", back=2.4, h=2.6, zmin=0.4, dx=.6):
     return f
 
 
-def mix(sid, a, b, k=.55, back=12.0, h=6.0):
+def mix(sid, a, b, k=.55, back=12.0, h=6.0, dx=0.0):
     """camera on the run of player a, but wide enough to keep the ball b readable"""
     def f(t):
         if b == "ball":
@@ -47,7 +47,7 @@ def mix(sid, a, b, k=.55, back=12.0, h=6.0):
             bx, bz = at(sid, b, t)
         ax, az = at(sid, a, t)
         x, z = k * ax + (1 - k) * bx, k * az + (1 - k) * bz
-        return F.SCam(.7 * x, z - back, h, 320, f=950)
+        return F.SCam(.7 * x + dx, z - back, h, 320, f=950)
     return f
 
 
@@ -72,10 +72,12 @@ CAM = {
     "s17": lambda t: F.SCam(-0.8, 5.4, 2.6, 330, down=True, f=950) if t < 14.3 else F.SCam(0.4, 0.2, 3.0, 370, f=900),
     "s18": shoulder("B", zmin=0.5),
     "s19": S.cam_up("B", back=10, h=6.0),
-    "s20": mix("B", "LEO", "ball"),
+    # s20 from Kai's end: from our side Dante stood between the camera and Leo and hid him and the ball at the
+    # first touch; from here Leo is nearer than Dante and the ball at his foot is nearer still
+    "s20": fixed(F.SCam(2.6, 38.5, 4.0, 560, down=True, f=950)),
     "s21": fixed(F.SCam(1.0, 45.0, 2.4, 360, down=True, f=950)),
     "s22": fixed(F.SCam(4.6, 33.5, 2.6, 340, down=True, f=950)),   # behind Leo: his arm and #3 in one frame
-    "s24": fixed(F.SCam(0.4, 11.0, 2.8, 330, f=950)),   # Kai, #17 and #3 in one frame
+    "s24": fixed(F.SCam(1.0, 11.0, 2.8, 520, f=950)),   # Kai, #17 and #3 in one frame, mid-screen
     "s25": shoulder("HT", back=2.0, h=2.4),
 }
 ZOOM = {   # scene -> fn(game t) -> (zoom, who, dy) or None
@@ -85,8 +87,8 @@ ZOOM = {   # scene -> fn(game t) -> (zoom, who, dy) or None
     "s06": lambda t: (1.6, "N8", -90),
     "s08": lambda t: (2.6, "N17", -110) if t >= 16.3 else None,
     "s13": lambda t: (1.5, "N17", -90),
-    "s20": lambda t: (1.0 + .45 * ease((t - 22.0) / .8), "LEO", -60),   # push in on Leo for the check and spin
-    "s24": lambda t: (1.25, mid("KAI", "N17", t), -60),
+    "s20": lambda t: (1.0 + .45 * ease((t - 22.0) / .8), "LEO", -60, ease((t - 22.0) / .8)),   # push in on Leo for the check and spin, Leo to the middle
+    "s24": lambda t: (S24_K, mid3("KAI", "N17", "N3", t), -40, 1.0),   # push-in that keeps Kai, #17 and #3
     "s25": lambda t: (1.2, "N3", -60),
 }
 CAPS = {   # scene -> [(first screen second, text, key words)]
@@ -102,9 +104,9 @@ CAPS = {   # scene -> [(first screen second, text, key words)]
     "s10": [(0.0, "#17 ISN'T WATCHING THE BALL.", {"#17"})],
     "s11": [(0.0, "EVERY TIME — TWO TOUCHES.", {"TWO"})],
     "s12": [(0.0, "43'. SHORT AGAIN. CLEANER.", {"CLEANER."}), (1.8, "BUT HE WAITS.", {"WAITS."})],
-    "s13": [(0.3, "#17 KNEW.", {"KNEW."})],
+    "s13": [(0.8, "#17 KNEW.", {"KNEW."})],                     # after the steal (game 3.25 = 0.65 s in)
     "s14": [(0.0, "TWO ON ONE.", {"TWO", "ONE."}), (1.4, "YOU STAY ON YOUR FEET.", {"FEET."})],
-    "s15": [(0.4, "LOW.", {"LOW."}), (1.0, "HELD.", {"HELD."})],
+    "s15": [(1.0, "LOW.", {"LOW."}), (1.5, "HELD.", {"HELD."})],  # shot 8.88 = 0.98 s in, held 9.30
     "s16": [],
     "s17": [(0.0, "YOU LOOK FOR LEO. COVERED.", {"COVERED."}), (1.7, "#3 LOOKS AT THE GRASS.", {"GRASS."})],
     "s18": [(0.0, "YOU GIVE IT TO HIM. AGAIN.", {"AGAIN."})],
@@ -144,9 +146,18 @@ def zoom(im, sc, sid, t, c):
     zz = z(t) if z else None
     if not zz:
         return im
-    k, who, dy = zz
+    k, who, dy = zz[:3]
+    centre = len(zz) > 3 and zz[3]
     x, y = c.p(*(who(sid) if callable(who) else at(sid, who, t)))
-    return ep17.zcam(im.convert("RGBA"), k, x, y + dy).convert("RGB")
+    y += dy
+    dx = 0.0
+    if centre and k > 1.0:
+        # pan the crop so the target moves toward the middle, but never past the edge of the drawn frame
+        nw = 720 / k
+        base = x - nw * (x / 720)                          # crop left edge without a pan
+        dx = (360 - x) * centre
+        dx = max(-(720 - nw - base) * k, min(base * k, dx))
+    return ep17.zcam(im.convert("RGBA"), k, x, y, dx=dx).convert("RGB")
 
 
 def ease(k):
@@ -161,6 +172,16 @@ def pan(a, b, t0, t1, t):
     def f(sid):
         (ax, az), (bx, bz) = at(sid, a, t), at(sid, b, t)
         return ax + (bx - ax) * k, az + (bz - az) * k
+    return f
+
+
+S24_K = 1.0     # tested 1.2 and 1.35: Kai or #3 leaves the frame (s24k test) -> no push-in
+
+
+def mid3(a, b, d, t):
+    def f(sid):
+        ps = [at(sid, n, t) for n in (a, b, d)]
+        return sum(p[0] for p in ps) / 3, sum(p[1] for p in ps) / 3
     return f
 
 
