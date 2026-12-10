@@ -18,6 +18,15 @@
    "checks": "positions19 0C/0M, continuity19 OK, test_fbs 21/21, guard19 OK, plan 67.8 s, fix clips 0C/0M",
    "file": "ep19/out/render2/EP19_render2_novoice.mp4",
    "override": null
+  },
+  {
+   "n": 3,
+   "time": "2026-12-10 22:39:07",
+   "reason": "render 3: fixes after render 2 review (s07 shot+block and camera, s21 ball past Kai, s17 #3 eyes down, s02 heavy touch 2.4 m, keeper take-off, s04/s23/s26 minors), user approved",
+   "planned_purpose": "improved version",
+   "checks": "positions19 0C/0M, continuity19 OK, test_fbs 21/21, guard19 OK, plan 67.8 s, fix clips 0C/0M",
+   "file": "ep19/out/render3/EP19_render3_novoice.mp4",
+   "override": null
   }
  ]
 }
