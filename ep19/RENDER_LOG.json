@@ -9,6 +9,15 @@
    "checks": "positions19 0C/0M, continuity19 OK, test_fbs 21/21, guard19 OK, plan 67.8 s",
    "file": "ep19/out/render1/EP19_render1_novoice.mp4",
    "override": null
+  },
+  {
+   "n": 2,
+   "time": "2026-12-10 21:57:33",
+   "reason": "render 2: fixes after render 1 review (heavy touch, held ball, goal, vote UI, Dante facing, score chip), user approved",
+   "planned_purpose": "main fixes",
+   "checks": "positions19 0C/0M, continuity19 OK, test_fbs 21/21, guard19 OK, plan 67.8 s, fix clips 0C/0M",
+   "file": "ep19/out/render2/EP19_render2_novoice.mp4",
+   "override": null
   }
  ]
 }
