@@ -8,7 +8,8 @@ import sys
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), "../.."))
 BASE = "5bc0b20"
 ALLOWED = ("ep19/", "fbs/", "rules/")
-GUIDES = ("FOOTBALL_BEHAVIOR_SYSTEM.md", "STORY_STATE.md", "CINEMA_GUIDE.md")
+GUIDES = ("FOOTBALL_BEHAVIOR_SYSTEM.md", "STORY_STATE.md", "CINEMA_GUIDE.md",
+          "ep18/PUBLISH.md")              # the publication log (links added after EP18 went out), not code or output
 
 
 def git(*a):
