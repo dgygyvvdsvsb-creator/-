@@ -24,7 +24,7 @@ TEAM = {"YOU": "G", "LEO": "G", "N3": "G", "N8": "G", "KAI": "P", "DANTE": "P", 
 SHOTS = [
     dict(id="A", title="6:00 — short to #3, heavy touch, shield, #8, first attack", dur=17.4, paths={
         "YOU": [(0, 0, 4.9), (0.7, 0.08, 5.9), (1.35, 0.12, 6.45), (1.8, 0.1, 6.4), (6.0, 0, 4.5), (17.4, 0, 5.0)],
-        "N3": [(0, 2, 12), (2.35, 2.3, 12.0), (3.3, 3.25, 11.35), (7.8, 3.25, 11.35), (8.5, 2.9, 10.95),
+        "N3": [(0, 2, 12), (2.35, 2.3, 12.0), (2.8, 2.33, 11.98), (3.15, 2.62, 11.78), (3.6, 3.25, 11.35), (7.8, 3.25, 11.35), (8.5, 2.9, 10.95),
                (9.6, 3.0, 11.2), (11.5, 4.2, 13.5), (14.0, 4.5, 15.5), (17.4, 3.5, 16.5)],
         "N8": [(0, -7, 13), (1.6, -7, 13), (5.0, -5, 11.5), (8.2, -3, 9.9), (9.2, -2.6, 9.6), (9.4, -2.6, 9.6),
                (10.6, -2.8, 11.0), (12.9, -2.6, 13.8), (15.0, -2.4, 14.5), (17.4, -2.2, 15.0)],
@@ -93,7 +93,7 @@ FACE = {   # where a body faces when it is not simply where he runs
     "M38": {"N3": [(0, "down")]},
     "B": {"N3": [(0, "down"), (1.6, "up"), (4.1, "down"), (17.0, "up")], "N8": [(0, "down"), (19.6, "up")],
           "N17": [(0, "up"), (3.4, "down"), (17.6, "up"), (19.4, "up")], "N6": [(0, "down"), (12.0, "up")],
-          "YOU": [(0, "up"), (9.05, "-x"), (11.55, "up")], "LEO": [(0, "up")], "DANTE": [(0, "down")],
+          "YOU": [(0, "up"), (9.05, "-x"), (11.55, "up")], "LEO": [(0, "up")], "DANTE": [(0, "down"), (23.3, "up")],
           "KAI": [(0, "down")]},
 }
 
@@ -175,7 +175,7 @@ def ball_A(B):
     b.roll(1.35, foot(B, sid, "N3", 2.35)[:2], 1.0, who="YOU", label="short_pass")
     b.control(2.35, "N3")
     b.heavy_touch(2.45, "N3", (3.35, 10.9), T=0.7)                              # HEAVY: 1.3 m away, he chases it
-    b.control(3.3, "N3", at=(3.35, 10.9, 0.11))
+    b.control(3.6, "N3", at=(3.35, 10.9, 0.11))        # render 2: he freezes 0.4 s, then chases
     b.roll(8.0, (2.65, 10.5), 0.45, who="N3", label="sole_drag")                # he turns away from the poke
     b.roll(8.65, foot(B, sid, "N8", 9.35)[:2], 0.7, who="N3", label="short_pass")
     b.control(9.35, "N8")
@@ -225,10 +225,10 @@ def ball_B(B):
     b.dribble(tr["N17"], 3.5, 8.3, "N17", every=0.55)
     b.roll(8.4, foot(B, sid, "N6", 8.85)[:2], 0.45, who="N17", label="short_pass")
     b.control(8.85, "N6")
-    b.roll(8.88, (-1.95, 1.45), 0.42, who="N6", label="shot")                  # first time, side-foot, low, near post
-    b.control(9.3, "YOU", "dive_low", at=(-1.95, 1.45, 0.11))
-    b.carry(9.3, 11.5, lambda t: (-1.95, 1.45, 0.11), "YOU", part="dive_low")  # held on the grass: no rebound
-    b.carry(11.5, 12.3, pick_up(B, sid, "YOU", 11.5, 12.3, (-1.95, 1.45, 0.11)), "YOU", part="dive_low",
+    b.roll(8.88, (-1.9, 1.35), 0.42, who="N6", label="shot")                  # first time, side-foot, low, near post
+    b.control(9.3, "YOU", "dive_low", at=(-1.9, 1.35, 0.35))              # render 2: in the gloves, not beside them
+    b.carry(9.3, 11.5, lambda t: (-1.9, 1.35, 0.35), "YOU", part="dive_low")  # held on the grass: no rebound
+    b.carry(11.5, 12.3, pick_up(B, sid, "YOU", 11.5, 12.3, (-1.9, 1.35, 0.35)), "YOU", part="dive_low",
             label="pick up")
     b.carry(12.3, 16.8, hands(B, sid, "YOU"), "YOU", part="hands")
     b.fly(16.8, (-1.0, 3.25, 0.11), 0.35, who="YOU", part="hands", label="drop")  # drops it in front of his feet
@@ -240,7 +240,7 @@ def ball_B(B):
     b.roll(22.8, foot(B, sid, "LEO", 24.3)[:2], 1.5, who="N8", label="long_pass")
     b.roll(24.3, foot(B, sid, "LEO", 25.1)[:2], 0.8, who="LEO", label="dribble_touch")         # met in his stride, one touch on
     b.roll(25.1, (-2.0, 40.0), 0.5, who="LEO", label="shot")                    # low, far corner, past Kai
-    b.roll(25.6, (-2.1, 40.6), 0.4, who=None, label="net")
+    b.roll(25.6, (-1.85, 41.25), 0.3, who=None, label="net")              # render 2: to the back of the net
     B.set_ball(sid, b)
     return b
 

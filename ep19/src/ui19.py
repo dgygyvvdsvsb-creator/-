@@ -76,32 +76,41 @@ VOTE = (("1", "TRUST #3. KEEP FEEDING HIM THE BALL.", "+ HE'S LEARNING FAST", "�
         ("2", "PLAY SAFE. I'LL FIND LEO.", "+ YOUR BEST PASS", "− DANTE IS WAITING", G_))
 
 
-def vote_cards(im, k1, k2):
-    """EP18's card layout (everything above y 1085, clear of TikTok's own UI), EP19's options"""
+def vote_cards(im, k1, k2, hi=0.0):
+    """EP18's card layout, EP19's options. Render 2: x 24–604 (was 40–680) so the cards stay clear of TikTok's
+    right-hand buttons (x ≈ 630–710) as well as the bottom bar (everything above y 1085).
+    hi (0–1): card 1 pulses when the comment box has typed "1"."""
     d = ImageDraw.Draw(im)
+    X0, X1 = 24, 604
     for i, ((n, t1, plus, minus, col), k) in enumerate(zip(VOTE, (k1, k2))):
         if k <= .02:
             continue
         y = 884 + i * 104 + int(60 * (1 - min(1, k)))
-        d.rounded_rectangle([40, y, 680, y + 94], 16, fill=NAVY, outline=col, width=5)
-        d.ellipse([58, y + 15, 122, y + 79], fill=col, outline=(22, 18, 30), width=4)
-        d.text((90, y + 47), n, font=font(900, 38), fill=(22, 18, 30), anchor="mm")
-        size = 26 if len(t1) > 26 else 30
-        d.text((140, y + 22), t1, font=font(900, size), fill=col, anchor="lm")
-        d.text((140, y + 52), plus, font=font(800, 20), fill=W_, anchor="lm")
-        d.text((140, y + 75), minus, font=font(800, 20), fill=(240, 150, 150), anchor="lm")
+        h = hi if i == 0 else 0.0
+        if h > 0:
+            g = int(8 * h)
+            d.rounded_rectangle([X0 - g, y - g, X1 + g, y + 94 + g], 18 + g, outline=col, width=max(2, g // 2))
+        d.rounded_rectangle([X0, y, X1, y + 94], 16, fill=NAVY, outline=col, width=5)
+        d.ellipse([38, y + 17, 98, y + 77], fill=col, outline=(22, 18, 30), width=4)
+        d.text((68, y + 47), n, font=font(900, 36), fill=(22, 18, 30), anchor="mm")
+        size = 30
+        while size > 18 and d.textlength(t1, font=font(900, size)) > X1 - 16 - 112:
+            size -= 1
+        d.text((112, y + 22), t1, font=font(900, size), fill=col, anchor="lm")
+        d.text((112, y + 52), plus, font=font(800, 20), fill=W_, anchor="lm")
+        d.text((112, y + 75), minus, font=font(800, 20), fill=(240, 150, 150), anchor="lm")
     return im
 
 
 def comment_box(im, text, cursor):
     d = ImageDraw.Draw(im)
     Y = -90
-    d.rounded_rectangle([60, 880 + Y, 660, 960 + Y], 36, fill=(250, 250, 252), outline=(22, 18, 30), width=4)
-    d.text((100, 920 + Y), "Add comment…" if not text else text, font=font(800, 30),
+    d.rounded_rectangle([24, 880 + Y, 604, 960 + Y], 36, fill=(250, 250, 252), outline=(22, 18, 30), width=4)
+    d.text((64, 920 + Y), "Add comment…" if not text else text, font=font(800, 30),
            fill=(150, 150, 160) if not text else (22, 18, 30), anchor="lm")
     if cursor and text:
         w = d.textlength(text, font=font(800, 30))
-        d.rectangle([104 + w, 902 + Y, 108 + w, 938 + Y], fill=(22, 18, 30))
-    d.ellipse([590, 892 + Y, 646, 948 + Y], fill=(234, 46, 72))
-    d.polygon([(608, 908 + Y), (608, 932 + Y), (630, 920 + Y)], fill=W_)
+        d.rectangle([68 + w, 902 + Y, 72 + w, 938 + Y], fill=(22, 18, 30))
+    d.ellipse([538, 892 + Y, 594, 948 + Y], fill=(234, 46, 72))
+    d.polygon([(556, 908 + Y), (556, 932 + Y), (578, 920 + Y)], fill=W_)
     return im

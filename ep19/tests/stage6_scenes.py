@@ -8,6 +8,7 @@ NOT the episode and NOT a full render: every frame carries a TEST bar; clips cov
 Screen time u inside a scene maps 1:1 to game time (g0 + u), except the stop frame s04, the stills s25 and the
 UI scenes s23 / s26. Cameras are functions of game time; ZOOM gives an optional push-in on one player.
 """
+import math
 import os
 import sys
 
@@ -88,14 +89,14 @@ ZOOM = {   # scene -> fn(game t) -> (zoom, who, dy) or None
     "s06": lambda t: (1.6, "N8", -90),
     "s08": lambda t: (2.6, "N17", -110) if t >= 16.3 else None,
     "s13": lambda t: (1.5, "N17", -90),
-    "s21": lambda t: (1.0 + .2 * ease((t - 24.4) / .6), mid("LEO", "KAI", t), -40, 1.0),   # stage 8
+    "s21": lambda t: s21_zoom(t),   # stage 8 framing; render 2: push in on the net for the goal, back out for Leo
     "s20": lambda t: (1.0 + .45 * ease((t - 22.0) / .8), "LEO", -60, ease((t - 22.0) / .8)),   # push in on Leo for the check and spin, Leo to the middle
     "s24": lambda t: (S24_K, mid3("KAI", "N17", "N3", t), -40, 1.0),   # push-in that keeps Kai, #17 and #3
     "s25": lambda t: (1.2, "N3", -60),
 }
 CAPS = {   # scene -> [(first screen second, text, key words)]
-    "s01": [(0.0, "YOU SAID: SHORT.", {"SHORT."})],
-    "s02": [(0.0, "NOBODY KNOWS HIS FIRST TOUCH.", {"FIRST", "TOUCH."}), (1.5, "HEAVY.", {"HEAVY."})],
+    "s01": [(0.0, "YOU SAID: SHORT.", {"SHORT."}), (1.2, "NOBODY KNOWS HIS FIRST TOUCH.", {"FIRST", "TOUCH."})],
+    "s02": [(0.1, "HEAVY.", {"HEAVY."})],      # render 2: on the touch, not after it
     "s03": [(0.0, "#17 IS ON HIM.", {"#17"}), (1.5, "HE DOESN'T PANIC.", {"PANIC."})],
     "s04": [(0.0, "ONE METRE FROM 0–2.", {"0–2."})],
     "s05": [(0.0, "SIMPLE. SIX METRES.", {"SIMPLE."}), (1.3, "THE SPACE #17 LEFT.", {"SPACE"})],
@@ -121,7 +122,8 @@ CAPS = {   # scene -> [(first screen second, text, key words)]
     "s25": [(0.0, "YOU HEARD IT. HE DIDN'T.", {"DIDN'T."})],
     "s26": [(0.0, "WHAT DO YOU TELL #3?", {"#3?"}), (3.6, "COMMENT 1 OR 2.", {"1", "2."})],
 }
-SCORE = {"A": "6' · 0–1", "B": "43' · 0–1"}
+SCORE = {"A": "6' · 0–1", "B": "43' · 0–1", "M14": "14' · 0–1", "M27": "27' · 0–1", "M38": "38' · 0–1",
+         "HT": "HT · 1–1"}   # render 2: the chip stays on through the montage and half-time
 
 
 def scene_row(sc):
@@ -187,6 +189,15 @@ def mid3(a, b, d, t):
     return f
 
 
+def s21_zoom(t):
+    g = ease((t - 25.15) / .45) * (1 - ease((t - 26.3) / .6))          # 0 -> 1 on the shot, back to 0 after the goal
+    m = mid("LEO", "KAI", t)
+    def who(sid):
+        mx_, mz = m(sid)
+        return mx_ + (-1.6 - mx_) * g, mz + (40.8 - mz) * g
+    return (1.0 + .2 * ease((t - 24.4) / .6) + .6 * g, who, -40 * (1 - g), 1.0)
+
+
 def mid(a, b, t):
     def f(sid):
         (ax, az), (bx, bz) = at(sid, a, t), at(sid, b, t)
@@ -221,11 +232,29 @@ def ui_frame(sc, u):
     if sc == "s26":
         im = render_game("s25", 1.79, raw=True)
         im = ep17.dim(im.convert("RGBA"), .55).convert("RGB")
-        U.vote_cards(im, min(1.0, u / .4), min(1.0, max(0.0, (u - .5) / .4)))
+        U.vote_cards(im, min(1.0, u / .4), min(1.0, max(0.0, (u - .5) / .4)),
+                     hi=(.5 + .5 * math.sin((u - 3.2) * 7)) if u > 3.2 else 0.0)   # render 2: card 1 pulses once "1" is typed
         txt = "1" if u > 3.2 else ""
         U.comment_box(im, txt, int(u * 3) % 2 == 0)
         return im
     raise KeyError(sc)
+
+
+GOAL_T = 25.85          # render 2: the ball reaches the back of the net (positions19 ball_B 'net' roll ends 25.9)
+
+
+def net_bulge(im, c, dt):
+    """EP19 layer: the back net gives where the ball hits it — a damped spring of white mesh arcs around the ball
+    (ep6 persp.goal3d is not touched)."""
+    d = ImageDraw.Draw(im)
+    amp = math.exp(-dt * 4.5) * abs(math.cos(dt * 18))
+    if amp < .08:
+        return
+    x, y = c.p(-1.85, 41.4, 0.25)
+    k = max(4.0, c.k(41.4) * .35)
+    for r in (1.0, 1.7, 2.4):
+        rr = k * r * (1 + .5 * amp)
+        d.arc([x - rr, y - rr * .7, x + rr, y + rr * .7], 200, 340, fill=(250, 250, 250), width=max(2, int(k * .25)))
 
 
 def render_game(sc, u, raw=False, fi=None):
@@ -235,11 +264,13 @@ def render_game(sc, u, raw=False, fi=None):
     cam = CAM[sc]
     c = cam(t)
     im = S.frame(sid, t, cam, None, fi=fi)
+    if sc == "s21" and GOAL_T <= t < GOAL_T + .8:
+        net_bulge(im, c, t - GOAL_T)
     im = zoom(im, sc, sid, t, c)
     if sid in S.MINUTE:
         U.minute(im, S.MINUTE[sid].strip(), k=min(1.0, u / .25))
     if sid in SCORE and not raw:
-        U.score_chip(im, SCORE[sid] if not (sid == "B" and t >= 25.6) else "44' · 1–1")
+        U.score_chip(im, SCORE[sid] if not (sid == "B" and t >= GOAL_T) else "44' · 1–1")
     return im
 
 
@@ -295,7 +326,8 @@ CLIPS = {
     "c12_realtime": ["s12", "s13", "s14", "s15"],   # read in real time
     "c16_getup": ["s15", "s16", "s17"],      # YOU gets up off camera; the ball when the camera comes back
     "c20_goal": ["s19", "s20", "s21", "s22"],  # camera on Leo, ball readable; Leo's gesture
-    "c24_order": ["s24", "s25"],             # Kai's gesture
+    "c24_order": ["s24", "s25"],
+    "c26_vote": ["s25", "s26"],               # render 2: cards clear of TikTok buttons, card 1 pulses             # Kai's gesture
 }
 
 if __name__ == "__main__":
