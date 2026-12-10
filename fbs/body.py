@@ -18,7 +18,8 @@ PART = {                  # (forward m, height m of the ball centre at contact, 
     "hands": (0.35, 1.05, 0.50, 0.45),      # a keeper's catch in front of the chest
     "hands_high": (0.15, 2.05, 0.50, 0.45),
     "palm": (0.40, 0.90, 0.60, 0.70),       # a diving save: anywhere along the stretched arm
-    "dive_low": (0.30, 0.20, 0.60, 0.35),   # a low diving catch: hands on the ball at the grass (EP19 s15)
+    "dive_low": (0.75, 0.20, 0.45, 0.35),   # a low diving catch, facing = the dive direction: hands at arm's length
+                                            # beyond the head, on the ball at the grass (EP19 s15)
 }
 
 

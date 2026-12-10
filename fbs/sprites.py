@@ -27,8 +27,13 @@ def _seed_offset(seed):
 def run_kwargs(track, t, facing=None, seed=""):
     """(kwargs for sprite(), lift in metres). kwargs has pose and phase; never face/view (the scene knows the camera)."""
     s = track.state(t, facing)
-    if s["gait"] == "idle":
+    # stand or move: the majority of 5 samples over ±2 frames, so speed hovering at the threshold (a turn through
+    # zero, a slow start) changes the pose once, never for a single frame
+    idle = sum(track.state(t + d / 30, facing)["gait"] == "idle" for d in (-2, -1, 0, 1, 2))
+    if idle >= 3:
         return dict(pose="stand"), 0.0
+    if s["gait"] == "idle":
+        s = dict(s, gait="walk")
     phase = track.cycles(t) + _seed_offset(seed)
     if s["gait"] == "walk":
         # the engine's run legs are offset by round(2 sin(2π phase)) px; a walk takes half that stride: pick the
