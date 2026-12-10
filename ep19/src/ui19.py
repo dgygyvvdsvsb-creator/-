@@ -54,7 +54,8 @@ def scoreboard(im, label="HT", k=1.0, home=1, away=1):
         d.rounded_rectangle([cx - r, y0 + H * .28, cx + r, y0 + H * .28 + 2 * r], 10, fill=col, outline=(22, 18, 30), width=4)
     d.text((360, y0 + H * .46), f"{home} – {away}", font=font(900, int(78 * s)), fill=W_, anchor="mm",
            stroke_width=4, stroke_fill=(22, 18, 30))
-    d.text((360, y0 + H * .86), label, font=font(900, int(34 * s)), fill=Y_, anchor="mm")
+    if label:                                       # render 3: s23 passes none — the caption already says HALF-TIME.
+        d.text((360, y0 + H * .86), label, font=font(900, int(34 * s)), fill=Y_, anchor="mm")
     return im
 
 

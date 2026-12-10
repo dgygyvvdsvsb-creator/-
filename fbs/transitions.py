@@ -13,6 +13,8 @@ ALLOWED = {
     ("stand", "celebrate"), ("run", "celebrate"),
     # EP19: a slide tackle and a keeper getting up with the ball he held on the grass
     ("run", "slide"), ("slide", "sit"), ("stand", "point"), ("celebrate", "stand"), ("sit", "stand"), ("lying", "sit"), ("sit", "hold"), ("dive", "lying"),
+    # EP19 render 3: the keeper's take-off in-between (set -> tilted -> dive), #3 dropping his eyes to the grass
+    ("ready", "takeoff"), ("takeoff", "dive"), ("stand", "head_down"),
 }
 MIN_FRAMES = 2            # a pose shown for one frame only reads as a flicker
 

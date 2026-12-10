@@ -112,9 +112,9 @@ def special_A(o, t, c):
         o["N3"].update(pose="ready")
     if 8.12 <= t < 8.47:                                 # after the drag he settles, then passes
         o["N3"].update(pose="stand")
-    if 13.75 <= t < 15.4:                                # Dante's slide: the kick sprite leaning into it (35°),
-        k = F._seg([(13.75, 0), (13.95, 1)], t)          # then he ends flat on the grass, leg still out (75°)
-        k2 = F._seg([(14.55, 0), (14.8, 1)], t)          # to the end of s07: the 'sit' pose read as standing
+    if 14.0 <= t < 15.4:                                 # Dante's slide (render 3: starts as Leo winds up, leg meets the
+        k = F._seg([(14.0, 0), (14.22, 1)], t)           # ball 0.12 s after it left Leo's foot), leaning 35°, then flat (75°)
+        k2 = F._seg([(14.6, 0), (14.85, 1)], t)          # to the end of s07: the 'sit' pose read as standing
         sp = F.sprite("DANTE", c, "down", pose="kick", phase=1.0)
         o["DANTE"] = sp.rotate(-int(35 * k + 40 * k2) * F.screen_dir(c, 1), resample=Image.NEAREST, expand=True)
         LABEL["DANTE"] = "slide"
@@ -126,10 +126,44 @@ def special_A(o, t, c):
         o["KAI"] = dict(pose="hold" if c.down else "catch", face="down")
 
 
+def tilt(sp, c, dirX, deg):
+    """EP19 layer: a standing sprite tipped toward the side of a dive (world dirX), the in-between frame of a
+    take-off: set -> tilt -> dive. Kept on its feet (the dive sprite takes over 2 frames later)."""
+    return sp.rotate(-deg * F.screen_dir(c, dirX), resample=Image.NEAREST, expand=True)
+
+
+def head_down(sp):
+    """EP19 layer (style.person untouched): a front-view player looking DOWN at the grass. The eye whites and pupils
+    become skin, each eye is redrawn as a closed lid one row lower, and the head (hair + face) drops 1 px into the
+    collar: chin down. Works on the 24 x 39 front sprite."""
+    out = sp.copy()
+    a = out.load()
+    W, H = out.size
+    eyes = [(x, y) for y in range(8, 17) for x in range(W) if a[x, y][3] and a[x, y][:3] in ((250, 250, 250), (24, 20, 28))]
+    if not eyes:
+        return out
+    skin = a[eyes[0][0], max(y for _, y in eyes) + 1]
+    for x, y in eyes:
+        a[x, y] = skin
+    low = max(y for _, y in eyes)
+    for x in sorted({x for x, _ in eyes}):
+        a[x, low] = (24, 20, 28, 255)                     # lids, cast down
+    head = out.crop((0, 0, W, low + 4))
+    out.paste((0, 0, 0, 0), (0, 0, W, 1))
+    out.alpha_composite(head, (0, 1))
+    return out
+
+
 def special_B(o, t, c):
-    if 6.5 <= t < 9.05:                                  # set through the shot (8.88): reacts 5 frames later, ball 2 m out
+    if 14.3 <= t < 15.8:                                 # render 3: "#3 LOOKS AT THE GRASS" — head down, not at us
+        o["N3"] = head_down(F.sprite("N3", c, "down", pose="stand"))
+        LABEL["N3"] = "head_down"
+    if 6.5 <= t < 9.0:                                   # set through the shot (8.88): reacts 4 frames later, ball 2 m out
         o["YOU"].update(pose="ready", face="up")          # stays on his feet, side-steps
-    if 9.05 <= t < 9.3:
+    if 9.0 <= t < 9.1:                                   # render 3: take-off in-between (30°, 3 frames), then the dive
+        o["YOU"] = tilt(F.sprite("YOU", c, "up", pose="ready"), c, -1, 30)
+        LABEL["YOU"] = "takeoff"
+    elif 9.1 <= t < 9.3:
         o["YOU"] = F.dive_sprite("YOU", c, "up", -1)
         LABEL["YOU"] = "dive"
     elif 9.3 <= t < 11.5:
@@ -148,12 +182,15 @@ def special_B(o, t, c):
     elif t >= 27.9:                                      # and points at him
         o["LEO"] = point_at(c, "B", t, "LEO", "N3")
         LABEL["LEO"] = "point"
-    if 24.95 <= t < 25.15:                               # set: Kai plants his feet before the dive
+    if 24.95 <= t < 25.25:                               # set: Kai plants his feet before the dive
         o["KAI"] = dict(pose="ready", face="down")
-    if 25.15 <= t < 25.55:                               # low shot, far corner: Kai dives, fingertips short
+    if 25.25 <= t < 25.32:                               # render 3: take-off — body already tipping (30°), arms out
+        o["KAI"] = tilt(F.sprite("KAI", c, "down", pose="ready"), c, -1, 30)
+        LABEL["KAI"] = "takeoff"
+    elif 25.32 <= t < 25.7:                              # low shot, far corner: Leo is faster — the ball is past him
         o["KAI"] = F.dive_sprite("KAI", c, "down", -1)
         LABEL["KAI"] = "dive"
-    elif t >= 25.55:
+    elif t >= 25.7:
         o["KAI"] = F.landed_sprite("KAI", c, "down", -1)
         LABEL["KAI"] = "lying"
 
@@ -188,7 +225,7 @@ SPECIAL = {"A": special_A, "B": special_B, "M14": special_M, "M27": special_M, "
 MINUTE = {"M14": "14'", "M27": "27'", "M38": "38'"}
 
 
-DIVES = {("B", "YOU"): (9.05, 9.3, .15), ("B", "KAI"): (25.15, 25.55, .25)}
+DIVES = {("B", "YOU"): (9.05, 9.3, .15), ("B", "KAI"): (25.32, 25.7, .25)}
 
 
 def lift(sid, n, t):
@@ -210,6 +247,7 @@ def frame(sid, t, cam, label, fi=None):
     sh = shuffle(sid, t)
     if sh:
         skip = ("YOU",)
+    X.HELD.clear()
     acts = X.team(B, sid, t, c, over=ov, frame=fi, skip=skip, ball=B.ball(sid) is not None)
     if sh:
         (x, z), pose = sh
@@ -224,6 +262,9 @@ def frame(sid, t, cam, label, fi=None):
     on_grass = {id(ov[n]) for n, lab in LABEL.items() if lab in ("slide", "lying") and n in ov}
     acts = [(a[0], a[1], a[2], ground_lift(a[2]), *a[4:]) if id(a[2]) in on_grass else a for a in acts]
     F.draw_actors(img, c, acts)
+    for X_, Z_, _, Y_, _h in X.HELD:                     # render 3: the ball in a keeper's hands casts no 2nd shadow
+        F.ball_at(img, c, X_, Z_, Y_, shadow_=False)
+    X.HELD.clear()
     F.goals(img, c, True)
     im = img.convert("RGB")
     if sid in MINUTE and label is not None:

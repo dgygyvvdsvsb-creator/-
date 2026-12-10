@@ -202,6 +202,9 @@ def _face(board, sid, name, t):
     return "up" if vz > 0 else "down"
 
 
+HELD = []   # front-view held balls of the current frame: stage5.frame draws them with no shadow
+
+
 def team(board, sid, t, c, frame=None, over=None, skip=(), ball=True, ball_y=.11):
     """frames18.team with fbs: pose/phase from the Track (steps from distance, walk = half stride), the push-off
     lift, the facing from the run. With FBS19_OFF=motion it IS frames18.team (EP18 behaviour)."""
@@ -234,7 +237,11 @@ def team(board, sid, t, c, frame=None, over=None, skip=(), ball=True, ball_y=.11
             pose = o.get("pose", "stand")
             sp = F.sprite(n, c, face, **o)
             if pose == "hold" and ball:
-                acts.append(F.held_ball(c, x, z, view))
+                hb = F.held_ball(c, x, z, view)
+                if view == "front":                      # render 3: drawn after the bodies, without a ground
+                    HELD.append(hb)                      # shadow (draw_actors gave the held ball a 2nd shadow)
+                else:
+                    acts.append(hb)
                 ball = False
             if frame is not None and on("transitions"):
                 board.rec.log(frame, n, pose, face)

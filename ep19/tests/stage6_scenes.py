@@ -59,7 +59,7 @@ CAM = {
     "s03": S.cam_up("A", back=10, h=8.0, hor=300),
     "s05": S.cam_up("A"),
     "s06": S.cam_up("A"),
-    "s07": fixed(F.SCam(3.0, 33.0, 6.0, 330, down=True, f=950)),
+    "s07": fixed(F.SCam(2.6, 17.5, 3.2, 540, f=700)),   # render 3: behind Leo, toward Kai's goal (it is in frame)
     "s08": lambda t: F.SCam(1.0, 26.5, 4.0, 330, f=950) if t < 16.3 else F.SCam(1.6, 8.0, 3.2, 330, f=950),
     "s09": S.cam_up("M14"),
     "s10": fixed(F.SCam(-0.8, 12.0, 4.4, 320, f=950)),
@@ -88,6 +88,7 @@ ZOOM = {   # scene -> fn(game t) -> (zoom, who, dy) or None
     "s17": lambda t: (1.6, pan("LEO", "N3", 14.6, 15.0, t), -40) if t >= 14.3 else None,
     "s06": lambda t: (1.6, "N8", -90),
     "s08": lambda t: (2.6, "N17", -110) if t >= 16.3 else None,
+    "s07": lambda t: (1.45, mid3("LEO", "DANTE", "DANTE", t), -70, 0.5),   # render 3: Leo + Dante big, goal kept
     "s13": lambda t: (1.5, "N17", -90),
     "s21": lambda t: s21_zoom(t),   # stage 8 framing; render 2: push in on the net for the goal, back out for Leo
     "s20": lambda t: (1.0 + .45 * ease((t - 22.0) / .8), "LEO", -60, ease((t - 22.0) / .8)),   # push in on Leo for the check and spin, Leo to the middle
@@ -205,6 +206,17 @@ def mid(a, b, t):
     return f
 
 
+def unPt(Pt, X, Y):
+    """inverse of the top-down projection (it is affine): screen -> pitch"""
+    ox, oy = Pt(0, 0)
+    ax, ay = Pt(1, 0)
+    bx, by = Pt(0, 1)
+    a, b, c_, d = ax - ox, bx - ox, ay - oy, by - oy
+    det = a * d - b * c_
+    X, Y = X - ox, Y - oy
+    return ((d * X - b * Y) / det, (-c_ * X + a * Y) / det)
+
+
 def topdown_s04():
     im = Image.new("RGB", (720, 1280), F.NAVY)
     Pt = F.topdown(im)
@@ -219,7 +231,14 @@ def topdown_s04():
     x17, y17 = Pt(*ps["N17"])
     bx, by = Pt(b[0], b[1])
     d.line([(x17, y17), (bx, by)], fill=Y_, width=4)                       # the 1 m between #17's toe and the ball
-    F.discs(im, Pt, {n: ps[n] for n in ps}, ball=(b[0], b[1]), hi=("N3", "N17"))
+    dp = {n: ps[n] for n in ps}
+    (a3, b3), (a7, b7) = Pt(*dp["N3"]), Pt(*dp["N17"])   # render 3: the card is a diagram — keep #3's disc clear of #17's
+    gap = math.hypot(a3 - a7, b3 - b7)
+    if gap < 64:
+        ux, uy = ((a3 - a7) / gap, (b3 - b7) / gap) if gap > 1 else (-1.0, 0.0)
+        m = (64 - gap) / 2
+        dp["N3"], dp["N17"] = unPt(Pt, a3 + ux * m, b3 + uy * m), unPt(Pt, a7 - ux * m, b7 - uy * m)
+    F.discs(im, Pt, dp, ball=(b[0], b[1]), hi=("N3", "N17"))
     return im
 
 
@@ -227,11 +246,12 @@ def ui_frame(sc, u):
     if sc == "s23":
         im = render_game("s22", 2.39, raw=True)
         im = ep17.dim(im.convert("RGBA"), .45).convert("RGB")
-        U.scoreboard(im, "HALF-TIME", min(1.0, u / .4))
+        U.scoreboard(im, "", min(1.0, u / .4))         # render 3: one HALF-TIME. only (the caption)
         return im
     if sc == "s26":
         im = render_game("s25", 1.79, raw=True)
-        im = ep17.dim(im.convert("RGBA"), .55).convert("RGB")
+        im = ep17.zcam(im.convert("RGBA"), 1.0 + .04 * ease(u / 7.2), 360, 700)   # render 3: a slow 4 % push-in behind the cards
+        im = ep17.dim(im, .55).convert("RGB")
         U.vote_cards(im, min(1.0, u / .4), min(1.0, max(0.0, (u - .5) / .4)),
                      hi=(.5 + .5 * math.sin((u - 3.2) * 7)) if u > 3.2 else 0.0)   # render 2: card 1 pulses once "1" is typed
         txt = "1" if u > 3.2 else ""

@@ -24,19 +24,19 @@ TEAM = {"YOU": "G", "LEO": "G", "N3": "G", "N8": "G", "KAI": "P", "DANTE": "P", 
 SHOTS = [
     dict(id="A", title="6:00 — short to #3, heavy touch, shield, #8, first attack", dur=17.4, paths={
         "YOU": [(0, 0, 4.9), (0.7, 0.08, 5.9), (1.35, 0.12, 6.45), (1.8, 0.1, 6.4), (6.0, 0, 4.5), (17.4, 0, 5.0)],
-        "N3": [(0, 2, 12), (2.35, 2.3, 12.0), (2.8, 2.33, 11.98), (3.15, 2.62, 11.78), (3.6, 3.25, 11.35), (7.8, 3.25, 11.35), (8.5, 2.9, 10.95),
+        "N3": [(0, 2, 12), (2.35, 2.3, 12.0), (2.8, 2.33, 11.98), (3.1, 2.6, 11.75), (3.5, 3.35, 11.22), (3.85, 3.78, 10.95), (4.15, 3.9, 10.85), (7.8, 3.9, 10.85), (8.5, 3.55, 10.45),
                (9.6, 3.0, 11.2), (11.5, 4.2, 13.5), (14.0, 4.5, 15.5), (17.4, 3.5, 16.5)],
         "N8": [(0, -7, 13), (1.6, -7, 13), (5.0, -5, 11.5), (8.2, -3, 9.9), (9.2, -2.6, 9.6), (9.4, -2.6, 9.6),
                (10.6, -2.8, 11.0), (12.9, -2.6, 13.8), (15.0, -2.4, 14.5), (17.4, -2.2, 15.0)],
         "LEO": [(0, 6, 23), (8.0, 6, 24), (12.0, 5.6, 23.8), (13.85, 5, 24.3), (15.0, 5, 24.3), (17.4, 5.3, 24.5)],
         "KAI": [(0, 0, 37), (14.0, 0.3, 36.5), (15.7, 0.6, 36.3), (17.4, 0.4, 36.0)],
         "DANTE": [(0, 4, 20), (6.0, 4, 21), (11.0, 4.3, 23), (12.7, 4.6, 26.2), (13.45, 4.75, 27.0),
-                  (13.75, 4.8, 26.8), (14.0, 4.88, 26.2), (14.2, 4.9, 25.9), (14.5, 4.9, 25.8),
-                  (15.8, 4.9, 25.8), (17.4, 4.8, 25.5)],                    # goal-side, then a 1.2 m slide
+                  (13.75, 4.75, 26.85), (14.0, 4.65, 26.6), (14.3, 4.55, 26.05), (14.6, 4.5, 25.9),
+                  (15.8, 4.5, 25.9), (17.4, 4.6, 25.5)],                    # goal-side, then a 1.2 m slide
         "N6": [(0, 0, 20), (3.0, 0.5, 18.5), (7.5, 1.5, 16), (11.0, -0.5, 15), (12.9, -1.2, 14.6), (15.7, -1.5, 15.5),
                (17.4, -4, 19)],
-        "N17": [(0, -6, 14), (1.4, -6, 14), (2.9, -2, 13.8), (3.9, 1.5, 13), (4.4, 3.0, 12.5), (4.9, 3.7, 12.15),
-                (6.5, 3.8, 11.95), (7.6, 4.05, 11.4), (8.0, 4.0, 11.3), (8.6, 4.1, 11.2), (9.3, 3.9, 12.0),
+        "N17": [(0, -6, 14), (1.4, -6, 14), (2.9, -2, 13.8), (3.9, 1.6, 13), (4.4, 3.4, 12.15), (4.9, 4.2, 11.72), (5.5, 4.4, 11.55),
+                (6.5, 4.45, 11.45), (7.6, 4.7, 10.9), (8.0, 4.65, 10.8), (8.6, 4.75, 10.7), (9.3, 4.3, 11.6),
                 (10.2, 2.5, 12.6), (11.5, 1.6, 15.5), (12.9, 1.5, 17.5), (15.7, 1.6, 17.8), (17.4, 3, 19)]}),
     dict(id="M14", title="14' — #3 gets it from #8: two touches, back to YOU; #17 watches", dur=1.6, paths={
         "YOU": [(0, 0, 5)], "N3": [(0, 1, 12), (1.6, 1.0, 11.8)], "N8": [(0, -4, 16), (1.6, -4.3, 16.5)],
@@ -174,17 +174,17 @@ def ball_A(B):
     b.roll(0.0, (0.4, 6.85), 0.6, who="YOU", label="dribble_touch")            # frame 0: the ball leaves his foot
     b.roll(1.35, foot(B, sid, "N3", 2.35)[:2], 1.0, who="YOU", label="short_pass")
     b.control(2.35, "N3")
-    b.heavy_touch(2.45, "N3", (3.35, 10.9), T=0.7)                              # HEAVY: 1.3 m away, he chases it
-    b.control(3.6, "N3", at=(3.35, 10.9, 0.11))        # render 2: he freezes 0.4 s, then chases
-    b.roll(8.0, (2.65, 10.5), 0.45, who="N3", label="sole_drag")                # he turns away from the poke
+    b.heavy_touch(2.45, "N3", (4.0, 10.35), T=1.0)                              # HEAVY (render 3): 2.4 m off his foot
+    b.control(4.0, "N3", at=(4.0, 10.35, 0.11))        # he freezes 0.35 s, then chases it down: 1.6 m in 0.75 s
+    b.roll(8.0, (3.3, 10.0), 0.45, who="N3", label="sole_drag")                 # he turns away from the poke
     b.roll(8.65, foot(B, sid, "N8", 9.35)[:2], 0.7, who="N3", label="short_pass")
     b.control(9.35, "N8")
     b.dribble(tr["N8"], 9.35, 12.9, "N8", every=0.5)
     b.roll(12.9, foot(B, sid, "LEO", 13.85)[:2], 0.95, who="N8", label="long_pass")
     b.control(13.85, "LEO")
-    b.roll(14.05, (4.95, 25.3), 0.04, who="LEO", label="shot")                 # into Dante's sliding leg
+    b.roll(14.2, (3.85, 25.9), 0.12, who="LEO", label="shot")                  # render 3: a real shot, 1.4 m clear of his foot
     kai = hands(B, sid, "KAI")(15.7)
-    b.fly(14.09, kai, 1.61, who="DANTE", part="block", label="deflection")     # loops up off the leg
+    b.fly(14.32, kai, 1.38, who="DANTE", part="block", label="deflection")     # ... then Dante's sliding leg: loops up
     b.control(15.7, "KAI", "hands", at=kai)                                      # into Kai's chest
     b.carry(15.7, 17.4, hands(B, sid, "KAI"), "KAI", part="hands")
     B.set_ball(sid, b)
@@ -273,8 +273,8 @@ WAIVERS = [   # (sequence, kind, who-substring, t0, t1, why) — rules that do n
     ("B", "launch", "YOU", 9.05, 9.35, "a keeper's dive is a jump, not a run: take-off is explosive by design"),
     ("B", "stop_dead", "YOU", 9.05, 9.35, "a dive ends on the grass, not on the feet"),
     ("HT", "crowd", "", 0.0, 9.9, "half-time: the ball is dead, a team talk is a huddle"),
-    ("A", "launch", "DANTE", 13.7, 14.0, "a slide tackle is a throw of the body, not a sprint start"),
-    ("A", "stop_dead", "DANTE", 13.85, 14.6, "a slide ends on the grass: friction stops him"),
+    ("A", "launch", "DANTE", 13.95, 14.3, "a slide tackle is a throw of the body, not a sprint start"),
+    ("A", "stop_dead", "DANTE", 14.2, 14.9, "a slide ends on the grass: friction stops him"),
 ]
 
 
