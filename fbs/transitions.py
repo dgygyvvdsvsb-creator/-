@@ -12,7 +12,7 @@ ALLOWED = {
     ("stand", "hurt"), ("run", "hurt"), ("hurt", "lying"), ("catch", "stand"), ("ready", "hold"),
     ("stand", "celebrate"), ("run", "celebrate"),
     # EP19: a slide tackle and a keeper getting up with the ball he held on the grass
-    ("run", "slide"), ("slide", "sit"), ("sit", "stand"), ("lying", "sit"), ("sit", "hold"), ("dive", "lying"),
+    ("run", "slide"), ("slide", "sit"), ("stand", "point"), ("celebrate", "stand"), ("sit", "stand"), ("lying", "sit"), ("sit", "hold"), ("dive", "lying"),
 }
 MIN_FRAMES = 2            # a pose shown for one frame only reads as a flicker
 

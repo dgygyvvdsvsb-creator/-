@@ -66,6 +66,8 @@ class Board:
         if on("ball") and sid in self._balls:
             x, z, _ = self._balls[sid].at(t)
             return ps, (x, z)
+        if "ball" not in self.shots[sid]:                   # no ball in play (half-time)
+            return ps, (0.0, 20.0)
         return ps, _linear(self.shots[sid], t)[1]
 
     # stage 2 ------------------------------------------------------------

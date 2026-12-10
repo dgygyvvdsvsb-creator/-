@@ -56,3 +56,51 @@ def scoreboard(im, label="HT", k=1.0, home=1, away=1):
            stroke_width=4, stroke_fill=(22, 18, 30))
     d.text((360, y0 + H * .86), label, font=font(900, int(34 * s)), fill=Y_, anchor="mm")
     return im
+
+
+def score_chip(im, txt):
+    """the match chip, top-left: minute · score (S = our green side, D = Dante's purple side)"""
+    d = ImageDraw.Draw(im)
+    fo = font(800, 26)
+    w = d.textlength(txt, font=fo)
+    x0, y0 = 28, 282
+    d.rounded_rectangle([x0, y0, x0 + w + 60, y0 + 40], 12, fill=(10, 14, 32), outline=W_, width=3)
+    d.rectangle([x0 + 10, y0 + 12, x0 + 22, y0 + 28], fill=GREEN)
+    d.rectangle([x0 + w + 38, y0 + 12, x0 + w + 50, y0 + 28], fill=PURPLE)
+    d.text((x0 + 30 + w / 2, y0 + 20), txt, font=fo, fill=W_, anchor="mm")
+    return im
+
+
+VOTE = (("1", "TRUST #3. KEEP FEEDING HIM THE BALL.", "+ HE'S LEARNING FAST", "− #17 ALL GAME", Y_),
+        ("2", "PLAY SAFE. I'LL FIND LEO.", "+ YOUR BEST PASS", "− DANTE IS WAITING", G_))
+
+
+def vote_cards(im, k1, k2):
+    """EP18's card layout (everything above y 1085, clear of TikTok's own UI), EP19's options"""
+    d = ImageDraw.Draw(im)
+    for i, ((n, t1, plus, minus, col), k) in enumerate(zip(VOTE, (k1, k2))):
+        if k <= .02:
+            continue
+        y = 884 + i * 104 + int(60 * (1 - min(1, k)))
+        d.rounded_rectangle([40, y, 680, y + 94], 16, fill=NAVY, outline=col, width=5)
+        d.ellipse([58, y + 15, 122, y + 79], fill=col, outline=(22, 18, 30), width=4)
+        d.text((90, y + 47), n, font=font(900, 38), fill=(22, 18, 30), anchor="mm")
+        size = 26 if len(t1) > 26 else 30
+        d.text((140, y + 22), t1, font=font(900, size), fill=col, anchor="lm")
+        d.text((140, y + 52), plus, font=font(800, 20), fill=W_, anchor="lm")
+        d.text((140, y + 75), minus, font=font(800, 20), fill=(240, 150, 150), anchor="lm")
+    return im
+
+
+def comment_box(im, text, cursor):
+    d = ImageDraw.Draw(im)
+    Y = -90
+    d.rounded_rectangle([60, 880 + Y, 660, 960 + Y], 36, fill=(250, 250, 252), outline=(22, 18, 30), width=4)
+    d.text((100, 920 + Y), "Add comment…" if not text else text, font=font(800, 30),
+           fill=(150, 150, 160) if not text else (22, 18, 30), anchor="lm")
+    if cursor and text:
+        w = d.textlength(text, font=font(800, 30))
+        d.rectangle([104 + w, 902 + Y, 108 + w, 938 + Y], fill=(22, 18, 30))
+    d.ellipse([590, 892 + Y, 646, 948 + Y], fill=(234, 46, 72))
+    d.polygon([(608, 908 + Y), (608, 932 + Y), (630, 920 + Y)], fill=W_)
+    return im

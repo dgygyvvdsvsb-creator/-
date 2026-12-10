@@ -23,6 +23,7 @@ sys.path.insert(0, HERE)
 from common import mp4                                  # noqa: E402
 import positions19 as P                                 # noqa: E402
 import ui19 as U                                        # noqa: E402
+import poses19 as Q                                     # noqa: E402
 
 X, B = P.board()
 F = X.F
@@ -65,11 +66,17 @@ def fixed(c):
 def kick_over(sid, n, t):
     """a kick pose around each of his touches: wind-up .18 s before, follow-through .12 s after. A keeper (who waits
     in 'ready') straightens up to 'stand' for .15 s before and after: ready -> stand -> kick -> stand -> ready."""
-    for tt, who, part, label in B.ball(sid).touches:
+    for tt, who, part, label in (B.ball(sid).touches if B.ball(sid) else ()):
         if who != n or label not in KICKS:
             continue
         lo = tt - .18 if tt - .18 >= .1 else 0.0             # a kick right at the cut starts on the first frame
-        if lo <= t < tt + .12:
+        hi = tt + .12
+        for _, s2, g0, _, _ in P.SCENES:                     # a cut 1-3 frames off the wind-up / follow-through:
+            if s2 == sid and lo - .1 < g0 <= lo:             # snap to the cut, so no pose is shown for one frame
+                lo = g0
+            if s2 == sid and hi - .1 <= g0 < hi:
+                hi = g0
+        if lo <= t < hi:
             return dict(pose="kickL" if n in LEFT else "kick", phase=F._seg([(tt - .18, .3), (tt, .75), (tt + .12, 1.0)], t))
         if n in ("YOU", "KAI") and (tt - .33 <= t < tt - .18 or tt + .12 <= t < tt + .27):
             return dict(pose="stand")
@@ -111,7 +118,7 @@ def special_A(o, t, c):
         o["DANTE"] = sp.rotate(-int(35 * k) * F.screen_dir(c, 1), resample=Image.NEAREST, expand=True)
         LABEL["DANTE"] = "slide"
     elif 14.6 <= t < 15.6:
-        o["DANTE"] = dict(pose="sit", face="down")
+        o["DANTE"] = dict(pose="sit", face="up")         # on the grass, turned to watch the loop go to Kai
     if t >= 15.7:
         o["KAI"] = dict(pose="hold", face="down")
     elif 15.35 <= t < 15.7:
@@ -119,9 +126,9 @@ def special_A(o, t, c):
 
 
 def special_B(o, t, c):
-    if 6.5 <= t < 8.7:
+    if 6.5 <= t < 8.9:                                   # set until the shot (8.88): he does not guess
         o["YOU"].update(pose="ready", face="up")          # stays on his feet, side-steps
-    if 8.7 <= t < 9.15:
+    if 8.9 <= t < 9.15:
         o["YOU"] = F.dive_sprite("YOU", c, "up", -1)
         LABEL["YOU"] = "dive"
     elif 9.15 <= t < 11.5:
@@ -133,8 +140,13 @@ def special_B(o, t, c):
         o["YOU"] = dict(pose="hold", face="up")
     elif 16.8 <= t < 17.3:
         o["YOU"] = dict(pose="stand", face="up")
-    if t >= 25.6:
+    if 25.6 <= t < 27.5:
         o["LEO"] = dict(pose="celebrate", face="down")
+    elif 27.5 <= t < 27.9:
+        o["LEO"] = dict(pose="stand", face="down")      # he turns, looks for #3
+    elif t >= 27.9:                                      # and points at him
+        o["LEO"] = point_at(c, "B", t, "LEO", "N3")
+        LABEL["LEO"] = "point"
     if 24.95 <= t < 25.15:                               # set: Kai plants his feet before the dive
         o["KAI"] = dict(pose="ready", face="down")
     if 25.15 <= t < 25.55:                               # low shot, far corner: Kai dives, fingertips short
@@ -153,11 +165,29 @@ def special_M(o, t, c):
 
 CUR = [None]
 LABEL = {}                                               # name -> pose label of a ready (custom) sprite this frame
-SPECIAL = {"A": special_A, "B": special_B, "M14": special_M, "M27": special_M, "M38": special_M}
+def point_at(c, sid, t, who, target, face="down"):
+    """the pointing arm on the side of the target as the camera sees it (front view)"""
+    tr = B.tracks(sid)
+    sp = F.sprite(who, c, face, pose="stand")
+    right = c.p(*tr[target].at(t))[0] > c.p(*tr[who].at(t))[0]
+    return Q.point(sp) if right else Q.point_left(sp)
+
+
+def special_HT(o, t, c):
+    if .6 <= t < .9:
+        o["KAI"] = dict(pose="stand", face="down")
+    elif .9 <= t < 2.3:                                  # "#17. STAY ON #3." — the arm toward #3
+        o["KAI"] = point_at(c, "HT", t, "KAI", "N3")
+        LABEL["KAI"] = "point"
+    elif 2.3 <= t < 2.6:
+        o["KAI"] = dict(pose="stand", face="down")
+
+
+SPECIAL = {"A": special_A, "B": special_B, "M14": special_M, "M27": special_M, "M38": special_M, "HT": special_HT}
 MINUTE = {"M14": "14'", "M27": "27'", "M38": "38'"}
 
 
-DIVES = {("B", "YOU"): (8.7, 9.15, .15), ("B", "KAI"): (25.15, 25.55, .25)}
+DIVES = {("B", "YOU"): (8.9, 9.15, .15), ("B", "KAI"): (25.15, 25.55, .25)}
 
 
 def lift(sid, n, t):
@@ -179,7 +209,7 @@ def frame(sid, t, cam, label, fi=None):
     sh = shuffle(sid, t)
     if sh:
         skip = ("YOU",)
-    acts = X.team(B, sid, t, c, over=ov, frame=fi, skip=skip)
+    acts = X.team(B, sid, t, c, over=ov, frame=fi, skip=skip, ball=B.ball(sid) is not None)
     if sh:
         (x, z), pose = sh
         acts.append((x, z, F.sprite("YOU", c, "up", pose=pose), 0, 1.6))
@@ -190,16 +220,30 @@ def frame(sid, t, cam, label, fi=None):
             B.rec.log(fi, n, lab)
     if sid == "B":
         acts = [(a[0], a[1], a[2], a[3] + _lift_for(a, sid, t), *a[4:]) for a in acts]
+    on_grass = {id(ov[n]) for n, lab in LABEL.items() if lab in ("slide", "lying") and n in ov}
+    acts = [(a[0], a[1], a[2], ground_lift(a[2]), *a[4:]) if id(a[2]) in on_grass else a for a in acts]
     F.draw_actors(img, c, acts)
     F.goals(img, c, True)
     im = img.convert("RGB")
-    if sid in MINUTE:
+    if sid in MINUTE and label is not None:
         U.minute(im, MINUTE[sid], k=min(1.0, t / .25))
+    if label is None:
+        return im
     d = ImageDraw.Draw(im)
     d.rectangle([0, 1190, 720, 1280], fill=(10, 14, 32))
     d.text((20, 1200), f"TEST · {label}", fill=(255, 220, 60))
     d.text((20, 1230), f"{sid}  game {t:5.2f} s   (not the episode)", fill=(255, 255, 255))
     return im
+
+
+def ground_lift(sp):
+    """lift for a rotated sprite (slide, lying) so its lowest pixel rests on the grass. draw_actors centres a
+    rotated sprite at Y + .45 m (.15 m if it is wide, lying flat); 31 sprite px = 1.6 m."""
+    alpha = sp.getchannel("A")
+    box = alpha.getbbox()
+    below = (box[3] - sp.height / 2) * 1.6 / 31.0           # metres from the centre down to the lowest pixel
+    add = .15 if sp.width > sp.height * 1.4 else .45
+    return below - add
 
 
 SHUFFLE = {"B": (6.5, 8.6, .3, .1)}                      # YOU's side-steps: (t0, t1, step every, step lasts)
