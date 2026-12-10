@@ -280,6 +280,21 @@ def _():
     assert not checks.check_sync([(s0 + _inv(E.W14(T), catch), "catches")], words)
 
 
+@case("ball: heavy_touch rolls away 1.3 m and dies; its speed is inside the heavy-touch window")
+def _():
+    b = Ball(0.0, 0.3, t=0.0, owner="A")
+    b.control(0.0, "A")
+    b.heavy_touch(0.1, "A", (0.9, 1.25), T=0.7)
+    x, z, _ = b.at(0.8)
+    assert abs(math.dist((x, z), (0.9, 1.25)) ) < 1e-6
+    v0 = math.hypot(*b.vel(0.11)[:2])
+    from fbs.ball import SPEED
+    lo, hi = SPEED["heavy_touch"]
+    assert lo <= v0 <= hi, v0
+    v1 = math.hypot(*b.vel(0.79)[:2])
+    assert v1 < 0.25 * v0, (v0, v1)
+
+
 if __name__ == "__main__":
     for ok, name, msg in RESULTS:
         print(("PASS " if ok else "FAIL ") + name + ("" if ok else f"\n       {msg}"))

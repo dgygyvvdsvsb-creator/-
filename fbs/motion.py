@@ -132,6 +132,8 @@ class Track:
             n = max(1, int((t1 - t0) * 120))
             d, cyc, acc, ph, prev = [0.0], [0.0], 0.0, 0.0, self.at(t0)
             dt = (t1 - t0) / n
+            if dt <= 0:                      # a still track (one waypoint): no distance, no steps
+                n = 0
             for i in range(1, n + 1):
                 cur = self.at(t0 + dt * i)
                 step = math.dist(prev, cur)

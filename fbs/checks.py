@@ -76,7 +76,9 @@ def check_ball(ball, t0, t1, fps=motion.FPS, vmax=32.0):
         prev = cur
     for s in ball.segs:
         if s.who and s.label in SPEED and s.t1 > s.t0:
-            v = math.hypot(*ball.vel(s.t0 + 1e-3)[:2])
+            # just after the touch, but past the 1/120 s central difference: at t0 it would average the rest
+            # before the kick with the flight after it and read half the speed
+            v = math.hypot(*ball.vel(s.t0 + min(0.02, (s.t1 - s.t0) / 2))[:2])
             lo, hi = SPEED[s.label]
             if not lo <= v <= hi:
                 out.append(Issue("MINOR", "ball_speed", f"{s.label} by {s.who} leaves at {v:.1f} m/s "
@@ -121,7 +123,7 @@ def check_ball_through(ball, tracks, t0, t1, fps=motion.FPS, radius=0.28, grace=
                 continue
             if nxt and n == nxt[1] and nxt[0] - t < grace:
                 continue
-            if last and n == last[1] and last[3] in ("control", "dribble touch", "held"):
+            if last and n == last[1] and last[3] in ("control", "dribble touch", "held", "pick up"):
                 continue                                   # the ball is at his own feet / in his hands
             if math.dist((x, z), tr.at(t)) < radius:
                 out.append(Issue("MAJOR", "through_body", f"the ball ({y:.2f} m high) goes through {n}", t))

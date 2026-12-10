@@ -23,6 +23,7 @@ GRASS_DECEL = 2.2         # m/s², a pass rolling on short wet grass (stylised: 
 # speeds that read right on screen (m/s); a check flags anything outside
 SPEED = {
     "dribble_touch": (2.0, 9.0),
+    "heavy_touch": (1.5, 6.0),       # a first touch that bounces away from the receiver (EP19 #3)
     "short_pass": (6.0, 15.0),
     "long_pass": (10.0, 24.0),
     "shot": (13.0, 30.0),
@@ -77,6 +78,11 @@ class Ball:
         v1 = arrive * v0
         self._push(Seg(t0, t0 + T, "roll", fn, who, part, label), (to[0], to[1], R), (ux * v1, uz * v1, 0.0))
         return v0
+
+    def heavy_touch(self, t0, who, to, T=0.7, part="foot"):
+        """a first touch that does not kill the ball: it bounces off the foot and rolls `to` (x, z), dying almost
+        to a stop (arrive 0.15). The receiver has to chase it: a visible mistake, not a pass."""
+        return self.roll(t0, to, T, who=who, part=part, arrive=0.15, label="heavy_touch")
 
     def fly(self, t0, to, T, who=None, part="foot", label="lofted"):
         """a gravity arc from where the ball is to `to` (x, z, y) in T seconds. Returns (speed at launch, apex y)."""

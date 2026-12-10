@@ -105,6 +105,13 @@ class Board:
         self._balls[sid] = b
         return b
 
+    def owner(self, sid, t):
+        """who had the ball last at t: from the built Ball's touches, else the storyboard's ball list"""
+        b = self._balls.get(sid)
+        if b is not None:
+            return _owner_ball(b, t)
+        return _owner(self.shots[sid], t) if "ball" in self.shots[sid] else None
+
     def facing(self, sid):
         """name -> fn(t) in degrees (0 = +Z): the same rule the drawing uses (_face), for the contact checks"""
         out = {}
@@ -138,7 +145,7 @@ class Board:
             for k in range(int(t1 * 2) + 1):                         # every 0.5 s of game time
                 t = k / 2
                 snap = {n: track.at(t) for n, track in tr.items()}
-                owner = _owner(s, t)
+                owner = self.owner(sid, t)
                 kp = {side: next((n for n in self.keepers if self.team.get(n) == side), None) for side in ("G", "P")}
                 iss += tactics.check_snapshot(snap, self.team, kp, t, owner=owner,
                                               allowed=tuple(n for pair, _ in situations for n in pair) if situations else ())
@@ -147,6 +154,14 @@ class Board:
                 iss += tactics.expect_blocked(snap, a, r, blk, self.team, t) if kind == "blocked" else \
                     tactics.expect_open(snap, a, r, self.team, t)
         return iss
+
+
+def _owner_ball(ball, t):
+    own = None
+    for tt, who, part, label in ball.touches:
+        if tt <= t and who:
+            own = who
+    return own
 
 
 def _owner(shot, t):
