@@ -92,7 +92,7 @@
 | EP16 | A EGO / B TRUST | TRUST | пас, офсайд, 0–1 (EP17) |
 | EP17 | (решение создателя) | «Team» / «trust was worth it» | перчатки возвращаются (EP18) |
 | EP18 | 1 LONG TO LEO / 2 SHORT TO #3 | **2 SHORT TO #3** (сообщено создателем) | короткий на #3, тяжёлое касание, позже гол 1–1 (EP19) |
-| **EP19** | 1 TRUST #3. KEEP FEEDING HIM THE BALL. / 2 PLAY SAFE. I'LL FIND LEO. | **ещё не известно** (публикация 10.12.2026) | — |
+| **EP19** | 1 TRUST #3. KEEP FEEDING HIM THE BALL. / 2 PLAY SAFE. I'LL FIND LEO. | итог голосования **не подтверждён**; для EP20 — **решение автора: TRUST #3** (не зрительский выбор) | — (EP20 ещё не сделан) |
 
 ## 7. Открытые линии и противоречия
 
