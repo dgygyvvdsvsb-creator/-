@@ -3,7 +3,7 @@
 Built on the existing EP18/EP19 drawing functions (imported read-only); everything new lives in this file.
 Engine (ep6), EP01–EP19 code and outputs are untouched.
 
-  python3 ep20/tests/tests20.py s01|s03|s05 [frames t...]
+  python3 ep20/tests/tests20.py s01|s03|s05|s06 [frames t...]
       clip  -> ep20/out/tests/clips/EP20_test_<scene>.mp4 + <scene>_phone_sheet.png (frames at phone size)
       frames-> ep20/out/tests/clips/<scene>_<t>.png (full size)
 """
@@ -256,8 +256,8 @@ def _c3a1(t):
 
 S3_CAMS = [(0.0, .75, _c3a1),
            (.75, 2.05, lambda t: F.SCam(1.8, 19.5, 6.2, 290, down=False, f=760)),   # high, behind #8: all four
-           (2.05, 3.6, lambda t: F.SCam(1.8, 22.0, 6.0, 280, down=False, f=1150)),  # behind the play: Kai, ball, Leo
-           (3.6, 5.01, lambda t: F.SCam(1.3, 39.6 - .4 * (t - 3.6), 1.6, 470, down=True, f=700))]
+           (2.05, 5.01, lambda t: F.SCam(1.8, 22.0, 6.0, 280, down=False, f=1150))]  # behind the play: Kai, ball, Leo
+T_TAC = 4.1                                               # P1: 0.9 s tactical diagram 4.1–5.0 (replaces most of 3c)
 
 
 def kai_sprite(c, t):
@@ -266,13 +266,13 @@ def kai_sprite(c, t):
         return x, z, dict(name="KAI", face="down", pose="ready"), 0
     if t < 2.15:
         return x, z, body("KAI", S3["KAI"], t, "down")[2], 0
-    if t < 3.5:                                           # down on the ball: dive sprite toward +x, flat on the grass
+    if t < 3.35:                                          # down on the ball: dive sprite toward +x, flat on the grass
         spr = F.dive_sprite("KAI", c, "down", 1)
         return x + .15, z - .1, spr, S.ground_lift(spr) if t >= 2.3 else .25
-    if t < 3.75:
+    if t < 3.6:                                           # sits up, ball in his gloves
         return x, z, dict(name="KAI", face="down", pose="sit"), 0
     spec = dict(name="KAI", face="down", pose="hold")
-    if t >= 4.0:                                          # points at #8 (screen side follows the camera)
+    if t >= 3.75:                                         # up, points at #8 (screen side follows the camera)
         sp_ = F.sprite("KAI", c, "down", pose="catch" if not c.down else "stand")
         from poses19 import point
         return x, z, point(sp_), 0
@@ -299,10 +299,10 @@ def s03(t):
     b = s3_ball(t)
     if b is None:                                         # the ball under Kai's gloves, at his chest side
         kx, kz, _ = S3["KAI"].at(t)
-        b = (S3_B1[0], S3_B1[1], 0) if t < 3.5 else None
+        b = (S3_B1[0], S3_B1[1], 0) if t < 3.35 else None
     if b is None:
         kx, kz, _ = S3["KAI"].at(t)
-        b = (kx, kz - .22, .92) if c.down else (kx + .37, kz + .22, .56)
+        b = (kx, kz - .22, .92) if c.down else ((kx + .1, kz + .25, .45) if t < 3.6 else (kx + .37, kz + .22, .56))
     rings, chips = [], []
     kx, kz, _ = S3["KAI"].at(t)
     lx, lz, _ = S3["LEO"].at(t)
@@ -311,17 +311,108 @@ def s03(t):
     rings.append((kx, kz, PURPLE, window(t, .75, 1.7)))  # Kai's start: the moment #8 looks up
     x8, z8, _ = S3["N8"].at(t)
     x6, z6, _ = S3["N6"].at(t)
-    rings.append((x8, z8, GREEN, window(t, 4.0, 5.0)))
-    rings.append((x6, z6, PURPLE, window(t, 4.0, 5.0)))
-    chips.append((x8, z8, "#8", GREEN, window(t, 4.0, 5.0)))
-    chips.append((x6, z6, "#6", PURPLE, window(t, 4.0, 5.0)))
+    rings.append((x8, z8, GREEN, window(t, 3.75, T_TAC)))
+    chips.append((x8, z8, "#8", GREEN, window(t, 3.75, T_TAC)))
 
     def after(im):
         if .75 <= t < 2.4:
             cap(im, "KAI SAW IT FIRST.", keys=("FIRST.",))
-        if t >= 3.8:
+        if t >= 3.7:
             cap(im, "#6 — TAKE #8.", keys=("#6", "#8."), col=(235, 225, 255))
+    if t >= T_TAC:
+        return tactical(S3_TAC, t - T_TAC, after)
     return draw(c, acts, rings, chips, ball=b, after=after)
+
+
+# ---------------------------------------------------------------- P1: tactical diagram (top-down, positions from the shot)
+def _tac_pos(n):
+    return S3[n].at(T_TAC)[:2]
+
+
+S3_TAC = dict(
+    players=[("#8", "N8", GREEN), ("#3", "N3", GREEN), ("LEO", "LEO", GREEN),
+             ("#6", "N6", PURPLE), ("#17", "N17", PURPLE), ("KAI", "KAI", PURPLE), ("DANTE", "DANTE", PURPLE)],
+    hot=("#8", "#6", "#3", "#17"),                        # the four that carry the idea; the rest dimmed
+    arrow=("N6", "N8"),                                   # #6 -> #8
+    pair=("N17", "N3"),                                   # #17 stays on #3
+    ball="KAI",
+)
+TAC_X, TAC_Z = (-6.5, 9.5), (16.0, 40.6)                  # the part of the pitch shown (our attack goes UP)
+
+
+def tactical(spec, u, after=None):
+    """0.9 s top-down board: dark UI background, pitch panel, team tokens, one arrow, one marking pair"""
+    W, H = 720, 1280
+    im = Image.new("RGB", (W, H))
+    d = ImageDraw.Draw(im, "RGBA")
+    for y in range(H):                                    # UI gradient #05081A -> #19255A
+        a = y / H
+        d.line([(0, y), (W, y)], fill=(int(5 + 20 * a), int(8 + 29 * a), int(26 + 64 * a)))
+    pop = .85 + .15 * U._pop(min(1.0, u / .12))
+    y0, y1 = 300, 1170                                    # below the caption, above the TikTok UI band
+    sc = (y1 - y0) / (TAC_Z[1] - TAC_Z[0])               # px per metre
+    x0 = W / 2 - sc * (TAC_X[1] - TAC_X[0]) / 2
+    x1 = W - x0
+    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+    def P(x, z):
+        px = x0 + (x - TAC_X[0]) * sc
+        py = y1 - (z - TAC_Z[0]) * sc
+        return cx + (px - cx) * pop, cy + (py - cy) * pop
+    # pitch panel: mowing stripes, lines, Kai's goal at the top
+    (ax, ay), (bx, by) = P(TAC_X[0], TAC_Z[1]), P(TAC_X[1], TAC_Z[0])
+    d.rounded_rectangle([ax - 8, ay - 8, bx + 8, by + 8], radius=14, fill=(14, 22, 52), outline=(70, 90, 150), width=3)
+    for k in range(int(TAC_Z[0]), int(TAC_Z[1]) + 1, 3):
+        (_, s0), (_, s1) = P(0, k), P(0, min(TAC_Z[1], k + 3))
+        d.rectangle([ax, s1, bx, s0], fill=(46, 150, 74) if (k // 3) % 2 else (40, 138, 68))
+    wl = (250, 250, 250, 230)
+    lw = max(3, int(4 * pop))
+    d.rectangle([ax, ay, bx, by], outline=wl, width=lw)
+    _, zh = P(0, 20.0)
+    d.line([(ax, zh), (bx, zh)], fill=wl, width=lw)        # halfway line
+    (gx0, gy0), (gx1, gy1) = P(-6, 40), P(6, 33)
+    d.rectangle([max(ax, gx0), gy0, min(bx, gx1), gy1], outline=wl, width=lw)
+    (gx0, gy0), (gx1, gy1) = P(-2.5, 40.6), P(2.5, 40)
+    d.rectangle([gx0, gy0, gx1, gy1], fill=(240, 240, 240, 200))
+    if u < .1:
+        if after:
+            after(im)
+        return im
+    k = min(1.0, (u - .12) / .3)                           # arrow grows 0.12–0.42 s
+    pos = {n: P(*_tac_pos(n)) for _, n, _ in spec["players"]}
+    (px, py), (qx, qy) = pos[spec["pair"][0]], pos[spec["pair"][1]]   # tight marking: tokens side by side, not stacked
+    L = math.hypot(px - qx, py - qy) or 1
+    pos[spec["pair"][0]] = (qx + (px - qx) / L * 66, qy + (py - qy) / L * 66)
+    # marking pair #17 -> #3: one thick purple link + ring around #3
+    (px, py), (qx, qy) = pos[spec["pair"][0]], pos[spec["pair"][1]]
+    d.line([(px, py), (qx, qy)], fill=PURPLE + (255,), width=8)
+    d.ellipse([qx - 40, qy - 40, qx + 40, qy + 40], outline=PURPLE + (255,), width=6)
+    # arrow #6 -> #8
+    (px, py), (qx, qy) = pos[spec["arrow"][0]], pos[spec["arrow"][1]]
+    L = math.hypot(qx - px, qy - py)
+    ux, uy = (qx - px) / L, (qy - py) / L
+    ex, ey = px + ux * (L - 44) * k, py + uy * (L - 44) * k
+    d.line([(px + ux * 30, py + uy * 30), (ex, ey)], fill=Y_ + (255,), width=10)
+    if k > .3:
+        hx, hy = -uy, ux
+        d.polygon([(ex + ux * 26, ey + uy * 26), (ex + hx * 20, ey + hy * 20), (ex - hx * 20, ey - hy * 20)],
+                  fill=Y_ + (255,))
+    if k >= 1:
+        d.ellipse([qx - 40, qy - 40, qx + 40, qy + 40], outline=Y_ + (255,), width=6)
+    # tokens
+    fo = F.font(900, 30)
+    for lab, n, col in spec["players"]:
+        x, y = pos[n]
+        hot = lab in spec["hot"]
+        r = 30 if hot else 22
+        al = 255 if hot else 120
+        d.ellipse([x - r, y - r, x + r, y + r], fill=col + (al,), outline=(10, 14, 32, 255), width=4)
+        f2 = fo if hot else F.font(900, 18)
+        d.text((x, y), lab.lstrip("#") if hot else lab[0], font=f2, fill=(10, 14, 32, al), anchor="mm")
+        if n == spec["ball"]:
+            d.ellipse([x + r - 4, y - r - 10, x + r + 18, y - r + 12], fill=(250, 250, 250), outline=(10, 14, 32), width=3)
+    if after:
+        after(im)
+    return im
 
 
 # ---------------------------------------------------------------- S05 — chip over YOU, the catch (local 0–5.5 = 18.5–24.0)
@@ -436,8 +527,82 @@ def s05(t):
     return draw(c, acts, ball=b, after=after)
 
 
+# ---------------------------------------------------------------- S06 + P2 — "I KNOW YOUR FIRST TOUCH." with the EP19 memory
+# local 0–3.0 = series 25.5–28.5. 6a 0–1.3 · memory 1.3–2.1 (genuine EP19 render-3 frames, read only) · 6b 2.1–3.0
+EP19_SRC = os.path.join(HERE, "../../ep19/out/render3/EP19_render3_novoice.mp4")
+MEM_T0, MEM_LEN = 2.4, .8                               # EP19 s02: #3's heavy first touch, ball runs away from him
+MEM_CROP = (120, 620, 720, 1250)                          # #3 and the ball; EP19 captions and header stay outside
+T_MEM0, T_MEM1 = 1.3, 2.1
+_MEM = []
+
+
+def mem_frames():
+    if not _MEM:
+        wd = os.path.join(WORK, "ep19_mem")
+        shutil.rmtree(wd, ignore_errors=True)
+        os.makedirs(wd)
+        subprocess.run(["ffmpeg", "-loglevel", "error", "-ss", str(MEM_T0), "-t", str(MEM_LEN), "-i", EP19_SRC,
+                        "-vf", f"fps={FPS}", os.path.join(wd, "m_%03d.png")], check=True)
+        _MEM.extend(Image.open(os.path.join(wd, f)).convert("RGB") for f in sorted(os.listdir(wd)))
+    return _MEM
+
+
+P6 = dict(                                                # camera between YOU and #3, looking up the pitch
+    N3=Path([(0, 1.2, 9.5), (3.0, 1.2, 9.5)]),           # faces YOU (our goal): front view
+    N17=Path([(0, 2.1, 7.9), (.55, 1.85, 9.6), (1.3, 1.6, 12.6), (3.0, 1.4, 16.5)]),   # jogs back past #3's shoulder
+)
+
+
+def _cam6(t):
+    if t < T_MEM1:
+        return F.SCam(1.6, 5.6, 1.3, 520, down=False, f=900)
+    k = min(1.0, (t - T_MEM1) / .6)
+    k = k * k * (3 - 2 * k)
+    return F.SCam(1.6 - .3 * k, 5.6 + 1.1 * k, 1.3, 520, down=False, f=900 + 300 * k)   # push-in on #3, ≤ 1.6x
+
+
+def s06_live(t):
+    c = _cam6(t)
+    acts = []
+    s3 = F.sprite("N3", c, "down", pose="stand")
+    if t >= T_MEM1 + .15:                                 # after the memory: his eyes drop
+        s3 = S.head_down(s3)
+    acts.append((*P6["N3"].at(t)[:2], s3, 0))
+    acts.append((*P6["N17"].at(t)[:2], body("N17", P6["N17"], t, "up")[2], 0))
+    def after(im):
+        if t >= .35:
+            cap(im, "I KNOW YOUR FIRST TOUCH.", keys=("FIRST", "TOUCH."), col=(235, 225, 255))
+    return draw(c, acts, after=after)
+
+
+def s06(t):
+    if not (T_MEM0 <= t < T_MEM1):
+        return s06_live(t)
+    u = t - T_MEM0
+    bg = s06_live(T_MEM0 - 1 / FPS)                       # the live shot holds, dimmed, behind the memory
+    bg = Image.blend(bg, Image.new("RGB", bg.size, (5, 8, 26)), .62)
+    fr = mem_frames()
+    m = fr[min(len(fr) - 1, int(u * FPS))].crop(MEM_CROP)
+    g = m.convert("L").convert("RGB")                     # memory look: a little desaturated, warm
+    m = Image.blend(m, Image.merge("RGB", [g.split()[0].point(lambda v: min(255, v + 18)), g.split()[1],
+                                           g.split()[2].point(lambda v: int(v * .85))]), .35)
+    pop = .9 + .1 * U._pop(min(1.0, u / .12))
+    w = int(560 * pop)
+    h = int(w * m.height / m.width)
+    m = m.resize((w, h), Image.NEAREST)
+    x0, y0 = (720 - w) // 2, 640 - h // 2 + 40
+    d = ImageDraw.Draw(bg)
+    d.rounded_rectangle([x0 - 10, y0 - 10, x0 + w + 10, y0 + h + 10], radius=16, fill=(245, 245, 240))
+    bg.paste(m, (x0, y0))
+    fo = F.font(900, 30)
+    d.rounded_rectangle([x0 + 14, y0 + 14, x0 + 150, y0 + 60], radius=10, fill=(10, 14, 32), outline=Y_, width=3)
+    d.text((x0 + 82, y0 + 37), "EP. 19", font=fo, fill=Y_, anchor="mm")
+    cap(bg, "I KNOW YOUR FIRST TOUCH.", keys=("FIRST", "TOUCH."), col=(235, 225, 255))
+    return bg
+
+
 # ---------------------------------------------------------------- output
-SCENES = {"s01": (s01, 4.0), "s03": (s03, 5.0), "s05": (s05, 5.5)}
+SCENES = {"s01": (s01, 4.0), "s03": (s03, 5.0), "s05": (s05, 5.5), "s06": (s06, 3.0)}
 
 
 def clip(name):
